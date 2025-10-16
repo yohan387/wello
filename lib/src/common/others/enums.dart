@@ -11,3 +11,5 @@ enum TransactionStatus {
   /// Erreur
   failed,
 }
+
+enum ApiMethod { get, post, put, delete, unknown }

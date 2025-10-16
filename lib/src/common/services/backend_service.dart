@@ -1,4 +1,4 @@
-import 'package:welloo_sdk/src/common/enums/transaction_status.dart';
+import 'package:welloo_sdk/src/common/others/enums.dart';
 import 'package:welloo_sdk/src/common/interfaces/provider_meta_data.dart';
 
 class IWelloBackendService {

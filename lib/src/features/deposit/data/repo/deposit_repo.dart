@@ -3,9 +3,9 @@ import 'package:dartz/dartz.dart';
 import 'package:welloo_sdk/src/common/services/backend_service.dart';
 import 'package:welloo_sdk/src/common/dto/request.dart';
 import 'package:welloo_sdk/src/common/entities/transaction_result.dart';
-import 'package:welloo_sdk/src/common/enums/transaction_status.dart';
+import 'package:welloo_sdk/src/common/others/enums.dart';
 import 'package:welloo_sdk/src/common/errors/error.dart';
-import 'package:welloo_sdk/src/common/typedefs.dart';
+import 'package:welloo_sdk/src/common/others/typedefs.dart';
 import 'package:welloo_sdk/src/features/deposit/data/providers/_provider_factory.dart';
 import 'package:welloo_sdk/src/features/deposit/data/providers/interface.dart';
 

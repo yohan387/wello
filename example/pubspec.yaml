@@ -10,6 +10,9 @@ dependencies:
   flutter:
     sdk: flutter
 
+  welloo_sdk:
+    path: ../
+
 dev_dependencies:
   flutter_test:
     sdk: flutter
