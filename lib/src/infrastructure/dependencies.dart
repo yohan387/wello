@@ -4,6 +4,7 @@ import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:welloo_sdk/src/core/services/provider_registry.dart';
 import 'package:welloo_sdk/src/infrastructure/backend_service.dart';
+import 'package:welloo_sdk/src/infrastructure/local_storage_service.dart';
 import 'package:welloo_sdk/src/providers/mtn/mtn_provider_service.dart';
 import 'package:welloo_sdk/src/providers/wave/wave_provider_service.dart';
 
@@ -21,6 +22,10 @@ class Dependencies {
       ..registerSingleton<http.Client>(httpClient)
       ..registerSingleton<SharedPreferences>(prefs)
       ..registerSingleton(Connectivity())
+      // Local storage service
+      ..registerSingleton<LocalStorageService>(
+        LocalStorageService(prefs),
+      )
       // Backend service
       ..registerSingleton<BackendService>(
         BackendService(httpClient: httpClient),

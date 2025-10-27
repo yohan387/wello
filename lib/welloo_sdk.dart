@@ -21,3 +21,4 @@ export 'src/shared/entities/contact.dart';
 
 // Error handling
 export 'src/shared/errors/error.dart';
+export 'src/shared/errors/user_exceptions.dart';

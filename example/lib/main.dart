@@ -1,6 +1,6 @@
 import 'dart:developer';
 import 'package:flutter/material.dart';
-import 'package:welloo_sdk/welloo_sdk_v2.dart';
+import 'package:welloo_sdk/welloo_sdk.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -31,63 +31,121 @@ class DemoWello extends StatefulWidget {
 class _DemoWelloState extends State<DemoWello> {
   final _sdk = WellooSdk();
 
-  // Sample access token for testing
+  // Sample tokens for testing
   final _accessToken =
-      "eyJhbGciOiJSUzI1NiIsInR5cCIgOiAiSldUIiwia2lkIiA6ICJ3V1BYTi1wZXc0a2l1T0Y2SDBQaHBuUF96UUFrU3dMZVB3c1pfU0tfbWhnIn0.eyJleHAiOjE3NjE1NzU3NjEsImlhdCI6MTc2MTU3Mzk2MSwianRpIjoib25ydHJvOjEzZGUxMmY4LWRkMDYtNDk5YS1iNWE5LWMzOGY4M2Q5MWI5YSIsImlzcyI6Imh0dHBzOi8vYXV0aC1kZXYuZmluYXBheS5uZXQvcmVhbG1zL2ZpbmFwYXkiLCJhdWQiOiJhY2NvdW50Iiwic3ViIjoiMTZjYjYzMGMtMmNjNi00MWMwLThkZDMtNDkwYTBkMWQ4MTY1IiwidHlwIjoiQmVhcmVyIiwiYXpwIjoiZmluYXBheS1hcGkiLCJzaWQiOiIwMWVlMjEyZi02ZjRlLTRkYTMtOTBiOS1jNmU0MDA1ODg1ODUiLCJhY3IiOiIxIiwiYWxsb3dlZC1vcmlnaW5zIjpbIi8qIl0sInJlYWxtX2FjY2VzcyI6eyJyb2xlcyI6WyJkZWZhdWx0LXJvbGVzLWZpbmFwYXkiLCJvZmZsaW5lX2FjY2VzcyIsImRlbGV0ZV9zZXJ2aWNlIiwidW1hX2F1dGhvcml6YXRpb24iXX0sInJlc291cmNlX2FjY2VzcyI6eyJhY2NvdW50Ijp7InJvbGVzIjpbIm1hbmFnZS1hY2NvdW50IiwibWFuYWdlLWFjY291bnQtbGlua3MiLCJ2aWV3LXByb2ZpbGUiXX19LCJzY29wZSI6Im9wZW5pZCBwcm9maWxlIGVtYWlsIiwicGluX2NoYW5nZSI6ZmFsc2UsImVtYWlsX3ZlcmlmaWVkIjpmYWxzZSwiaWRfbWFyY2hhbmQiOiI2ODM2ZjUxZjE3ODBkZWExYmFiYTRjMzgiLCJncm91cHMiOlsiY2xpZW50Il0sInByZWZlcnJlZF91c2VybmFtZSI6IjA1NjQyNTY4NjQifQ.CcZdDNqw7b-KvWouyOzhIM6be5FODWyYNBrSy2kntIH17HXRm8DEaR92Y4AT9jYvz0u79yh3mQda2O-d45L5RuH0TB7g5YCCKA7Kf_iMwpQZ3pW7Cjoau27QvELkELnQLIuOLznuXVXWLppgP8_6USgRYwUoQDpO7F-cHT3-ll8zYZkGUTGdROOnv0jSFmuJdakyISfRfh66BkODBIRtFaKuvaBKOJlxU150JdKlLhhCh7DCVIjaxdTBhRoAbfJ_J-bna1POhhP0sB1ZAD90rYkOE6rqjTuQKn7u4YbvfeTAseKEVfQsi2JuoGp9HCy4li-CUGPFS5gteLM4QhPasQ";
+      "eyJhbGciOiJSUzI1NiIsInR5cCIgOiAiSldUIiwia2lkIiA6ICJ3V1BYTi1wZXc0a2l1T0Y2SDBQaHBuUF96UUFrU3dMZVB3c1pfU0tfbWhnIn0";
 
-  Future<void> _handleDeposit() async {
+  final _refreshToken = "eyJhbGciOiJIUzUxMiIsInR5cCIgOiAiSldUIiwia2lkIiA6ICI1NzEwYzYwOC1jMmNiLTRhZDctYjU2Yi1k";
+
+  bool _isRegistered = false;
+  Wallet? _wallet;
+
+  @override
+  void initState() {
+    super.initState();
+    _checkRegistration();
+  }
+
+  Future<void> _checkRegistration() async {
+    final registered = await _sdk.isUserRegistered();
+    final wallet = await _sdk.getCurrentWallet();
+    setState(() {
+      _isRegistered = registered;
+      _wallet = wallet;
+    });
+  }
+
+  Future<void> _handleRegister() async {
     try {
-      log("Starting deposit transaction...");
-      final result = await _sdk.initDeposit(
-        context: context,
-        receiverPhoneNumber: '0564256864', // Wallet phone number
+      log("Registering client...");
+      final success = await _sdk.registerClient(
         accessToken: _accessToken,
+        refreshToken: _refreshToken,
       );
 
-      log("Deposit result: ${result.status}");
-
-      if (!mounted) return;
-
-      // Handle different result types
-      if (result is WaveDepositResult) {
-        log("Wave deposit - Launch URL: ${result.launchUrl}");
+      if (success) {
+        await _checkRegistration();
+        if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Wave deposit initiated: ${result.transactionId}'),
-          ),
+          SnackBar(content: Text('Registered! Phone: ${_wallet?.telephone}')),
         );
-      } else if (result is MtnDepositResult) {
-        log("MTN deposit - USSD: ${result.ussdCode}");
+      } else {
+        if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('MTN deposit - Dial: ${result.ussdCode}')),
+          const SnackBar(content: Text('Registration failed')),
         );
       }
     } catch (e) {
+      log("Error during registration: $e");
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Error: $e')),
+      );
+    }
+  }
+
+  Future<void> _handleDeposit() async {
+    if (!_isRegistered) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Please register first')),
+      );
+      return;
+    }
+
+    try {
+      log("Starting deposit transaction...");
+      final result = await _sdk.initDeposit(context: context);
+      log("Deposit result: ${result.status}");
+
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Deposit: ${result.status}')),
+      );
+    } catch (e) {
       log("Error during deposit: $e");
       if (!mounted) return;
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text('Error: $e')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Error: $e')),
+      );
     }
   }
 
   Future<void> _handleWithdraw() async {
+    if (!_isRegistered) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Please register first')),
+      );
+      return;
+    }
+
     try {
       log("Starting withdraw transaction...");
-      final result = await _sdk.initWithdraw(
-        context: context,
-        senderPhoneNumber: '0564256864',
-        accessToken: _accessToken,
-      );
-
+      final result = await _sdk.initWithdraw(context: context);
       log("Withdraw result: ${result.status}");
 
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Withdraw result: ${result.status}')),
+        SnackBar(content: Text('Withdraw: ${result.status}')),
       );
     } catch (e) {
       log("Error during withdraw: $e");
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Error: $e')),
+      );
+    }
+  }
+
+  Future<void> _handleLogout() async {
+    try {
+      await _sdk.logout();
+      await _checkRegistration();
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Logged out')),
+      );
+    } catch (e) {
+      log("Error during logout: $e");
     }
   }
 
@@ -106,25 +164,49 @@ class _DemoWelloState extends State<DemoWello> {
                 style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 10),
-              const Text('MVC Architecture with Multi-Provider Support'),
+              Text(_isRegistered
+                  ? 'Registered: ${_wallet?.telephone}'
+                  : 'Not registered'),
               const SizedBox(height: 40),
-              ElevatedButton.icon(
-                onPressed: _handleDeposit,
-                icon: const Icon(Icons.add_circle),
-                label: const Text("Make Deposit"),
-                style: ElevatedButton.styleFrom(
-                  minimumSize: const Size(200, 50),
+              if (!_isRegistered)
+                ElevatedButton.icon(
+                  onPressed: _handleRegister,
+                  icon: const Icon(Icons.person_add),
+                  label: const Text("Register Client"),
+                  style: ElevatedButton.styleFrom(
+                    minimumSize: const Size(200, 50),
+                  ),
                 ),
-              ),
-              const SizedBox(height: 20),
-              ElevatedButton.icon(
-                onPressed: _handleWithdraw,
-                icon: const Icon(Icons.remove_circle),
-                label: const Text("Make Withdraw"),
-                style: ElevatedButton.styleFrom(
-                  minimumSize: const Size(200, 50),
+              if (_isRegistered) ...[
+                ElevatedButton.icon(
+                  onPressed: _handleDeposit,
+                  icon: const Icon(Icons.add_circle),
+                  label: const Text("Make Deposit"),
+                  style: ElevatedButton.styleFrom(
+                    minimumSize: const Size(200, 50),
+                  ),
                 ),
-              ),
+                const SizedBox(height: 20),
+                ElevatedButton.icon(
+                  onPressed: _handleWithdraw,
+                  icon: const Icon(Icons.remove_circle),
+                  label: const Text("Make Withdraw"),
+                  style: ElevatedButton.styleFrom(
+                    minimumSize: const Size(200, 50),
+                  ),
+                ),
+                const SizedBox(height: 20),
+                ElevatedButton.icon(
+                  onPressed: _handleLogout,
+                  icon: const Icon(Icons.logout),
+                  label: const Text("Logout"),
+                  style: ElevatedButton.styleFrom(
+                    minimumSize: const Size(200, 50),
+                    backgroundColor: Colors.red,
+                    foregroundColor: Colors.white,
+                  ),
+                ),
+              ],
               const SizedBox(height: 40),
               const Text(
                 'Supports: Wave, MTN, Orange, Moov',
