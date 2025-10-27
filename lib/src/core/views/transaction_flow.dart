@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:welloo_sdk/src/core/controllers/transaction_controller.dart';
 import 'package:welloo_sdk/src/core/models/transaction_request.dart';
-import 'package:welloo_sdk/src/core/models/transaction_result.dart';
 import 'package:welloo_sdk/src/core/models/transaction_type.dart';
 import 'package:welloo_sdk/src/core/services/provider_registry.dart';
 import 'package:welloo_sdk/src/core/views/steps/amount_input_step.dart';

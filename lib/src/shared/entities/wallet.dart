@@ -1,5 +1,5 @@
 import 'package:equatable/equatable.dart';
-import 'package:welloo_sdk/src/common/entities/client.dart';
+import 'package:welloo_sdk/src/shared/entities/client.dart';
 
 class Wallet extends Equatable {
   final String id;

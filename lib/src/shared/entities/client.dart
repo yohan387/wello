@@ -1,5 +1,4 @@
 import 'package:equatable/equatable.dart';
-import 'package:welloo_sdk/src/common/others/extenstions.dart';
 
 class Client extends Equatable {
   final String? id;
@@ -18,6 +17,14 @@ class Client extends Equatable {
   List<Object?> get props => [id, lastName, firstNames, iskYCStatusOk];
 
   String get getFullName {
-    return "${firstNames.capitalizeFirstLetters()} ${lastName.capitalizeFirstLetters()}";
+    return "${_capitalize(firstNames)} ${_capitalize(lastName)}";
+  }
+
+  String _capitalize(String text) {
+    if (text.isEmpty) return text;
+    return text.split(' ').map((word) {
+      if (word.isEmpty) return word;
+      return word[0].toUpperCase() + word.substring(1).toLowerCase();
+    }).join(' ');
   }
 }

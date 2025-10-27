@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:welloo_sdk/src/common/entities/phone_criteria.dart';
+import 'package:welloo_sdk/src/shared/entities/phone_criteria.dart';
 
 final List<PhoneCriteria> kCriteriaList = [
   PhoneCriteria(

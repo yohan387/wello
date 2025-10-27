@@ -1,5 +1,5 @@
 import 'package:equatable/equatable.dart';
-import 'package:welloo_sdk/src/common/constants/constants.dart';
+import 'package:welloo_sdk/src/shared/constants/constants.dart';
 
 part 'exceptions.dart';
 part 'failures.dart';
