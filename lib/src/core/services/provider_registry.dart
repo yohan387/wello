@@ -1,0 +1,180 @@
+import 'dart:developer';
+
+import 'package:welloo_sdk/src/core/models/provider_metadata.dart';
+import 'package:welloo_sdk/src/core/models/transaction_request.dart';
+import 'package:welloo_sdk/src/core/models/transaction_type.dart';
+import 'package:welloo_sdk/src/core/services/provider_service.dart';
+import 'package:welloo_sdk/src/infrastructure/backend_service.dart';
+
+/// Registry for discovering and managing provider services
+class ProviderRegistry {
+  final BackendService _backendService;
+  final List<IProviderService> _availableImplementations;
+
+  // Registered providers (code -> service)
+  final Map<String, IProviderService> _providers = {};
+
+  bool _initialized = false;
+
+  ProviderRegistry({
+    required BackendService backendService,
+    required List<IProviderService> availableImplementations,
+  })  : _backendService = backendService,
+        _availableImplementations = availableImplementations;
+
+  bool get isInitialized => _initialized;
+
+  /// Initialize registry by fetching providers from backend
+  /// and matching with local implementations
+  Future<void> initialize({String? accessToken}) async {
+    if (_initialized) return;
+
+    try {
+      log('ProviderRegistry: Initializing...');
+
+      // Fetch providers from backend for all transaction types
+      final backendProviders = await _fetchAllProviders(accessToken);
+
+      log('ProviderRegistry: Found ${backendProviders.length} providers from backend');
+
+      // Match backend providers with local implementations
+      for (var backendMetadata in backendProviders) {
+        final implementation = _availableImplementations.firstWhere(
+          (impl) => impl.metadata.code == backendMetadata.code,
+          orElse: () => null as IProviderService,
+        );
+
+        if (implementation != null) {
+          // Merge backend metadata with local implementation
+          final mergedMetadata = _mergeMetadata(
+            implementation.metadata,
+            backendMetadata,
+          );
+
+          // Create a new service instance with merged metadata
+          _providers[backendMetadata.code] = _wrapWithMetadata(
+            implementation,
+            mergedMetadata,
+          );
+
+          log('ProviderRegistry: Registered ${backendMetadata.displayName} '
+              'with capabilities: ${mergedMetadata.capabilities}');
+        } else {
+          log('ProviderRegistry: No implementation found for ${backendMetadata.displayName}');
+        }
+      }
+
+      _initialized = true;
+      log('ProviderRegistry: Initialized with ${_providers.length} providers');
+    } catch (e) {
+      log('ProviderRegistry: Initialization failed: $e');
+      rethrow;
+    }
+  }
+
+  /// Get all providers that support a specific transaction type
+  List<ProviderMetadata> getProvidersFor(TransactionType type) {
+    if (!_initialized) {
+      throw StateError('ProviderRegistry not initialized');
+    }
+
+    return _providers.values
+        .where((provider) => provider.metadata.supports(type))
+        .where((provider) => provider.metadata.isAvailable)
+        .map((provider) => provider.metadata)
+        .toList()
+      ..sort((a, b) {
+        // Sort: available first, then by name
+        if (a.isAvailable == b.isAvailable) {
+          return a.displayName.compareTo(b.displayName);
+        }
+        return a.isAvailable ? -1 : 1;
+      });
+  }
+
+  /// Get provider service by code
+  IProviderService? getProvider(String code) {
+    return _providers[code];
+  }
+
+  /// Find provider that can handle a specific request
+  IProviderService? findProviderFor(TransactionRequest request) {
+    return _providers.values.firstWhere(
+      (provider) => provider.canHandle(request),
+      orElse: () => null as IProviderService,
+    );
+  }
+
+  /// Get all registered providers
+  List<ProviderMetadata> getAllProviders() {
+    if (!_initialized) {
+      throw StateError('ProviderRegistry not initialized');
+    }
+
+    return _providers.values.map((p) => p.metadata).toList();
+  }
+
+  // Private helper methods
+
+  Future<List<ProviderMetadata>> _fetchAllProviders(String? token) async {
+    final allProviders = <ProviderMetadata>[];
+
+    // Fetch providers for each transaction type
+    for (var type in TransactionType.values) {
+      try {
+        final providers = await _backendService.getProvidersMetaData(
+          token: token ?? '',
+          transactionType: type,
+        );
+        allProviders.addAll(providers);
+      } catch (e) {
+        log('ProviderRegistry: Failed to fetch providers for ${type.label}: $e');
+      }
+    }
+
+    // Remove duplicates (same provider for multiple types)
+    final uniqueProviders = <String, ProviderMetadata>{};
+    for (var provider in allProviders) {
+      if (uniqueProviders.containsKey(provider.code)) {
+        // Merge capabilities
+        final existing = uniqueProviders[provider.code]!;
+        uniqueProviders[provider.code] = existing.copyWith(
+          capabilities: {...existing.capabilities, ...provider.capabilities},
+        );
+      } else {
+        uniqueProviders[provider.code] = provider;
+      }
+    }
+
+    return uniqueProviders.values.toList();
+  }
+
+  ProviderMetadata _mergeMetadata(
+    ProviderMetadata local,
+    ProviderMetadata backend,
+  ) {
+    // Backend metadata takes precedence for most fields
+    // Local metadata provides capabilities if backend doesn't specify
+    return backend.copyWith(
+      capabilities: backend.capabilities.isNotEmpty
+          ? backend.capabilities
+          : local.capabilities,
+    );
+  }
+
+  IProviderService _wrapWithMetadata(
+    IProviderService service,
+    ProviderMetadata metadata,
+  ) {
+    // For now, return the service as-is
+    // In a more advanced implementation, we could create a wrapper
+    // that updates the metadata dynamically
+    return service;
+  }
+
+  /// Clear the registry (useful for testing)
+  void clear() {
+    _providers.clear();
+    _initialized = false;
+  }
+}
