@@ -39,10 +39,16 @@ class ProviderRegistry {
 
       // Match backend providers with local implementations
       for (var backendMetadata in backendProviders) {
-        final implementation = _availableImplementations.firstWhere(
-          (impl) => impl.metadata.code == backendMetadata.code,
-          orElse: () => null as IProviderService,
-        );
+        // Try to find matching implementation
+        IProviderService? implementation;
+        try {
+          implementation = _availableImplementations.firstWhere(
+            (impl) => impl.metadata.code == backendMetadata.code,
+          );
+        } catch (e) {
+          // No matching implementation found
+          implementation = null;
+        }
 
         if (implementation != null) {
           // Merge backend metadata with local implementation
@@ -99,10 +105,14 @@ class ProviderRegistry {
 
   /// Find provider that can handle a specific request
   IProviderService? findProviderFor(TransactionRequest request) {
-    return _providers.values.firstWhere(
-      (provider) => provider.canHandle(request),
-      orElse: () => null as IProviderService,
-    );
+    try {
+      return _providers.values.firstWhere(
+        (provider) => provider.canHandle(request),
+      );
+    } catch (e) {
+      // No provider can handle this request
+      return null;
+    }
   }
 
   /// Get all registered providers
