@@ -27,7 +27,24 @@ class _DepositProviderSelectorPageState
       builder: (context, state) {
         if (state is GetDepositProvidersLoading) {}
         if (state is GetDepositProvidersFailure) {}
-        if (state is GetDepositProvidersSuccess) {}
+        if (state is GetDepositProvidersSuccess) {
+          if (state.updatedProviders.isEmpty) {
+            return const Center(child: Text("No provider available"));
+          }
+          return ListView.builder(
+            itemCount: state.updatedProviders.length,
+            itemBuilder: (context, index) {
+              final provider = state.updatedProviders[index];
+              return ListTile(
+                title: Text(provider.displayName),
+                onTap: () {
+                  widget.setProvider(provider);
+                  Navigator.of(context).pop();
+                },
+              );
+            },
+          );
+        }
         return const SizedBox.shrink();
       },
     );

@@ -16,19 +16,6 @@ class WalletModel extends Wallet {
     required super.client,
   });
 
-  Wallet toWallet() {
-    return Wallet(
-      id: id,
-      token: token,
-      phoneNumber: phoneNumber,
-      userId: userId,
-      currency: currency,
-      balance: balance,
-      isPublicWallet: isPublicWallet,
-      client: client,
-    );
-  }
-
   Wallet toEntity() {
     return Wallet(
       id: id,

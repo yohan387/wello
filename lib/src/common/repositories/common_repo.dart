@@ -6,7 +6,7 @@ import 'package:welloo_sdk/src/common/services/backend_service.dart';
 import 'package:welloo_sdk/src/common/services/local/local_data_source.dart';
 
 abstract interface class ICommonRepo {
-  FutureResult<Wallet> regsiterClientWallet({
+  FutureResult<Wallet> registerClientWallet({
     required String accessToken,
     required String refreshToken,
   });
@@ -26,25 +26,24 @@ class CommonRepo with BaseRepoMixin implements ICommonRepo {
        _locaDataSource = locaDataSource;
 
   @override
-  FutureResult<Wallet> regsiterClientWallet({
+  FutureResult<Wallet> registerClientWallet({
     required String accessToken,
     required String refreshToken,
   }) {
     return executeWithConnectionCheck(_connectionChecker, () async {
-      throw UnimplementedError();
       // final client = sl<AuthClientRequest>();
       // client.accessToken = authParams.accessToken;
       // client.refreshToken = authParams.refreshToken;
 
-      // final walletModel = await _remoteDataSource.getClientWalletInfos(
-      //   authParams.accessToken,
-      // );
+      final walletModel = await _remoteDataSource.getClientWalletInfos(
+        accessToken,
+      );
 
-      // await _locaDataSource.deleteExistingClientWalletInfos();
+      await _locaDataSource.deleteExistingClientWalletInfos();
 
-      // await _locaDataSource.setClientWalletInfos(walletModel);
+      await _locaDataSource.setClientWalletInfos(walletModel);
 
-      // return walletModel.toEntity();
+      return walletModel.toEntity();
     });
   }
 }

@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:developer';
 import 'dart:io';
-import 'dart:typed_data';
 
 import 'package:dartz/dartz.dart';
 import 'package:flutter/foundation.dart';
@@ -57,15 +56,17 @@ mixin BaseRepoMixin {
   }
 }
 
+/// Mixin for API calls - requires HTTP client to be injected
 mixin ApiMixin {
-  final http.Client _client = http.Client();
+  /// Override this getter to provide HTTP client
+  http.Client get httpClient;
 
   Future<T> sendRequest<T>({
     required ApiMethod method,
     required String url,
     Map<String, dynamic>? body,
     String? token,
-    required T Function(Uint8List) responseHandler,
+    required T Function(List<int>) responseHandler,
     Map<String, String>? additionnalHeaders,
     Duration timeoutDuration = const Duration(minutes: 2),
   }) async {
@@ -81,24 +82,28 @@ mixin ApiMixin {
 
       switch (method) {
         case ApiMethod.post:
-          response = await _client
+          response = await httpClient
               .post(requestUrl, headers: headers, body: jsonEncode(body))
               .timeout(timeoutDuration);
+          log('✓ POST $url → ${response.statusCode}');
 
         case ApiMethod.get:
-          response = await _client
+          response = await httpClient
               .get(requestUrl, headers: headers)
               .timeout(timeoutDuration);
+          log('✓ GET $url → ${response.statusCode}');
 
         case ApiMethod.put:
-          response = await _client
+          response = await httpClient
               .put(requestUrl, headers: headers, body: jsonEncode(body))
               .timeout(timeoutDuration);
+          log('✓ PUT $url → ${response.statusCode}');
 
         case ApiMethod.delete:
-          response = await _client
+          response = await httpClient
               .delete(requestUrl, headers: headers, body: jsonEncode(body))
               .timeout(timeoutDuration);
+          log('✓ DELETE $url → ${response.statusCode}');
 
         default:
           throw UnsupportedError('Méthode HTTP non prise en charge : $method');
@@ -111,7 +116,6 @@ mixin ApiMixin {
           statusCode: AppErrorStatusCode.invalideToken,
           message: "Accès non autorisé.",
           description: response.body.toString(),
-
           howToResolveError:
               "Veuillez vous déconnecter et vous reconnecter à nouveau.",
         );
@@ -123,22 +127,24 @@ mixin ApiMixin {
       }
     } on Exception catch (e) {
       if (e is TimeoutException) {
+        log('✗ $method $url → TIMEOUT');
         throw ApiException(
           statusCode: AppErrorStatusCode.api,
           message: "Délai d'attente expiré.",
           description: e.toString(),
-
           howToResolveError: "Veuillez réessayer ultérieurement.",
         );
       } else if (e is ApiException) {
         rethrow;
       } else if (e is SocketException) {
+        log('✗ $method $url → SOCKET ERROR');
         throw ApiException(
           statusCode: AppErrorStatusCode.socket,
           message: "La communication avec le serveur a échoué.",
           description: e.toString(),
         );
       } else {
+        log('✗ $method $url → INTERNAL ERROR: $e');
         throw InternalAppException(description: e.toString());
       }
     }

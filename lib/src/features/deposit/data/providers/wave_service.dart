@@ -3,8 +3,15 @@ part of 'interface.dart';
 const String _waveServiceBaseUrl =
     "https://api-transaction-dev.finapay.net/api/service-transaction/v2";
 
-class WaveDepositService with ApiMixin implements IDepositService {
+class WaveDepositService with ApiMixin, DepositServiceMixin implements IDepositService {
+  final http.Client _httpClient;
   ProviderMetaData? _metaData;
+
+  WaveDepositService({required http.Client httpClient})
+      : _httpClient = httpClient;
+
+  @override
+  http.Client get httpClient => _httpClient;
 
   @override
   ProviderMetaData? get metaData => _metaData;
@@ -20,7 +27,7 @@ class WaveDepositService with ApiMixin implements IDepositService {
   }
 
   @override
-  Future<WaveDepositResult> processDeposit(DepositRequest request) {
+  Future<DepositResult> processDeposit(DepositRequest request) {
     return sendRequest(
       method: ApiMethod.post,
       url: "$_waveServiceBaseUrl/deposit",
@@ -59,13 +66,4 @@ class WaveDepositService with ApiMixin implements IDepositService {
       },
     );
   }
-}
-
-class WaveDepositResult extends TransactionResult {
-  final String launchUrl;
-  WaveDepositResult({
-    required super.status,
-    required super.transactionId,
-    required this.launchUrl,
-  });
 }

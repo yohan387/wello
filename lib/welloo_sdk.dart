@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:welloo_sdk/src/common/entities/transaction_result.dart';
 import 'package:welloo_sdk/src/common/others/dependencies_injections.dart';
 import 'package:welloo_sdk/src/common/others/enums.dart';
+import 'package:welloo_sdk/src/common/repositories/common_repo.dart';
 import 'package:welloo_sdk/src/features/deposit/ui/pages/deposit_page.dart';
 import 'package:welloo_sdk/src/main_app.dart';
 
@@ -21,22 +22,23 @@ class WellooSdk {
 
   static Future<void> init() async {
     if (!_initialized) {
-      Dependencies.init();
+      await Dependencies.init();
       _initialized = true;
     }
   }
 
-  Future<void> registerClientWallet({
+  Future<bool> registerClientWallet({
     required String accessToken,
     required String refreshToken,
   }) async {
-    // Implementation à venir
-  }
+    final commonRepo = sl<ICommonRepo>();
+    final result = await commonRepo.registerClientWallet(
+      accessToken: accessToken,
+      refreshToken: refreshToken,
+    );
 
-  Future<void> regsiterClientWallet({
-    required String accessToken,
-    required String refreshToken,
-  }) async {}
+    return result.fold((failure) => false, (r) => true);
+  }
 
   Future<TransactionResult> initDeposit({required BuildContext context}) async {
     final result = await Navigator.of(context).push<TransactionResult>(

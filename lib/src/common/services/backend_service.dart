@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:http/http.dart' as http;
 import 'package:welloo_sdk/src/common/entities/transaction_type.dart';
 import 'package:welloo_sdk/src/common/entities/wallet.dart';
 import 'package:welloo_sdk/src/common/others/enums.dart';
@@ -14,12 +15,19 @@ abstract class IWelloBackendService {
     required String token,
     required TransactionType transactionType,
   });
-  Future<Wallet> getClientWalletInfos(String token);
+  Future<WalletModel> getClientWalletInfos(String token);
   Future<double> getClientBalance(String walletId);
 }
 
 class WelloBackendService with ApiMixin implements IWelloBackendService {
   static const _baserUrl = "https://api-main-dev.finapay.net";
+  final http.Client _httpClient;
+
+  WelloBackendService({http.Client? httpClient})
+    : _httpClient = httpClient ?? http.Client();
+
+  @override
+  http.Client get httpClient => _httpClient;
 
   @override
   Stream<TransactionStatus> getTransactionStatus(String transactionId) async* {
@@ -52,6 +60,7 @@ class WelloBackendService with ApiMixin implements IWelloBackendService {
     }
     return sendRequest(
       method: ApiMethod.get,
+      token: token,
       url:
           "$_baserUrl/api/operateurs/groupe?type_transaction=$transactionTypeParams",
       responseHandler: (response) {
@@ -107,10 +116,11 @@ class WelloBackendService with ApiMixin implements IWelloBackendService {
   }
 
   @override
-  Future<Wallet> getClientWalletInfos(String token) {
+  Future<WalletModel> getClientWalletInfos(String token) {
     return sendRequest(
       method: ApiMethod.get,
       url: "$_baserUrl/api/user/me",
+      token: token,
       responseHandler: (response) {
         DynamicMap jsonData = json.decode(utf8.decode(response));
         return WalletModel.fromRemoteJson(json: jsonData, token: token);
