@@ -1,4 +1,14 @@
 extension Formatter on String {
+  String capitalizeFirstLetters() {
+    return split(' ')
+        .map(
+          (word) => word.isEmpty
+              ? word
+              : word[0].toUpperCase() + word.substring(1).toLowerCase(),
+        )
+        .join(' ');
+  }
+
   String formatAsAmount() {
     // Remove all non-digit characters
     String digits = replaceAll(RegExp(r'\D'), '');

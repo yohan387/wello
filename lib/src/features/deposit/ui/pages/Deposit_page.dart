@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:welloo_sdk/src/common/entities/client.dart';
 import 'package:welloo_sdk/src/common/entities/transaction_type.dart';
 import 'package:welloo_sdk/src/common/entities/wallet.dart';
 import 'package:welloo_sdk/src/common/interfaces/provider_meta_data.dart';
@@ -21,6 +22,13 @@ class _DepositPageState extends State<DepositPage> {
     phoneNumber: "0564256864",
     balance: 100,
     currency: "F CFA",
+    id: "",
+    isPublicWallet: true,
+    client: Client(
+      lastName: "lastName",
+      firstNames: "firstNames",
+      iskYCStatusOk: true,
+    ),
   );
   int _currentPageIndex = 0;
   final List<String> _stepsLabels = [

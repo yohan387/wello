@@ -4,8 +4,10 @@ class ProviderMetaData {
   final String displayName;
   final String? logoUrl;
   final num? commission;
+  final bool usePercentageForCommission;
   final num? fees;
-  final bool? isAvailable;
+  final bool isAvailable;
+  final List<String> phoneNumberPrefixes;
 
   const ProviderMetaData({
     this.id,
@@ -13,7 +15,9 @@ class ProviderMetaData {
     required this.displayName,
     this.logoUrl,
     this.commission,
+    this.usePercentageForCommission = true,
     this.fees,
-    this.isAvailable,
+    required this.isAvailable,
+    this.phoneNumberPrefixes = const [],
   });
 }

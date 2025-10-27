@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:welloo_sdk/src/common/entities/transaction_result.dart';
-import 'package:welloo_sdk/src/common/entities/transaction_type.dart';
+import 'package:welloo_sdk/src/common/others/dependencies_injections.dart';
 import 'package:welloo_sdk/src/common/others/enums.dart';
 import 'package:welloo_sdk/src/features/deposit/ui/pages/deposit_page.dart';
 import 'package:welloo_sdk/src/main_app.dart';
@@ -21,7 +21,7 @@ class WellooSdk {
 
   static Future<void> init() async {
     if (!_initialized) {
-      // Appeler les initialisations nécessaires ici
+      Dependencies.init();
       _initialized = true;
     }
   }

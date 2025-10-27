@@ -1,4 +1,18 @@
 import 'package:flutter/material.dart';
+import 'package:welloo_sdk/src/common/entities/phone_criteria.dart';
+
+final List<PhoneCriteria> kCriteriaList = [
+  PhoneCriteria(
+    countryCode: '225',
+    phonePrefixes: ['01', '05', '07'],
+    phoneLength: 10,
+  ),
+  PhoneCriteria(
+    countryCode: null,
+    phonePrefixes: ['01', '05', '07'],
+    phoneLength: 8,
+  ),
+];
 
 class AppErrorStatusCode {
   static const int api = 1000;
@@ -66,8 +80,7 @@ class ProvidersCode {
 //   static const String finapayService =
 //       "https://api-transaction-dev.finapay.net/api/service-transaction/v2";
 //   static const String orangeService = "http://192.168.88.12:8003";
-//   static const String waveService =
-//       "https://api-transaction-dev.finapay.net/api/service-transaction/v2";
+
 //   static const String mtnService = "https://partnerapi-dev.finapay.net/mtn/mtn";
 //   static const String moovService = "http://192.168.88.12:8003";
 // }
