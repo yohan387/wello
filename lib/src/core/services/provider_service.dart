@@ -1,6 +1,7 @@
 import 'package:welloo_sdk/src/core/models/provider_metadata.dart';
 import 'package:welloo_sdk/src/core/models/transaction_request.dart';
 import 'package:welloo_sdk/src/core/models/transaction_result.dart';
+import 'package:welloo_sdk/src/core/models/transaction_type.dart';
 
 /// Abstract interface for all provider services
 abstract class IProviderService {

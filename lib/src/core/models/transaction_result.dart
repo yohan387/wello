@@ -16,12 +16,12 @@ class TransactionResult extends Equatable {
   final String? errorMessage;
   final DateTime timestamp;
 
-  const TransactionResult({
+  TransactionResult({
     required this.transactionId,
     required this.status,
     this.errorMessage,
     DateTime? timestamp,
-  }) : timestamp = timestamp ?? const Duration();
+  }) : timestamp = timestamp ?? DateTime.now();
 
   @override
   List<Object?> get props => [transactionId, status, errorMessage, timestamp];
@@ -38,7 +38,7 @@ class TransactionResult extends Equatable {
 
 /// Result specific to deposit transactions
 class DepositResult extends TransactionResult {
-  const DepositResult({
+  DepositResult({
     required super.transactionId,
     required super.status,
     super.errorMessage,
@@ -58,7 +58,7 @@ class DepositResult extends TransactionResult {
 class WaveDepositResult extends DepositResult {
   final String launchUrl;
 
-  const WaveDepositResult({
+  WaveDepositResult({
     required super.transactionId,
     required super.status,
     required this.launchUrl,
@@ -74,7 +74,7 @@ class WaveDepositResult extends DepositResult {
 class MtnDepositResult extends DepositResult {
   final String ussdCode;
 
-  const MtnDepositResult({
+  MtnDepositResult({
     required super.transactionId,
     required super.status,
     required this.ussdCode,
@@ -90,7 +90,7 @@ class MtnDepositResult extends DepositResult {
 class OrangeDepositResult extends DepositResult {
   final String paymentToken;
 
-  const OrangeDepositResult({
+  OrangeDepositResult({
     required super.transactionId,
     required super.status,
     required this.paymentToken,
@@ -104,7 +104,7 @@ class OrangeDepositResult extends DepositResult {
 
 /// Result specific to withdraw transactions
 class WithdrawResult extends TransactionResult {
-  const WithdrawResult({
+  WithdrawResult({
     required super.transactionId,
     required super.status,
     super.errorMessage,
@@ -124,7 +124,7 @@ class WithdrawResult extends TransactionResult {
 class PaymentResult extends TransactionResult {
   final String? receiptUrl;
 
-  const PaymentResult({
+  PaymentResult({
     required super.transactionId,
     required super.status,
     this.receiptUrl,
@@ -146,7 +146,7 @@ class PaymentResult extends TransactionResult {
 
 /// Result specific to transfer transactions
 class TransferResult extends TransactionResult {
-  const TransferResult({
+  TransferResult({
     required super.transactionId,
     required super.status,
     super.errorMessage,
