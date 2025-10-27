@@ -154,7 +154,7 @@ void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
   // Initialize SDK
-  await WellooSdkV2.init();
+  await WellooSdk.init();
 
   runApp(MyApp());
 }
@@ -163,7 +163,7 @@ void main() async {
 ### Exemple: Deposit
 
 ```dart
-final sdk = WellooSdkV2();
+final sdk = WellooSdk();
 
 final result = await sdk.initDeposit(
   context: context,
@@ -395,8 +395,8 @@ final result = await sdk.initDeposit(context: context);
 ```dart
 import 'package:welloo_sdk_v2/welloo_sdk_v2.dart';
 
-await WellooSdkV2.init();
-final sdk = WellooSdkV2();
+await WellooSdk.init();
+final sdk = WellooSdk();
 final result = await sdk.initDeposit(
   context: context,
   receiverPhoneNumber: walletPhone,
@@ -405,7 +405,7 @@ final result = await sdk.initDeposit(
 
 **Changements:**
 - Import: `welloo_sdk` → `welloo_sdk_v2`
-- Classe: `WellooSdk` → `WellooSdkV2`
+- Classe: `WellooSdk` → `WellooSdk`
 - Paramètre obligatoire: `receiverPhoneNumber` ajouté
 
 ---

@@ -6,7 +6,7 @@
 library;
 
 // Core exports
-export 'src/welloo_sdk_v2.dart';
+export 'src/welloo_sdk.dart';
 
 // Models
 export 'src/core/models/transaction_type.dart';

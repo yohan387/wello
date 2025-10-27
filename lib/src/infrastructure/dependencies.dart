@@ -21,12 +21,10 @@ class Dependencies {
       ..registerSingleton<http.Client>(httpClient)
       ..registerSingleton<SharedPreferences>(prefs)
       ..registerSingleton(Connectivity())
-
       // Backend service
       ..registerSingleton<BackendService>(
         BackendService(httpClient: httpClient),
       )
-
       // Provider registry with all available implementations
       ..registerSingleton<ProviderRegistry>(
         ProviderRegistry(

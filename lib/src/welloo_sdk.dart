@@ -6,19 +6,19 @@ import 'package:welloo_sdk/src/core/services/provider_registry.dart';
 import 'package:welloo_sdk/src/core/views/transaction_flow.dart';
 import 'package:welloo_sdk/src/infrastructure/dependencies.dart';
 
-/// Welloo SDK V2 - Simplified MVC Architecture
-class WellooSdkV2 {
+/// Welloo SDK - Simplified MVC Architecture
+class WellooSdk {
   static bool _initialized = false;
 
-  WellooSdkV2._internal();
+  WellooSdk._internal();
 
-  factory WellooSdkV2() {
+  factory WellooSdk() {
     if (!_initialized) {
       throw Exception(
         'WellooSdk must be initialized. Call WellooSdk.init() first.',
       );
     }
-    return WellooSdkV2._internal();
+    return WellooSdk._internal();
   }
 
   /// Initialize the SDK

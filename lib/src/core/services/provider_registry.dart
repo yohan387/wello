@@ -19,8 +19,8 @@ class ProviderRegistry {
   ProviderRegistry({
     required BackendService backendService,
     required List<IProviderService> availableImplementations,
-  })  : _backendService = backendService,
-        _availableImplementations = availableImplementations;
+  }) : _backendService = backendService,
+       _availableImplementations = availableImplementations;
 
   bool get isInitialized => _initialized;
 
@@ -35,7 +35,9 @@ class ProviderRegistry {
       // Fetch providers from backend for all transaction types
       final backendProviders = await _fetchAllProviders(accessToken);
 
-      log('ProviderRegistry: Found ${backendProviders.length} providers from backend');
+      log(
+        'ProviderRegistry: Found ${backendProviders.length} providers from backend',
+      );
 
       // Match backend providers with local implementations
       for (var backendMetadata in backendProviders) {
@@ -63,10 +65,14 @@ class ProviderRegistry {
             mergedMetadata,
           );
 
-          log('ProviderRegistry: Registered ${backendMetadata.displayName} '
-              'with capabilities: ${mergedMetadata.capabilities}');
+          log(
+            'ProviderRegistry: Registered ${backendMetadata.displayName} '
+            'with capabilities: ${mergedMetadata.capabilities}',
+          );
         } else {
-          log('ProviderRegistry: No implementation found for ${backendMetadata.displayName}');
+          log(
+            'ProviderRegistry: No implementation found for ${backendMetadata.displayName}',
+          );
         }
       }
 
@@ -138,7 +144,9 @@ class ProviderRegistry {
         );
         allProviders.addAll(providers);
       } catch (e) {
-        log('ProviderRegistry: Failed to fetch providers for ${type.label}: $e');
+        log(
+          'ProviderRegistry: Failed to fetch providers for ${type.label}: $e',
+        );
       }
     }
 
@@ -161,13 +169,13 @@ class ProviderRegistry {
 
   ProviderMetadata _mergeMetadata(
     ProviderMetadata local,
-    ProviderMetadata backend,
+    ProviderMetadata remote,
   ) {
-    // Backend metadata takes precedence for most fields
-    // Local metadata provides capabilities if backend doesn't specify
-    return backend.copyWith(
-      capabilities: backend.capabilities.isNotEmpty
-          ? backend.capabilities
+    // Remote metadata takes precedence for most fields
+    // Local metadata provides capabilities if remote doesn't specify
+    return remote.copyWith(
+      capabilities: remote.capabilities.isNotEmpty
+          ? remote.capabilities
           : local.capabilities,
     );
   }
