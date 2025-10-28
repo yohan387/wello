@@ -15,13 +15,21 @@ class AmountInputStep extends StatefulWidget {
 
 class _AmountInputStepState extends State<AmountInputStep> {
   late TextEditingController _textController;
+  late TextEditingController _sameAmountController;
   final Map<String, TextEditingController> _contactControllers = {};
+
+  // Mode selection: true = same amount for all, false = individual amounts
+  bool _sameAmountForAll = true;
 
   @override
   void initState() {
     super.initState();
     final amount = widget.controller.amount;
     _textController = TextEditingController(
+      text: amount != null ? (amount / 100).toString() : '',
+    );
+
+    _sameAmountController = TextEditingController(
       text: amount != null ? (amount / 100).toString() : '',
     );
 
@@ -37,6 +45,7 @@ class _AmountInputStepState extends State<AmountInputStep> {
   @override
   void dispose() {
     _textController.dispose();
+    _sameAmountController.dispose();
     for (final controller in _contactControllers.values) {
       controller.dispose();
     }
@@ -79,31 +88,258 @@ class _AmountInputStepState extends State<AmountInputStep> {
 
         // Show amount field for each contact if multiple contacts
         if (hasMultipleContacts) ...[
-          Text(
-            'Saisissez le montant pour chaque destinataire',
-            style: TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.bold,
-              color: Colors.grey[800],
+          // Mode selector
+          Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: AppColors.lightBlue.withOpacity(0.3),
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: AppColors.second.withOpacity(0.2)),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Mode de saisie',
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.grey[800],
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    Expanded(
+                      child: _buildModeOption(
+                        title: 'Même montant',
+                        subtitle: 'Pour tous les destinataires',
+                        icon: Icons.currency_exchange,
+                        isSelected: _sameAmountForAll,
+                        onTap: () {
+                          setState(() {
+                            _sameAmountForAll = true;
+                          });
+                        },
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: _buildModeOption(
+                        title: 'Montants individuels',
+                        subtitle: 'Par destinataire',
+                        icon: Icons.person_pin,
+                        isSelected: !_sameAmountForAll,
+                        onTap: () {
+                          setState(() {
+                            _sameAmountForAll = false;
+                          });
+                        },
+                      ),
+                    ),
+                  ],
+                ),
+              ],
             ),
           ),
-          const SizedBox(height: 16),
-          ListView.separated(
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            itemCount: widget.controller.selectedContacts.length,
-            separatorBuilder: (context, index) => const SizedBox(height: 16),
-            itemBuilder: (context, index) {
-              final contact = widget.controller.selectedContacts[index];
-              return _buildContactAmountCard(contact);
-            },
-          ),
-          const SizedBox(height: 16),
-          if (provider != null && widget.controller.allContactsHaveAmounts()) ...[
-            _buildMultipleTransactionSummary(provider),
+          const SizedBox(height: 20),
+
+          // Same amount for all mode
+          if (_sameAmountForAll) ...[
+            Text(
+              'Montant à envoyer à chaque destinataire',
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.bold,
+                color: Colors.grey[800],
+              ),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: _sameAmountController,
+              decoration: InputDecoration(
+                labelText: 'Montant',
+                hintText: 'Entrez le montant en FCFA',
+                prefixIcon: const Icon(Icons.attach_money),
+                border: const OutlineInputBorder(),
+                suffixText: 'FCFA',
+                helperText: 'Ce montant sera envoyé à chacun des ${widget.controller.selectedContacts.length} destinataires',
+              ),
+              keyboardType: TextInputType.number,
+              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+              onChanged: (value) {
+                if (value.isNotEmpty) {
+                  final amountInCents = int.parse(value) * 100;
+                  // Set same amount for all contacts
+                  for (final contact in widget.controller.selectedContacts) {
+                    widget.controller.setContactAmount(
+                      contact.phoneNumber,
+                      amountInCents,
+                    );
+                  }
+                  setState(() {}); // Refresh to update summary
+                } else {
+                  // Clear all amounts
+                  for (final contact in widget.controller.selectedContacts) {
+                    widget.controller.setContactAmount(contact.phoneNumber, 0);
+                  }
+                  setState(() {});
+                }
+              },
+            ),
+            const SizedBox(height: 16),
+            // Show list of contacts receiving the same amount
+            _buildContactsListPreview(),
+            const SizedBox(height: 16),
+            if (provider != null && _sameAmountController.text.isNotEmpty) ...[
+              _buildMultipleTransactionSummary(provider),
+            ],
+          ],
+
+          // Individual amounts mode
+          if (!_sameAmountForAll) ...[
+            Text(
+              'Saisissez le montant pour chaque destinataire',
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.bold,
+                color: Colors.grey[800],
+              ),
+            ),
+            const SizedBox(height: 16),
+            ListView.separated(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              itemCount: widget.controller.selectedContacts.length,
+              separatorBuilder: (context, index) => const SizedBox(height: 16),
+              itemBuilder: (context, index) {
+                final contact = widget.controller.selectedContacts[index];
+                return _buildContactAmountCard(contact);
+              },
+            ),
+            const SizedBox(height: 16),
+            if (provider != null && widget.controller.allContactsHaveAmounts()) ...[
+              _buildMultipleTransactionSummary(provider),
+            ],
           ],
         ],
       ],
+    );
+  }
+
+  Widget _buildModeOption({
+    required String title,
+    required String subtitle,
+    required IconData icon,
+    required bool isSelected,
+    required VoidCallback onTap,
+  }) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: isSelected ? AppColors.second : Colors.white,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(
+            color: isSelected ? AppColors.second : Colors.grey.shade300,
+            width: 2,
+          ),
+          boxShadow: isSelected
+              ? [
+                  BoxShadow(
+                    color: AppColors.second.withOpacity(0.3),
+                    blurRadius: 8,
+                    offset: const Offset(0, 2),
+                  ),
+                ]
+              : null,
+        ),
+        child: Column(
+          children: [
+            Icon(
+              icon,
+              color: isSelected ? Colors.white : AppColors.second,
+              size: 28,
+            ),
+            const SizedBox(height: 8),
+            Text(
+              title,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.bold,
+                color: isSelected ? Colors.white : Colors.grey[800],
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              subtitle,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 10,
+                color: isSelected ? Colors.white.withOpacity(0.9) : Colors.grey[600],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildContactsListPreview() {
+    return Card(
+      elevation: 1,
+      child: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(
+                  Icons.people,
+                  color: AppColors.second,
+                  size: 20,
+                ),
+                const SizedBox(width: 8),
+                Text(
+                  'Destinataires (${widget.controller.selectedContacts.length})',
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: widget.controller.selectedContacts.map((contact) {
+                return Chip(
+                  avatar: CircleAvatar(
+                    backgroundColor: AppColors.second,
+                    child: Text(
+                      contact.initials,
+                      style: const TextStyle(
+                        color: AppColors.white,
+                        fontSize: 10,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                  label: Text(
+                    contact.displayName,
+                    style: const TextStyle(fontSize: 12),
+                  ),
+                  backgroundColor: AppColors.lightBlue,
+                );
+              }).toList(),
+            ),
+          ],
+        ),
+      ),
     );
   }
 
