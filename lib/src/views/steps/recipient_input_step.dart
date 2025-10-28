@@ -56,13 +56,16 @@ class _RecipientInputStepState extends State<RecipientInputStep> {
         _selectedContacts.clear();
         _selectedContacts.addAll(selected);
 
+        // Store contacts in controller
+        widget.controller.setSelectedContacts(selected.toList());
+
         // If single contact, set it in the text field
         if (selected.length == 1) {
           final contact = selected.first;
           _textController.text = contact.phoneNumber;
           widget.controller.setPhoneNumber(contact.phoneNumber);
         } else {
-          // Multiple contacts: clear text field and store in additionalData
+          // Multiple contacts: clear text field
           _textController.clear();
           // Store first contact as main phone number
           final firstContact = selected.first;
@@ -79,6 +82,9 @@ class _RecipientInputStepState extends State<RecipientInputStep> {
   void _removeContact(Contact contact) {
     setState(() {
       _selectedContacts.remove(contact);
+
+      // Update controller with new list
+      widget.controller.setSelectedContacts(_selectedContacts.toList());
 
       if (_selectedContacts.isEmpty) {
         _textController.clear();
@@ -166,65 +172,47 @@ class _RecipientInputStepState extends State<RecipientInputStep> {
           ),
         ),
 
-        // Display selected contacts
-        if (_selectedContacts.isNotEmpty) ...[
+        // Display selected contacts count (chips will be shown in amount step)
+        if (_selectedContacts.isNotEmpty && _selectedContacts.length > 1) ...[
           const SizedBox(height: 16),
-          Text(
-            '${_selectedContacts.length} destinataire${_selectedContacts.length > 1 ? 's' : ''} sélectionné${_selectedContacts.length > 1 ? 's' : ''}',
-            style: const TextStyle(
-              fontWeight: FontWeight.bold,
-              fontSize: 14,
+          Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: AppColors.lightBlue,
+              borderRadius: BorderRadius.circular(8),
+              border: Border.all(color: AppColors.second.withOpacity(0.3)),
+            ),
+            child: Row(
+              children: [
+                const Icon(
+                  Icons.people,
+                  color: AppColors.second,
+                  size: 20,
+                ),
+                const SizedBox(width: 8),
+                Text(
+                  '${_selectedContacts.length} destinataires sélectionnés',
+                  style: const TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 14,
+                    color: AppColors.second,
+                  ),
+                ),
+                const Spacer(),
+                Text(
+                  'Montants à l\'étape suivante',
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: Colors.grey[600],
+                    fontStyle: FontStyle.italic,
+                  ),
+                ),
+              ],
             ),
           ),
-          const SizedBox(height: 8),
-          _buildSelectedContactsChips(),
         ],
       ],
     );
   }
 
-  Widget _buildSelectedContactsChips() {
-    return Wrap(
-      spacing: 8,
-      runSpacing: 8,
-      children: _selectedContacts.map((contact) {
-        return Chip(
-          avatar: CircleAvatar(
-            backgroundColor: AppColors.second,
-            child: Text(
-              contact.initials,
-              style: const TextStyle(
-                color: AppColors.white,
-                fontSize: 10,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-          ),
-          label: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                contact.displayName,
-                style: const TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-              Text(
-                contact.phoneNumber,
-                style: TextStyle(
-                  fontSize: 10,
-                  color: Colors.grey[600],
-                ),
-              ),
-            ],
-          ),
-          deleteIcon: const Icon(Icons.close, size: 16),
-          onDeleted: () => _removeContact(contact),
-          backgroundColor: AppColors.lightBlue,
-        );
-      }).toList(),
-    );
-  }
 }

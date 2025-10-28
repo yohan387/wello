@@ -6,6 +6,7 @@ import 'package:welloo_sdk/src/models/transaction_request.dart';
 import 'package:welloo_sdk/src/models/transaction_result.dart';
 import 'package:welloo_sdk/src/models/transaction_type.dart';
 import 'package:welloo_sdk/src/services/provider_registry.dart';
+import 'package:welloo_sdk/src/shared/entities/contact.dart';
 
 /// State for transaction flow
 sealed class TransactionState {
@@ -58,6 +59,13 @@ class TransactionController extends ChangeNotifier {
 
   // Additional metadata
   String? additionalData;
+
+  // Selected contacts with their amounts (for multi-recipient transfers)
+  final List<Contact> _selectedContacts = [];
+  final Map<String, int> _contactAmounts = {}; // phoneNumber -> amount in cents
+
+  List<Contact> get selectedContacts => List.unmodifiable(_selectedContacts);
+  Map<String, int> get contactAmounts => Map.unmodifiable(_contactAmounts);
 
   TransactionController({
     required ProviderRegistry registry,
@@ -162,12 +170,46 @@ class TransactionController extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Set selected contacts for multi-recipient transfer
+  void setSelectedContacts(List<Contact> contacts) {
+    _selectedContacts.clear();
+    _selectedContacts.addAll(contacts);
+    log('TransactionController: Set ${contacts.length} selected contacts');
+    notifyListeners();
+  }
+
+  /// Set amount for a specific contact
+  void setContactAmount(String phoneNumber, int amount) {
+    _contactAmounts[phoneNumber] = amount;
+    log('TransactionController: Set amount for contact $phoneNumber');
+    notifyListeners();
+  }
+
+  /// Get amount for a specific contact
+  int? getContactAmount(String phoneNumber) {
+    return _contactAmounts[phoneNumber];
+  }
+
+  /// Check if all contacts have amounts set
+  bool allContactsHaveAmounts() {
+    if (_selectedContacts.isEmpty) return false;
+    for (final contact in _selectedContacts) {
+      if (_contactAmounts[contact.phoneNumber] == null ||
+          _contactAmounts[contact.phoneNumber]! <= 0) {
+        return false;
+      }
+    }
+    return true;
+  }
+
   /// Reset controller state
   void reset() {
     selectedProvider = null;
     phoneNumber = null;
     amount = null;
     additionalData = null;
+    _selectedContacts.clear();
+    _contactAmounts.clear();
     _setState(const TransactionInitial());
     log('TransactionController: Reset');
   }
