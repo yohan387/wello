@@ -163,7 +163,7 @@ class WellooSdk {
     if (!context.mounted) {
       return TransactionResult.failed("Context not mounted");
     }
-    final result = await Navigator.of(context).push<DepositResult>(
+    final result = await Navigator.of(context).push<TransactionResult>(
       MaterialPageRoute(
         builder: (_) => TransactionFlow(
           transactionType: TransactionType.deposit,
@@ -179,7 +179,7 @@ class WellooSdk {
       ),
     );
 
-    return result ?? DepositResult.canceled();
+    return result ?? TransactionResult.canceled();
   }
 
   /// Initialize payment transaction flow

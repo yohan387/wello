@@ -45,5 +45,7 @@
 	<true/>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
+	<key>NSContactsUsageDescription</key>
+	<string>Cette application a besoin d'accéder à vos contacts pour vous permettre de sélectionner des destinataires pour vos transferts.</string>
 </dict>
 </plist>

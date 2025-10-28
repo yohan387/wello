@@ -8,6 +8,7 @@ import 'package:welloo_sdk/src/views/steps/amount_input_step.dart';
 import 'package:welloo_sdk/src/views/steps/phone_input_step.dart';
 import 'package:welloo_sdk/src/views/steps/processing_step.dart';
 import 'package:welloo_sdk/src/views/steps/provider_selector_step.dart';
+import 'package:welloo_sdk/src/views/steps/recipient_input_step.dart';
 
 /// Generic transaction flow that works for all transaction types
 class TransactionFlow extends StatefulWidget {
@@ -121,15 +122,11 @@ class _TransactionFlowState extends State<TransactionFlow> {
                   state: _getStepState(0),
                 ),
                 Step(
-                  title: const Text('Phone Number'),
+                  title: Text(_getPhoneStepTitle()),
                   subtitle: _controller.phoneNumber != null
-                      ? Text(_controller.phoneNumber!)
+                      ? Text(_getPhoneStepSubtitle())
                       : null,
-                  content: PhoneInputStep(
-                    controller: _controller,
-                    label: _getPhoneLabel(),
-                    hint: _getPhoneHint(),
-                  ),
+                  content: _buildPhoneInputStep(),
                   isActive: _currentStep >= 1,
                   state: _getStepState(1),
                 ),
@@ -164,6 +161,48 @@ class _TransactionFlowState extends State<TransactionFlow> {
     } else {
       return StepState.indexed;
     }
+  }
+
+  String _getPhoneStepTitle() {
+    switch (widget.transactionType) {
+      case TransactionType.deposit:
+        return 'Phone Number';
+      case TransactionType.payment:
+        return 'Phone Number';
+      case TransactionType.transfer:
+        return 'Destinataire(s)';
+    }
+  }
+
+  String _getPhoneStepSubtitle() {
+    // For transfer with multiple recipients
+    if (widget.transactionType == TransactionType.transfer &&
+        _controller.additionalData != null &&
+        _controller.additionalData!.isNotEmpty) {
+      final phoneNumbers = _controller.additionalData!.split(',');
+      if (phoneNumbers.length > 1) {
+        return '${phoneNumbers.length} destinataires';
+      }
+    }
+    return _controller.phoneNumber!;
+  }
+
+  Widget _buildPhoneInputStep() {
+    // Use RecipientInputStep for transfer (with contact selection)
+    if (widget.transactionType == TransactionType.transfer) {
+      return RecipientInputStep(
+        controller: _controller,
+        label: 'Numéro du destinataire',
+        hint: 'Entrez le numéro ou sélectionnez des contacts',
+      );
+    }
+
+    // Use standard PhoneInputStep for other transaction types
+    return PhoneInputStep(
+      controller: _controller,
+      label: _getPhoneLabel(),
+      hint: _getPhoneHint(),
+    );
   }
 
   String _getPhoneLabel() {
