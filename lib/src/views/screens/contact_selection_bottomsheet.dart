@@ -350,14 +350,14 @@ class _ContactSelectionBottomSheetState
           ),
           child: SafeArea(
             child: ElevatedButton(
-              onPressed: selectedCount > 0
-                  ? () {
-                      Navigator.pop(
-                        context,
-                        widget.controller.selectedContacts,
-                      );
-                    }
-                  : null,
+              onPressed: () {
+                // Always allow validation, even with 0 contacts
+                // This allows users to clear their selection
+                Navigator.pop(
+                  context,
+                  widget.controller.selectedContacts,
+                );
+              },
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.second,
                 foregroundColor: AppColors.white,
@@ -371,7 +371,7 @@ class _ContactSelectionBottomSheetState
               child: Text(
                 selectedCount > 0
                     ? 'Valider ($selectedCount contact${selectedCount > 1 ? 's' : ''})'
-                    : 'Sélectionner au moins un contact',
+                    : 'Valider (aucun contact)',
                 style: const TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.bold,

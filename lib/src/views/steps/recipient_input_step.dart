@@ -75,32 +75,46 @@ class _RecipientInputStepState extends State<RecipientInputStep> {
       controller: _contactController,
     );
 
-    if (selected != null && selected.isNotEmpty) {
+    // Handle all cases: null (cancelled), empty (all deselected), or with contacts
+    if (selected != null) {
       setState(() {
         _selectedContacts.clear();
-        _selectedContacts.addAll(selected);
 
-        // Store contacts in controller
-        widget.controller.setSelectedContacts(selected.toList());
-
-        // If single contact, set it in the text field
-        if (selected.length == 1) {
-          final contact = selected.first;
-          _textController.text = contact.phoneNumber;
-          widget.controller.setPhoneNumber(contact.phoneNumber);
-        } else {
-          // Multiple contacts: clear text field
+        if (selected.isEmpty) {
+          // User deselected all contacts - clear everything
           _textController.clear();
-          // Store first contact as main phone number
-          final firstContact = selected.first;
-          widget.controller.setPhoneNumber(firstContact.phoneNumber);
+          widget.controller.setSelectedContacts([]);
+          widget.controller.setPhoneNumber('');
+          widget.controller.setAdditionalData('');
+        } else {
+          // User selected one or more contacts
+          _selectedContacts.addAll(selected);
 
-          // Store all contacts as additional data (JSON)
-          final phoneNumbers = selected.map((c) => c.phoneNumber).toList();
-          widget.controller.setAdditionalData(phoneNumbers.join(','));
+          // Store contacts in controller
+          widget.controller.setSelectedContacts(selected.toList());
+
+          // If single contact, set it in the text field
+          if (selected.length == 1) {
+            final contact = selected.first;
+            _textController.text = contact.phoneNumber;
+            widget.controller.setPhoneNumber(contact.phoneNumber);
+            widget.controller.setAdditionalData('');
+          } else {
+            // Multiple contacts: clear text field
+            _textController.clear();
+            // Store first contact as main phone number
+            final firstContact = selected.first;
+            widget.controller.setPhoneNumber(firstContact.phoneNumber);
+
+            // Store all contacts as additional data (JSON)
+            final phoneNumbers = selected.map((c) => c.phoneNumber).toList();
+            widget.controller.setAdditionalData(phoneNumbers.join(','));
+          }
         }
       });
     }
+
+    // If selected == null, user cancelled - do nothing (keep existing selections)
   }
 
   @override
