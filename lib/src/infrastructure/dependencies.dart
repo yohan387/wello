@@ -2,11 +2,12 @@ import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:get_it/get_it.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:welloo_sdk/src/providers/wello_provider_service.dart';
 import 'package:welloo_sdk/src/services/provider_registry.dart';
 import 'package:welloo_sdk/src/infrastructure/backend_service.dart';
 import 'package:welloo_sdk/src/infrastructure/local_storage_service.dart';
-import 'package:welloo_sdk/src/providers/mtn/mtn_provider_service.dart';
-import 'package:welloo_sdk/src/providers/wave/wave_provider_service.dart';
+import 'package:welloo_sdk/src/providers/mtn_provider_service.dart';
+import 'package:welloo_sdk/src/providers/wave_provider_service.dart';
 
 final sl = GetIt.instance;
 
@@ -35,6 +36,7 @@ class Dependencies {
           availableImplementations: [
             WaveProviderService(httpClient: httpClient),
             MtnProviderService(httpClient: httpClient),
+            WelloProviderService(httpClient: httpClient),
             // Add more providers here as needed
           ],
         ),

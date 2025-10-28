@@ -22,7 +22,7 @@ class WaveProviderService extends BaseProviderService {
           code: 'OP004',
           displayName: 'Wave',
           logoUrl: '',
-          capabilities: {TransactionType.deposit},
+          capabilities: {TransactionType.deposit, TransactionType.transfer},
           fees: 0.0,
           commission: 0.0,
           usePercentageForCommission: false,

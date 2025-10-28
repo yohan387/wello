@@ -18,11 +18,7 @@ class MtnProviderService extends BaseProviderService {
           code: 'OP001',
           displayName: 'MTN Mobile Money',
           logoUrl: '',
-          capabilities: {
-            TransactionType.deposit,
-            TransactionType.payment,
-            TransactionType.transfer,
-          },
+          capabilities: {TransactionType.deposit, TransactionType.transfer},
           fees: 0.0,
           commission: 0.0,
           usePercentageForCommission: false,
