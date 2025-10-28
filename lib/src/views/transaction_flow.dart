@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:welloo_sdk/src/controllers/transaction_controller.dart';
 import 'package:welloo_sdk/src/models/transaction_request.dart';
+import 'package:welloo_sdk/src/models/transaction_result.dart';
 import 'package:welloo_sdk/src/models/transaction_type.dart';
 import 'package:welloo_sdk/src/services/provider_registry.dart';
 import 'package:welloo_sdk/src/views/steps/amount_input_step.dart';
@@ -49,89 +50,108 @@ class _TransactionFlowState extends State<TransactionFlow> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: Text(widget.transactionType.label), elevation: 0),
-      body: ListenableBuilder(
-        listenable: _controller,
-        builder: (context, _) {
-          // Show error if occurred
-          if (_controller.state is TransactionError) {
-            final error = _controller.state as TransactionError;
-            WidgetsBinding.instance.addPostFrameCallback((_) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text(error.message),
-                  backgroundColor: Colors.red,
-                ),
-              );
-            });
-          }
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, result) {
+        if (didPop) return;
+        _handleBackNavigation(context);
+      },
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(widget.transactionType.label),
+          elevation: 0,
+          leading: IconButton(
+            icon: const Icon(Icons.arrow_back),
+            onPressed: () => _handleBackNavigation(context),
+          ),
+        ),
+        body: ListenableBuilder(
+          listenable: _controller,
+          builder: (context, _) {
+            // Show error if occurred
+            if (_controller.state is TransactionError) {
+              final error = _controller.state as TransactionError;
+              WidgetsBinding.instance.addPostFrameCallback((_) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text(error.message),
+                    backgroundColor: Colors.red,
+                  ),
+                );
+              });
+            }
 
-          return Stepper(
-            type: StepperType.vertical,
-            currentStep: _currentStep,
-            onStepContinue: _onStepContinue,
-            onStepCancel: _onStepCancel,
-            controlsBuilder: (context, details) {
-              return Padding(
-                padding: const EdgeInsets.only(top: 16.0),
-                child: Row(
-                  children: [
-                    ElevatedButton(
-                      onPressed: details.onStepContinue,
-                      child: Text(_currentStep == 3 ? 'Process' : 'Continue'),
-                    ),
-                    const SizedBox(width: 8),
-                    if (_currentStep > 0)
-                      TextButton(
-                        onPressed: details.onStepCancel,
-                        child: const Text('Back'),
+            return Stepper(
+              type: StepperType.vertical,
+              currentStep: _currentStep,
+              onStepContinue: _onStepContinue,
+              onStepCancel: _onStepCancel,
+              controlsBuilder: (context, details) {
+                // Don't show controls during processing step
+                if (_currentStep >= 3) {
+                  return const SizedBox.shrink();
+                }
+
+                return Padding(
+                  padding: const EdgeInsets.only(top: 16.0),
+                  child: Row(
+                    children: [
+                      ElevatedButton(
+                        onPressed: details.onStepContinue,
+                        child: const Text('Continue'),
                       ),
-                  ],
+                      const SizedBox(width: 8),
+                      if (_currentStep > 0)
+                        TextButton(
+                          onPressed: details.onStepCancel,
+                          child: const Text('Back'),
+                        ),
+                    ],
+                  ),
+                );
+              },
+              steps: [
+                Step(
+                  title: const Text('Select Provider'),
+                  subtitle: _controller.selectedProvider != null
+                      ? Text(_controller.selectedProvider!.displayName)
+                      : null,
+                  content: ProviderSelectorStep(controller: _controller),
+                  isActive: _currentStep >= 0,
+                  state: _getStepState(0),
                 ),
-              );
-            },
-            steps: [
-              Step(
-                title: const Text('Select Provider'),
-                subtitle: _controller.selectedProvider != null
-                    ? Text(_controller.selectedProvider!.displayName)
-                    : null,
-                content: ProviderSelectorStep(controller: _controller),
-                isActive: _currentStep >= 0,
-                state: _getStepState(0),
-              ),
-              Step(
-                title: const Text('Phone Number'),
-                subtitle: _controller.phoneNumber != null
-                    ? Text(_controller.phoneNumber!)
-                    : null,
-                content: PhoneInputStep(
-                  controller: _controller,
-                  label: _getPhoneLabel(),
-                  hint: _getPhoneHint(),
+                Step(
+                  title: const Text('Phone Number'),
+                  subtitle: _controller.phoneNumber != null
+                      ? Text(_controller.phoneNumber!)
+                      : null,
+                  content: PhoneInputStep(
+                    controller: _controller,
+                    label: _getPhoneLabel(),
+                    hint: _getPhoneHint(),
+                  ),
+                  isActive: _currentStep >= 1,
+                  state: _getStepState(1),
                 ),
-                isActive: _currentStep >= 1,
-                state: _getStepState(1),
-              ),
-              Step(
-                title: const Text('Amount'),
-                subtitle: _controller.amount != null
-                    ? Text('${_controller.amount! / 100} FCFA')
-                    : null,
-                content: AmountInputStep(controller: _controller),
-                isActive: _currentStep >= 2,
-                state: _getStepState(2),
-              ),
-              Step(
-                title: const Text('Processing'),
-                content: ProcessingStep(controller: _controller),
-                isActive: _currentStep >= 3,
-                state: _getStepState(3),
-              ),
-            ],
-          );
-        },
+                Step(
+                  title: const Text('Amount'),
+                  subtitle: _controller.amount != null
+                      ? Text('${_controller.amount! / 100} FCFA')
+                      : null,
+                  content: AmountInputStep(controller: _controller),
+                  isActive: _currentStep >= 2,
+                  state: _getStepState(2),
+                ),
+                Step(
+                  title: const Text('Processing'),
+                  content: ProcessingStep(controller: _controller),
+                  isActive: _currentStep >= 3,
+                  state: _getStepState(3),
+                ),
+              ],
+            );
+          },
+        ),
       ),
     );
   }
@@ -188,11 +208,30 @@ class _TransactionFlowState extends State<TransactionFlow> {
   }
 
   void _onStepCancel() {
-    if (_currentStep > 0) {
+    if (_currentStep > 0 && _currentStep < 3) {
       setState(() {
         _currentStep--;
       });
     }
+  }
+
+  /// Handle back navigation (system back button or AppBar back)
+  void _handleBackNavigation(BuildContext context) {
+    // If we're in the processing step (step 3), prevent going back
+    if (_currentStep >= 4) {
+      return;
+    }
+
+    // If we're at the first step, close the page and return canceled result
+    if (_currentStep == 0) {
+      Navigator.of(context).pop(TransactionResult.canceled());
+      return;
+    }
+
+    // Otherwise, go to previous step
+    setState(() {
+      _currentStep--;
+    });
   }
 
   bool _validateCurrentStep() {
