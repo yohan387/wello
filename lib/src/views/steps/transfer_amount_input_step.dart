@@ -128,7 +128,7 @@ class _TransferAmountInputStepState extends State<TransferAmountInputStep> {
                       Expanded(
                         child: _buildModeOption(
                           title: 'Montants\nindividuels',
-                          subtitle: 'Par destinataire',
+                          subtitle: 'Par bénéficiaire',
 
                           isSelected: !_sameAmountForAll,
                           onTap: () {
@@ -148,7 +148,7 @@ class _TransferAmountInputStepState extends State<TransferAmountInputStep> {
             // Same amount for all mode
             if (_sameAmountForAll) ...[
               Text(
-                'Montant à envoyer à chaque destinataire',
+                'Montant à envoyer à chaque bénéficiaire',
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 12,
@@ -190,7 +190,7 @@ class _TransferAmountInputStepState extends State<TransferAmountInputStep> {
               ),
               const SizedBox(height: 8),
               Text(
-                'Ce montant sera envoyé à chacun des ${widget.controller.selectedContacts.length} contacts',
+                'Ce montant sera envoyé à chacun des ${widget.controller.selectedContacts.length} bénéficiaires',
                 textAlign: TextAlign.center,
                 style: TextStyle(fontSize: 12, color: Colors.grey[600]),
               ),
@@ -202,7 +202,7 @@ class _TransferAmountInputStepState extends State<TransferAmountInputStep> {
             // Individual amounts mode
             if (!_sameAmountForAll) ...[
               Text(
-                'Saisissez le montant pour chaque contact',
+                'Saisissez le montant pour chaque bénéficiaire',
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.bold,
@@ -388,7 +388,7 @@ class _TransferAmountInputStepState extends State<TransferAmountInputStep> {
                   icon: const Icon(Icons.delete_outline),
                   color: Colors.red,
                   iconSize: 20,
-                  tooltip: 'Retirer ce destinataire',
+                  tooltip: 'Retirer ce contact',
                   onPressed: () {
                     setState(() {
                       widget.controller.removeContact(contact);
