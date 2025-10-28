@@ -136,12 +136,7 @@ class _RecipientInputStepState extends State<RecipientInputStep> {
               label: widget.label,
               maxLength: 14,
             ).copyWith(focusColor: AppColors.white),
-            // decoration: InputDecoration(
-            //   labelText: widget.label,
-            //   hintText: widget.hint,
-            //   prefixIcon: const Icon(Icons.phone),
-            //   border: const OutlineInputBorder(),
-            // ),
+
             keyboardType: TextInputType.phone,
             inputFormatters: [
               FilteringTextInputFormatter.digitsOnly,

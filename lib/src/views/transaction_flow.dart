@@ -62,6 +62,8 @@ class _TransactionFlowState extends State<TransactionFlow> {
       child: Scaffold(
         backgroundColor: AppColors.white,
         appBar: AppBar(
+          backgroundColor: AppColors.mainVariant2,
+          foregroundColor: AppColors.white,
           title: Text(widget.transactionType.label),
           elevation: 0,
           leading: IconButton(
