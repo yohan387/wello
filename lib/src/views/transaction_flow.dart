@@ -4,6 +4,7 @@ import 'package:welloo_sdk/src/models/transaction_request.dart';
 import 'package:welloo_sdk/src/models/transaction_result.dart';
 import 'package:welloo_sdk/src/models/transaction_type.dart';
 import 'package:welloo_sdk/src/services/provider_registry.dart';
+import 'package:welloo_sdk/src/shared/constants/constants.dart';
 import 'package:welloo_sdk/src/views/steps/amount_input_step.dart';
 import 'package:welloo_sdk/src/views/steps/phone_input_step.dart';
 import 'package:welloo_sdk/src/views/steps/processing_step.dart';
@@ -58,6 +59,7 @@ class _TransactionFlowState extends State<TransactionFlow> {
         _handleBackNavigation(context);
       },
       child: Scaffold(
+        backgroundColor: AppColors.white,
         appBar: AppBar(
           title: Text(widget.transactionType.label),
           elevation: 0,
@@ -83,41 +85,57 @@ class _TransactionFlowState extends State<TransactionFlow> {
             }
 
             return Stepper(
+              connectorColor: WidgetStatePropertyAll(AppColors.second),
               type: StepperType.vertical,
               currentStep: _currentStep,
               onStepContinue: _onStepContinue,
               onStepCancel: _onStepCancel,
               controlsBuilder: (context, details) {
-                // Don't show controls during processing step
-                if (_currentStep >= 3) {
+                // Don't show controls for provider selection (auto-advance) and processing step
+                if (_currentStep == 0 || _currentStep >= 3) {
                   return const SizedBox.shrink();
                 }
 
                 return Padding(
                   padding: const EdgeInsets.only(top: 16.0),
                   child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      ElevatedButton(
-                        onPressed: details.onStepContinue,
-                        child: const Text('Continue'),
-                      ),
-                      const SizedBox(width: 8),
                       if (_currentStep > 0)
                         TextButton(
+                          style: ElevatedButton.styleFrom(
+                            foregroundColor: AppColors.grey,
+                          ),
                           onPressed: details.onStepCancel,
-                          child: const Text('Back'),
+                          child: const Text('Retour'),
                         ),
+                      ElevatedButton(
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AppColors.mainVariant2,
+                          foregroundColor: AppColors.white,
+                        ),
+                        onPressed: details.onStepContinue,
+                        child: const Text('Continuer'),
+                      ),
                     ],
                   ),
                 );
               },
               steps: [
                 Step(
-                  title: const Text('Select Provider'),
+                  title: const Text('Opérateur'),
                   subtitle: _controller.selectedProvider != null
                       ? Text(_controller.selectedProvider!.displayName)
                       : null,
-                  content: ProviderSelectorStep(controller: _controller),
+                  content: ProviderSelectorStep(
+                    controller: _controller,
+                    onProviderSelected: () {
+                      // Automatically advance to next step
+                      setState(() {
+                        _currentStep = 1;
+                      });
+                    },
+                  ),
                   isActive: _currentStep >= 0,
                   state: _getStepState(0),
                 ),
@@ -131,7 +149,7 @@ class _TransactionFlowState extends State<TransactionFlow> {
                   state: _getStepState(1),
                 ),
                 Step(
-                  title: const Text('Amount'),
+                  title: const Text('Montant'),
                   subtitle: _controller.amount != null
                       ? Text('${_controller.amount! / 100} FCFA')
                       : null,
@@ -140,7 +158,7 @@ class _TransactionFlowState extends State<TransactionFlow> {
                   state: _getStepState(2),
                 ),
                 Step(
-                  title: const Text('Processing'),
+                  title: const Text('Traitement'),
                   content: ProcessingStep(controller: _controller),
                   isActive: _currentStep >= 3,
                   state: _getStepState(3),
@@ -166,7 +184,7 @@ class _TransactionFlowState extends State<TransactionFlow> {
   String _getPhoneStepTitle() {
     switch (widget.transactionType) {
       case TransactionType.deposit:
-        return 'Phone Number';
+        return 'Numéro de dépôt';
       case TransactionType.payment:
         return 'Phone Number';
       case TransactionType.transfer:
@@ -192,8 +210,8 @@ class _TransactionFlowState extends State<TransactionFlow> {
     if (widget.transactionType == TransactionType.transfer) {
       return RecipientInputStep(
         controller: _controller,
-        label: 'Numéro du destinataire',
-        hint: 'Entrez le numéro ou sélectionnez des contacts',
+        label: 'Numéro du bénéficiaire',
+        hint: 'Entrez le numéro ou sélectionnez parmi vos contacts',
       );
     }
 
@@ -349,4 +367,48 @@ class TransactionFlowData {
     required this.amount,
     this.additionalData,
   });
+}
+
+InputDecoration inputUnderlineDecoration({
+  required String label,
+  int? maxLength,
+}) {
+  return InputDecoration(
+    labelText: label,
+    labelStyle: const TextStyle(color: AppColors.main, fontSize: 18),
+    fillColor: Colors.white,
+    filled: true,
+    border: const UnderlineInputBorder(),
+    enabledBorder: const UnderlineInputBorder(
+      borderSide: BorderSide(color: AppColors.main),
+    ),
+    focusedBorder: const UnderlineInputBorder(
+      borderSide: BorderSide(color: AppColors.second, width: 2),
+    ),
+    counterText: maxLength != null ? '' : null,
+  );
+}
+
+InputDecoration inputOutlineDecoration({
+  required String label,
+  int? maxLength,
+}) {
+  return InputDecoration(
+    labelText: label,
+    labelStyle: const TextStyle(color: AppColors.main, fontSize: 18),
+    fillColor: Colors.white,
+    filled: true,
+    border: const OutlineInputBorder(
+      borderRadius: BorderRadius.all(Radius.circular(16)),
+    ),
+    enabledBorder: const OutlineInputBorder(
+      borderRadius: BorderRadius.all(Radius.circular(16)),
+      borderSide: BorderSide(color: AppColors.main),
+    ),
+    focusedBorder: const OutlineInputBorder(
+      borderRadius: BorderRadius.all(Radius.circular(16)),
+      borderSide: BorderSide(color: AppColors.second, width: 2),
+    ),
+    counterText: maxLength != null ? '' : null,
+  );
 }

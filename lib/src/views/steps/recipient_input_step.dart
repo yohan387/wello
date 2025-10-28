@@ -6,6 +6,7 @@ import 'package:welloo_sdk/src/services/contact_service_factory.dart';
 import 'package:welloo_sdk/src/shared/constants/constants.dart';
 import 'package:welloo_sdk/src/shared/entities/contact.dart';
 import 'package:welloo_sdk/src/views/screens/contact_selection_bottomsheet.dart';
+import 'package:welloo_sdk/src/views/transaction_flow.dart';
 
 /// Step for selecting recipient(s) for transfer
 /// Supports both manual phone input and contact selection
@@ -108,14 +109,18 @@ class _RecipientInputStepState extends State<RecipientInputStep> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         // Manual phone input
-        TextField(
+        TextFormField(
           controller: _textController,
-          decoration: InputDecoration(
-            labelText: widget.label,
-            hintText: widget.hint,
-            prefixIcon: const Icon(Icons.phone),
-            border: const OutlineInputBorder(),
+          decoration: inputUnderlineDecoration(
+            label: widget.label,
+            maxLength: 14,
           ),
+          // decoration: InputDecoration(
+          //   labelText: widget.label,
+          //   hintText: widget.hint,
+          //   prefixIcon: const Icon(Icons.phone),
+          //   border: const OutlineInputBorder(),
+          // ),
           keyboardType: TextInputType.phone,
           inputFormatters: [
             FilteringTextInputFormatter.digitsOnly,
@@ -162,10 +167,7 @@ class _RecipientInputStepState extends State<RecipientInputStep> {
           style: OutlinedButton.styleFrom(
             foregroundColor: AppColors.second,
             side: const BorderSide(color: AppColors.second),
-            padding: const EdgeInsets.symmetric(
-              horizontal: 16,
-              vertical: 12,
-            ),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             minimumSize: const Size(double.infinity, 48),
           ),
         ),
@@ -182,11 +184,7 @@ class _RecipientInputStepState extends State<RecipientInputStep> {
             ),
             child: Row(
               children: [
-                const Icon(
-                  Icons.people,
-                  color: AppColors.second,
-                  size: 20,
-                ),
+                const Icon(Icons.people, color: AppColors.second, size: 20),
                 const SizedBox(width: 8),
                 Text(
                   '${_selectedContacts.length} destinataires sélectionnés',
@@ -212,5 +210,4 @@ class _RecipientInputStepState extends State<RecipientInputStep> {
       ],
     );
   }
-
 }

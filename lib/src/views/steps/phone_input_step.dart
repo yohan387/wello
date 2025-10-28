@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:welloo_sdk/src/controllers/transaction_controller.dart';
+import 'package:welloo_sdk/src/views/transaction_flow.dart';
 
 class PhoneInputStep extends StatefulWidget {
   final TransactionController controller;
@@ -40,14 +41,18 @@ class _PhoneInputStepState extends State<PhoneInputStep> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        TextField(
+        TextFormField(
           controller: _textController,
-          decoration: InputDecoration(
-            labelText: widget.label,
-            hintText: widget.hint,
-            prefixIcon: const Icon(Icons.phone),
-            border: const OutlineInputBorder(),
+          decoration: inputOutlineDecoration(
+            label: widget.label,
+            maxLength: 14,
           ),
+          // decoration: InputDecoration(
+          //   labelText: widget.label,
+          //   hintText: widget.hint,
+          //   prefixIcon: const Icon(Icons.phone),
+          //   border: const OutlineInputBorder(),
+          // ),
           keyboardType: TextInputType.phone,
           inputFormatters: [
             FilteringTextInputFormatter.digitsOnly,

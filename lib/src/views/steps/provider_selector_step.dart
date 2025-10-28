@@ -1,10 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:welloo_sdk/src/controllers/transaction_controller.dart';
+import 'package:welloo_sdk/src/shared/constants/constants.dart';
 
 class ProviderSelectorStep extends StatelessWidget {
   final TransactionController controller;
+  final VoidCallback? onProviderSelected;
 
-  const ProviderSelectorStep({super.key, required this.controller});
+  const ProviderSelectorStep({
+    super.key,
+    required this.controller,
+    this.onProviderSelected,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -15,16 +21,14 @@ class ProviderSelectorStep extends StatelessWidget {
     }
 
     if (state is TransactionError) {
-      return Center(
-        child: Text((state).message, style: const TextStyle(color: Colors.red)),
-      );
+      return Center(child: Text((state).message));
     }
 
     if (state is TransactionProvidersLoaded) {
       final providers = state.providers;
 
       if (providers.isEmpty) {
-        return const Center(child: Text('No providers available'));
+        return const Center(child: Text('Aucun fournisseur disponible.'));
       }
 
       return ListView.builder(
@@ -36,17 +40,26 @@ class ProviderSelectorStep extends StatelessWidget {
           final isSelected = controller.selectedProvider?.code == provider.code;
 
           return Card(
-            color: isSelected ? Colors.blue.shade50 : null,
+            color: isSelected ? Colors.blue.shade50 : AppColors.white,
             child: ListTile(
               leading: provider.logoUrl.isNotEmpty
                   ? Image.network(provider.logoUrl, width: 40, height: 40)
                   : const Icon(Icons.account_balance_wallet),
-              title: Text(provider.displayName),
-              subtitle: Text('Fees: ${provider.fees} FCFA'),
+              title: Text(
+                provider.displayName,
+                style: TextStyle(fontWeight: FontWeight.bold),
+              ),
+              subtitle: Text('Frais: ${provider.fees} %'),
               trailing: isSelected
                   ? const Icon(Icons.check_circle, color: Colors.blue)
                   : null,
-              onTap: () => controller.selectProvider(provider),
+              onTap: () {
+                controller.selectProvider(provider);
+                // Automatically move to next step after selection
+                if (onProviderSelected != null) {
+                  onProviderSelected!();
+                }
+              },
             ),
           );
         },
