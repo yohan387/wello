@@ -1,5 +1,5 @@
 import 'package:equatable/equatable.dart';
-import 'package:welloo_sdk/src/core/models/transaction_type.dart';
+import 'package:welloo_sdk/src/models/transaction_type.dart';
 
 /// Metadata about a payment provider including its capabilities
 class ProviderMetadata extends Equatable {
@@ -62,23 +62,21 @@ class ProviderMetadata extends Equatable {
   bool isValidPhoneNumber(String phoneNumber) {
     if (phoneNumberPrefixes.isEmpty) return true;
 
-    return phoneNumberPrefixes.any(
-      (prefix) => phoneNumber.startsWith(prefix),
-    );
+    return phoneNumberPrefixes.any((prefix) => phoneNumber.startsWith(prefix));
   }
 
   @override
   List<Object?> get props => [
-        code,
-        displayName,
-        logoUrl,
-        capabilities,
-        fees,
-        commission,
-        usePercentageForCommission,
-        isAvailable,
-        phoneNumberPrefixes,
-      ];
+    code,
+    displayName,
+    logoUrl,
+    capabilities,
+    fees,
+    commission,
+    usePercentageForCommission,
+    isAvailable,
+    phoneNumberPrefixes,
+  ];
 
   /// Create from backend API response
   factory ProviderMetadata.fromBackendJson(Map<String, dynamic> json) {
@@ -92,32 +90,34 @@ class ProviderMetadata extends Equatable {
       usePercentageForCommission:
           (json['type_frais'] as String?) == 'pourcentage',
       isAvailable: json['is_available'] as bool? ?? false,
-      phoneNumberPrefixes:
-          (json['prefix_tel'] as List?)?.cast<String>() ?? [],
+      phoneNumberPrefixes: (json['prefix_tel'] as List?)?.cast<String>() ?? [],
     );
   }
 
   static Set<TransactionType> _parseCapabilities(List<dynamic>? types) {
     if (types == null) return {};
 
-    return types.map((type) {
-      switch (type.toString().toLowerCase()) {
-        case 'deposit':
-        case 'depot':
-          return TransactionType.deposit;
-        case 'withdraw':
-        case 'retrait':
-          return TransactionType.withdraw;
-        case 'payment':
-        case 'paiement':
-          return TransactionType.payment;
-        case 'transfer':
-        case 'transfert':
-          return TransactionType.transfer;
-        default:
-          return null;
-      }
-    }).whereType<TransactionType>().toSet();
+    return types
+        .map((type) {
+          switch (type.toString().toLowerCase()) {
+            case 'deposit':
+            case 'depot':
+              return TransactionType.deposit;
+            case 'withdraw':
+            case 'retrait':
+              return TransactionType.withdraw;
+            case 'payment':
+            case 'paiement':
+              return TransactionType.payment;
+            case 'transfer':
+            case 'transfert':
+              return TransactionType.transfer;
+            default:
+              return null;
+          }
+        })
+        .whereType<TransactionType>()
+        .toSet();
   }
 
   ProviderMetadata copyWith({

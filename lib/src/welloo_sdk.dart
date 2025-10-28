@@ -1,11 +1,11 @@
 import 'dart:developer';
 
 import 'package:flutter/material.dart';
-import 'package:welloo_sdk/src/core/models/transaction_request.dart';
-import 'package:welloo_sdk/src/core/models/transaction_result.dart';
-import 'package:welloo_sdk/src/core/models/transaction_type.dart';
-import 'package:welloo_sdk/src/core/services/provider_registry.dart';
-import 'package:welloo_sdk/src/core/views/transaction_flow.dart';
+import 'package:welloo_sdk/src/models/transaction_request.dart';
+import 'package:welloo_sdk/src/models/transaction_result.dart';
+import 'package:welloo_sdk/src/models/transaction_type.dart';
+import 'package:welloo_sdk/src/services/provider_registry.dart';
+import 'package:welloo_sdk/src/views/transaction_flow.dart';
 import 'package:welloo_sdk/src/infrastructure/backend_service.dart';
 import 'package:welloo_sdk/src/infrastructure/dependencies.dart';
 import 'package:welloo_sdk/src/infrastructure/local_storage_service.dart';
@@ -59,11 +59,11 @@ class WellooSdk {
     try {
       log('WellooSdk: Registering client...');
 
-      // 1. Save tokens
-      await _storage.saveTokens(accessToken, refreshToken);
-
-      // 2. Fetch user info from backend
+      // 1. Fetch user info from backend
       final client = await _backend.getUserInfo(accessToken);
+
+      // 2. Save tokens
+      await _storage.saveTokens(accessToken, refreshToken);
 
       // 3. Save client data
       await _storage.saveClient(client);
@@ -117,7 +117,7 @@ class WellooSdk {
       throw UserNotRegisteredException();
     }
 
-    // TODO: Add actual token expiration check
+    //TODO: Add actual token expiration check
     // For now, we assume token is valid
     // In production, decode JWT and check exp claim
 
@@ -147,9 +147,7 @@ class WellooSdk {
 
   /// Initialize deposit transaction flow
   /// User must be registered before calling this method
-  Future<DepositResult> initDeposit({
-    required BuildContext context,
-  }) async {
+  Future<TransactionResult> initDeposit({required BuildContext context}) async {
     // Ensure user is registered
     await _ensureUserRegistered();
 
@@ -162,6 +160,9 @@ class WellooSdk {
     // Get valid access token
     final accessToken = await _getValidAccessToken();
 
+    if (!context.mounted) {
+      return TransactionResult.failed("Context not mounted");
+    }
     final result = await Navigator.of(context).push<DepositResult>(
       MaterialPageRoute(
         builder: (_) => TransactionFlow(
@@ -183,7 +184,7 @@ class WellooSdk {
 
   /// Initialize withdraw transaction flow
   /// User must be registered before calling this method
-  Future<WithdrawResult> initWithdraw({
+  Future<TransactionResult> initWithdraw({
     required BuildContext context,
   }) async {
     // Ensure user is registered
@@ -198,7 +199,10 @@ class WellooSdk {
     // Get valid access token
     final accessToken = await _getValidAccessToken();
 
-    final result = await Navigator.of(context).push<WithdrawResult>(
+    if (!context.mounted) {
+      return TransactionResult.failed("Context not mounted");
+    }
+    final result = await Navigator.of(context).push<TransactionResult>(
       MaterialPageRoute(
         builder: (_) => TransactionFlow(
           transactionType: TransactionType.withdraw,
@@ -214,12 +218,12 @@ class WellooSdk {
       ),
     );
 
-    return result ?? WithdrawResult.canceled();
+    return result ?? TransactionResult.canceled();
   }
 
   /// Initialize payment transaction flow
   /// User must be registered before calling this method
-  Future<PaymentResult> initPayment({
+  Future<TransactionResult> initPayment({
     required BuildContext context,
     required String merchantId,
   }) async {
@@ -229,7 +233,10 @@ class WellooSdk {
     // Get valid access token
     final accessToken = await _getValidAccessToken();
 
-    final result = await Navigator.of(context).push<PaymentResult>(
+    if (!context.mounted) {
+      return TransactionResult.failed("Context not mounted");
+    }
+    final result = await Navigator.of(context).push<TransactionResult>(
       MaterialPageRoute(
         builder: (_) => TransactionFlow(
           transactionType: TransactionType.payment,
@@ -245,12 +252,12 @@ class WellooSdk {
       ),
     );
 
-    return result ?? PaymentResult.canceled();
+    return result ?? TransactionResult.canceled();
   }
 
   /// Initialize transfer transaction flow
   /// User must be registered before calling this method
-  Future<TransferResult> initTransfer({
+  Future<TransactionResult> initTransfer({
     required BuildContext context,
   }) async {
     // Ensure user is registered
@@ -265,7 +272,10 @@ class WellooSdk {
     // Get valid access token
     final accessToken = await _getValidAccessToken();
 
-    final result = await Navigator.of(context).push<TransferResult>(
+    if (!context.mounted) {
+      return TransactionResult.failed("Context not mounted");
+    }
+    final result = await Navigator.of(context).push<TransactionResult>(
       MaterialPageRoute(
         builder: (_) => TransactionFlow(
           transactionType: TransactionType.transfer,
@@ -281,6 +291,6 @@ class WellooSdk {
       ),
     );
 
-    return result ?? TransferResult.canceled();
+    return result ?? TransactionResult.canceled();
   }
 }

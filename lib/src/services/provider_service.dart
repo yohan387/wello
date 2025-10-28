@@ -1,7 +1,7 @@
-import 'package:welloo_sdk/src/core/models/provider_metadata.dart';
-import 'package:welloo_sdk/src/core/models/transaction_request.dart';
-import 'package:welloo_sdk/src/core/models/transaction_result.dart';
-import 'package:welloo_sdk/src/core/models/transaction_type.dart';
+import 'package:welloo_sdk/src/models/provider_metadata.dart';
+import 'package:welloo_sdk/src/models/transaction_request.dart';
+import 'package:welloo_sdk/src/models/transaction_result.dart';
+import 'package:welloo_sdk/src/models/transaction_type.dart';
 
 /// Abstract interface for all provider services
 abstract class IProviderService {
@@ -72,22 +72,30 @@ abstract class BaseProviderService implements IProviderService {
   }
 
   /// Process deposit transaction (override in subclasses that support it)
-  Future<DepositResult> processDeposit(DepositRequest request) {
-    throw UnimplementedError('Deposit not supported by ${metadata.displayName}');
+  Future<TransactionResult> processDeposit(DepositRequest request) {
+    throw UnimplementedError(
+      'Deposit not supported by ${metadata.displayName}',
+    );
   }
 
   /// Process withdraw transaction (override in subclasses that support it)
-  Future<WithdrawResult> processWithdraw(WithdrawRequest request) {
-    throw UnimplementedError('Withdraw not supported by ${metadata.displayName}');
+  Future<TransactionResult> processWithdraw(WithdrawRequest request) {
+    throw UnimplementedError(
+      'Withdraw not supported by ${metadata.displayName}',
+    );
   }
 
   /// Process payment transaction (override in subclasses that support it)
-  Future<PaymentResult> processPayment(PaymentRequest request) {
-    throw UnimplementedError('Payment not supported by ${metadata.displayName}');
+  Future<TransactionResult> processPayment(PaymentRequest request) {
+    throw UnimplementedError(
+      'Payment not supported by ${metadata.displayName}',
+    );
   }
 
   /// Process transfer transaction (override in subclasses that support it)
-  Future<TransferResult> processTransfer(TransferRequest request) {
-    throw UnimplementedError('Transfer not supported by ${metadata.displayName}');
+  Future<TransactionResult> processTransfer(TransferRequest request) {
+    throw UnimplementedError(
+      'Transfer not supported by ${metadata.displayName}',
+    );
   }
 }

@@ -1,9 +1,10 @@
 import 'dart:developer';
 
-import 'package:welloo_sdk/src/core/models/provider_metadata.dart';
-import 'package:welloo_sdk/src/core/models/transaction_request.dart';
-import 'package:welloo_sdk/src/core/models/transaction_type.dart';
-import 'package:welloo_sdk/src/core/services/provider_service.dart';
+import 'package:welloo_sdk/src/models/provider_metadata.dart';
+import 'package:welloo_sdk/src/models/transaction_request.dart';
+import 'package:welloo_sdk/src/models/transaction_result.dart';
+import 'package:welloo_sdk/src/models/transaction_type.dart';
+import 'package:welloo_sdk/src/services/provider_service.dart';
 import 'package:welloo_sdk/src/infrastructure/backend_service.dart';
 
 /// Registry for discovering and managing provider services
@@ -184,10 +185,8 @@ class ProviderRegistry {
     IProviderService service,
     ProviderMetadata metadata,
   ) {
-    // For now, return the service as-is
-    // In a more advanced implementation, we could create a wrapper
-    // that updates the metadata dynamically
-    return service;
+    // Wrap the service with updated metadata from backend
+    return _ProviderServiceWrapper(service: service, updatedMetadata: metadata);
   }
 
   /// Clear the registry (useful for testing)
@@ -195,4 +194,30 @@ class ProviderRegistry {
     _providers.clear();
     _initialized = false;
   }
+}
+
+/// Wrapper class that overrides a provider service's metadata
+/// with updated data from the backend
+class _ProviderServiceWrapper implements IProviderService {
+  final IProviderService _service;
+  final ProviderMetadata _updatedMetadata;
+
+  _ProviderServiceWrapper({
+    required IProviderService service,
+    required ProviderMetadata updatedMetadata,
+  }) : _service = service,
+       _updatedMetadata = updatedMetadata;
+
+  @override
+  ProviderMetadata get metadata => _updatedMetadata;
+
+  @override
+  bool canHandle(TransactionRequest request) => _service.canHandle(request);
+
+  @override
+  Future<TransactionResult> process(TransactionRequest request) =>
+      _service.process(request);
+
+  @override
+  Future<bool> cancel(String transactionId) => _service.cancel(transactionId);
 }

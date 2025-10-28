@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:welloo_sdk/src/core/controllers/transaction_controller.dart';
+import 'package:welloo_sdk/src/controllers/transaction_controller.dart';
 
 class PhoneInputStep extends StatefulWidget {
   final TransactionController controller;

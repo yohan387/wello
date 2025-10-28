@@ -1,30 +1,22 @@
 import 'package:flutter/material.dart';
-import 'package:welloo_sdk/src/core/controllers/transaction_controller.dart';
+import 'package:welloo_sdk/src/controllers/transaction_controller.dart';
 
 class ProviderSelectorStep extends StatelessWidget {
   final TransactionController controller;
 
-  const ProviderSelectorStep({
-    super.key,
-    required this.controller,
-  });
+  const ProviderSelectorStep({super.key, required this.controller});
 
   @override
   Widget build(BuildContext context) {
     final state = controller.state;
 
     if (state is TransactionLoading) {
-      return const Center(
-        child: CircularProgressIndicator(),
-      );
+      return const Center(child: CircularProgressIndicator());
     }
 
     if (state is TransactionError) {
       return Center(
-        child: Text(
-          (state).message,
-          style: const TextStyle(color: Colors.red),
-        ),
+        child: Text((state).message, style: const TextStyle(color: Colors.red)),
       );
     }
 
@@ -32,9 +24,7 @@ class ProviderSelectorStep extends StatelessWidget {
       final providers = state.providers;
 
       if (providers.isEmpty) {
-        return const Center(
-          child: Text('No providers available'),
-        );
+        return const Center(child: Text('No providers available'));
       }
 
       return ListView.builder(
@@ -43,8 +33,7 @@ class ProviderSelectorStep extends StatelessWidget {
         itemCount: providers.length,
         itemBuilder: (context, index) {
           final provider = providers[index];
-          final isSelected =
-              controller.selectedProvider?.code == provider.code;
+          final isSelected = controller.selectedProvider?.code == provider.code;
 
           return Card(
             color: isSelected ? Colors.blue.shade50 : null,

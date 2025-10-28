@@ -1,5 +1,6 @@
 part of 'error.dart';
 
+// Exception used for internal errors within the app
 abstract class BaseException extends AppBaseError implements Exception {
   final String howToResolveError;
   const BaseException({

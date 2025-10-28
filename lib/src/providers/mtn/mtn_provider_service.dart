@@ -1,50 +1,47 @@
 import 'dart:developer';
 
 import 'package:http/http.dart' as http;
-import 'package:welloo_sdk/src/core/models/provider_metadata.dart';
-import 'package:welloo_sdk/src/core/models/transaction_request.dart';
-import 'package:welloo_sdk/src/core/models/transaction_result.dart';
-import 'package:welloo_sdk/src/core/models/transaction_type.dart';
-import 'package:welloo_sdk/src/core/services/provider_service.dart';
+import 'package:welloo_sdk/src/models/provider_metadata.dart';
+import 'package:welloo_sdk/src/models/transaction_request.dart';
+import 'package:welloo_sdk/src/models/transaction_result.dart';
+import 'package:welloo_sdk/src/models/transaction_type.dart';
+import 'package:welloo_sdk/src/services/provider_service.dart';
 
 /// MTN Mobile Money provider service implementation
 class MtnProviderService extends BaseProviderService {
   final http.Client _httpClient;
 
   MtnProviderService({required http.Client httpClient})
-      : _httpClient = httpClient,
-        super(
-          ProviderMetadata(
-            code: 'OP001',
-            displayName: 'MTN Mobile Money',
-            logoUrl: '',
-            capabilities: {
-              TransactionType.deposit,
-              TransactionType.withdraw,
-              TransactionType.payment,
-              TransactionType.transfer,
-            },
-            fees: 0.0,
-            commission: 0.0,
-            usePercentageForCommission: false,
-            isAvailable: true,
-          ),
-        );
+    : _httpClient = httpClient,
+      super(
+        ProviderMetadata(
+          code: 'OP001',
+          displayName: 'MTN Mobile Money',
+          logoUrl: '',
+          capabilities: {
+            TransactionType.deposit,
+            TransactionType.withdraw,
+            TransactionType.payment,
+            TransactionType.transfer,
+          },
+          fees: 0.0,
+          commission: 0.0,
+          usePercentageForCommission: false,
+          isAvailable: true,
+        ),
+      );
 
   @override
-  Future<DepositResult> processDeposit(DepositRequest request) async {
+  Future<TransactionResult> processDeposit(DepositRequest request) async {
     try {
       log('MtnProviderService: Processing deposit for ${request.amount}');
 
       // TODO: Implement MTN Mobile Money deposit API call
       // For now, return a mock result with USSD code
 
-      final ussdCode = '*133#';
-
-      return MtnDepositResult(
+      return TransactionResult(
         transactionId: 'mtn_${DateTime.now().millisecondsSinceEpoch}',
         status: TransactionStatus.inProgress,
-        ussdCode: ussdCode,
         timestamp: DateTime.now(),
       );
     } catch (e) {
@@ -54,11 +51,11 @@ class MtnProviderService extends BaseProviderService {
   }
 
   @override
-  Future<WithdrawResult> processWithdraw(WithdrawRequest request) async {
+  Future<TransactionResult> processWithdraw(WithdrawRequest request) async {
     try {
       log('MtnProviderService: Processing withdraw for ${request.amount}');
 
-      return WithdrawResult(
+      return TransactionResult(
         transactionId: 'mtn_withdraw_${DateTime.now().millisecondsSinceEpoch}',
         status: TransactionStatus.inProgress,
         timestamp: DateTime.now(),
@@ -70,11 +67,11 @@ class MtnProviderService extends BaseProviderService {
   }
 
   @override
-  Future<PaymentResult> processPayment(PaymentRequest request) async {
+  Future<TransactionResult> processPayment(PaymentRequest request) async {
     try {
       log('MtnProviderService: Processing payment for ${request.amount}');
 
-      return PaymentResult(
+      return TransactionResult(
         transactionId: 'mtn_payment_${DateTime.now().millisecondsSinceEpoch}',
         status: TransactionStatus.inProgress,
         timestamp: DateTime.now(),
@@ -86,11 +83,11 @@ class MtnProviderService extends BaseProviderService {
   }
 
   @override
-  Future<TransferResult> processTransfer(TransferRequest request) async {
+  Future<TransactionResult> processTransfer(TransferRequest request) async {
     try {
       log('MtnProviderService: Processing transfer for ${request.amount}');
 
-      return TransferResult(
+      return TransactionResult(
         transactionId: 'mtn_transfer_${DateTime.now().millisecondsSinceEpoch}',
         status: TransactionStatus.inProgress,
         timestamp: DateTime.now(),

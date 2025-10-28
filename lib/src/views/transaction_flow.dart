@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:welloo_sdk/src/core/controllers/transaction_controller.dart';
-import 'package:welloo_sdk/src/core/models/transaction_request.dart';
-import 'package:welloo_sdk/src/core/models/transaction_type.dart';
-import 'package:welloo_sdk/src/core/services/provider_registry.dart';
-import 'package:welloo_sdk/src/core/views/steps/amount_input_step.dart';
-import 'package:welloo_sdk/src/core/views/steps/phone_input_step.dart';
-import 'package:welloo_sdk/src/core/views/steps/processing_step.dart';
-import 'package:welloo_sdk/src/core/views/steps/provider_selector_step.dart';
+import 'package:welloo_sdk/src/controllers/transaction_controller.dart';
+import 'package:welloo_sdk/src/models/transaction_request.dart';
+import 'package:welloo_sdk/src/models/transaction_type.dart';
+import 'package:welloo_sdk/src/services/provider_registry.dart';
+import 'package:welloo_sdk/src/views/steps/amount_input_step.dart';
+import 'package:welloo_sdk/src/views/steps/phone_input_step.dart';
+import 'package:welloo_sdk/src/views/steps/processing_step.dart';
+import 'package:welloo_sdk/src/views/steps/provider_selector_step.dart';
 
 /// Generic transaction flow that works for all transaction types
 class TransactionFlow extends StatefulWidget {
@@ -50,10 +50,7 @@ class _TransactionFlowState extends State<TransactionFlow> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: Text(widget.transactionType.label),
-        elevation: 0,
-      ),
+      appBar: AppBar(title: Text(widget.transactionType.label), elevation: 0),
       body: ListenableBuilder(
         listenable: _controller,
         builder: (context, _) {

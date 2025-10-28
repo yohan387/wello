@@ -1,7 +1,7 @@
 import 'package:equatable/equatable.dart';
 import 'package:welloo_sdk/src/shared/constants/constants.dart';
 
-part 'exceptions.dart';
+part 'internal_exceptions.dart';
 part 'failures.dart';
 
 abstract class AppBaseError extends Equatable {

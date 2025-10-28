@@ -9,10 +9,10 @@ library;
 export 'src/welloo_sdk.dart';
 
 // Models
-export 'src/core/models/transaction_type.dart';
-export 'src/core/models/transaction_request.dart';
-export 'src/core/models/transaction_result.dart';
-export 'src/core/models/provider_metadata.dart';
+export 'src/models/transaction_type.dart';
+export 'src/models/transaction_request.dart';
+export 'src/models/transaction_result.dart';
+export 'src/models/provider_metadata.dart';
 
 // Shared entities (for advanced usage)
 export 'src/shared/entities/client.dart';

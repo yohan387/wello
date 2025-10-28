@@ -1,11 +1,11 @@
 import 'dart:developer';
 
 import 'package:flutter/foundation.dart';
-import 'package:welloo_sdk/src/core/models/provider_metadata.dart';
-import 'package:welloo_sdk/src/core/models/transaction_request.dart';
-import 'package:welloo_sdk/src/core/models/transaction_result.dart';
-import 'package:welloo_sdk/src/core/models/transaction_type.dart';
-import 'package:welloo_sdk/src/core/services/provider_registry.dart';
+import 'package:welloo_sdk/src/models/provider_metadata.dart';
+import 'package:welloo_sdk/src/models/transaction_request.dart';
+import 'package:welloo_sdk/src/models/transaction_result.dart';
+import 'package:welloo_sdk/src/models/transaction_type.dart';
+import 'package:welloo_sdk/src/services/provider_registry.dart';
 
 /// State for transaction flow
 sealed class TransactionState {
@@ -62,8 +62,8 @@ class TransactionController extends ChangeNotifier {
   TransactionController({
     required ProviderRegistry registry,
     required TransactionType transactionType,
-  })  : _registry = registry,
-        _transactionType = transactionType;
+  }) : _registry = registry,
+       _transactionType = transactionType;
 
   TransactionType get transactionType => _transactionType;
 
@@ -72,7 +72,9 @@ class TransactionController extends ChangeNotifier {
     _setState(const TransactionLoading());
 
     try {
-      log('TransactionController: Loading providers for ${_transactionType.label}');
+      log(
+        'TransactionController: Loading providers for ${_transactionType.label}',
+      );
 
       // Ensure registry is initialized
       if (!_registry.isInitialized) {
@@ -83,18 +85,18 @@ class TransactionController extends ChangeNotifier {
       final providers = _registry.getProvidersFor(_transactionType);
 
       if (providers.isEmpty) {
-        _setState(TransactionError(
-          'No providers available for ${_transactionType.label}',
-        ));
+        _setState(
+          TransactionError(
+            'No providers available for ${_transactionType.label}',
+          ),
+        );
       } else {
         log('TransactionController: Loaded ${providers.length} providers');
         _setState(TransactionProvidersLoaded(providers));
       }
     } catch (e) {
       log('TransactionController: Failed to load providers: $e');
-      _setState(TransactionError(
-        'Failed to load providers: ${e.toString()}',
-      ));
+      _setState(TransactionError('Failed to load providers: ${e.toString()}'));
     }
   }
 
@@ -103,7 +105,9 @@ class TransactionController extends ChangeNotifier {
     _setState(const TransactionProcessing());
 
     try {
-      log('TransactionController: Processing transaction with ${request.providerCode}');
+      log(
+        'TransactionController: Processing transaction with ${request.providerCode}',
+      );
 
       // Find provider service
       final provider = _registry.findProviderFor(request);
@@ -117,15 +121,15 @@ class TransactionController extends ChangeNotifier {
       // Process transaction
       final result = await provider.process(request);
 
-      log('TransactionController: Transaction completed with status ${result.status}');
+      log(
+        'TransactionController: Transaction completed with status ${result.status}',
+      );
       _setState(TransactionSuccess(result));
 
       return result;
     } catch (e) {
       log('TransactionController: Transaction failed: $e');
-      _setState(TransactionError(
-        'Transaction failed: ${e.toString()}',
-      ));
+      _setState(TransactionError('Transaction failed: ${e.toString()}'));
       rethrow;
     }
   }

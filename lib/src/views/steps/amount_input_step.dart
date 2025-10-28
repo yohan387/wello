@@ -1,14 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:welloo_sdk/src/core/controllers/transaction_controller.dart';
+import 'package:welloo_sdk/src/controllers/transaction_controller.dart';
 
 class AmountInputStep extends StatefulWidget {
   final TransactionController controller;
 
-  const AmountInputStep({
-    super.key,
-    required this.controller,
-  });
+  const AmountInputStep({super.key, required this.controller});
 
   @override
   State<AmountInputStep> createState() => _AmountInputStepState();
@@ -49,9 +46,7 @@ class _AmountInputStepState extends State<AmountInputStep> {
             suffixText: 'FCFA',
           ),
           keyboardType: TextInputType.number,
-          inputFormatters: [
-            FilteringTextInputFormatter.digitsOnly,
-          ],
+          inputFormatters: [FilteringTextInputFormatter.digitsOnly],
           onChanged: (value) {
             if (value.isNotEmpty) {
               final amountInCents = int.parse(value) * 100;
@@ -69,10 +64,7 @@ class _AmountInputStepState extends State<AmountInputStep> {
                 children: [
                   const Text(
                     'Transaction Summary',
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                    ),
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 8),
                   _buildSummaryRow(
