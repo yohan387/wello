@@ -5,11 +5,12 @@ import 'package:welloo_sdk/src/models/transaction_result.dart';
 import 'package:welloo_sdk/src/models/transaction_type.dart';
 import 'package:welloo_sdk/src/services/provider_registry.dart';
 import 'package:welloo_sdk/src/shared/constants/constants.dart';
-import 'package:welloo_sdk/src/views/steps/amount_input_step.dart';
+import 'package:welloo_sdk/src/views/steps/deposit_amount_input_step.dart';
 import 'package:welloo_sdk/src/views/steps/phone_input_step.dart';
 import 'package:welloo_sdk/src/views/steps/processing_step.dart';
 import 'package:welloo_sdk/src/views/steps/provider_selector_step.dart';
 import 'package:welloo_sdk/src/views/steps/recipient_input_step.dart';
+import 'package:welloo_sdk/src/views/steps/transfer_amount_input_step.dart';
 
 /// Generic transaction flow that works for all transaction types
 class TransactionFlow extends StatefulWidget {
@@ -150,10 +151,8 @@ class _TransactionFlowState extends State<TransactionFlow> {
                 ),
                 Step(
                   title: const Text('Montant'),
-                  subtitle: _controller.amount != null
-                      ? Text('${_controller.amount! / 100} FCFA')
-                      : null,
-                  content: AmountInputStep(controller: _controller),
+                  subtitle: _getAmountStepSubtitle(),
+                  content: _buildAmountInputStep(),
                   isActive: _currentStep >= 2,
                   state: _getStepState(2),
                 ),
@@ -221,6 +220,36 @@ class _TransactionFlowState extends State<TransactionFlow> {
       label: _getPhoneLabel(),
       hint: _getPhoneHint(),
     );
+  }
+
+  Widget _buildAmountInputStep() {
+    // Use TransferAmountInputStep for transfers (supports multiple recipients)
+    if (widget.transactionType == TransactionType.transfer) {
+      return TransferAmountInputStep(controller: _controller);
+    }
+
+    // Use DepositAmountInputStep for deposits and payments (single amount)
+    return DepositAmountInputStep(controller: _controller);
+  }
+
+  Widget? _getAmountStepSubtitle() {
+    if (_controller.selectedContacts.length > 1) {
+      // Multiple recipients - show total if all amounts are set
+      if (_controller.allContactsHaveAmounts()) {
+        int totalAmount = 0;
+        for (final contact in _controller.selectedContacts) {
+          final amount = _controller.getContactAmount(contact.phoneNumber);
+          if (amount != null) {
+            totalAmount += amount;
+          }
+        }
+        return Text('${totalAmount / 100} FCFA au total');
+      }
+      return null;
+    } else if (_controller.amount != null) {
+      return Text('${_controller.amount! / 100} FCFA');
+    }
+    return null;
   }
 
   String _getPhoneLabel() {

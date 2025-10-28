@@ -105,109 +105,117 @@ class _RecipientInputStepState extends State<RecipientInputStep> {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        // Manual phone input
-        TextFormField(
-          controller: _textController,
-          decoration: inputUnderlineDecoration(
-            label: widget.label,
-            maxLength: 14,
+    return Container(
+      padding: EdgeInsets.all(8),
+      decoration: BoxDecoration(
+        color: AppColors.lightBlue,
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Manual phone input
+          TextFormField(
+            autofocus: true,
+            controller: _textController,
+            decoration: inputOutlineDecoration(
+              label: widget.label,
+              maxLength: 14,
+            ).copyWith(focusColor: AppColors.white),
+            // decoration: InputDecoration(
+            //   labelText: widget.label,
+            //   hintText: widget.hint,
+            //   prefixIcon: const Icon(Icons.phone),
+            //   border: const OutlineInputBorder(),
+            // ),
+            keyboardType: TextInputType.phone,
+            inputFormatters: [
+              FilteringTextInputFormatter.digitsOnly,
+              LengthLimitingTextInputFormatter(10),
+            ],
+            onChanged: (value) {
+              // Clear selected contacts if user types manually
+              if (_selectedContacts.isNotEmpty) {
+                setState(() {
+                  _selectedContacts.clear();
+                });
+              }
+              widget.controller.setPhoneNumber(value);
+            },
           ),
-          // decoration: InputDecoration(
-          //   labelText: widget.label,
-          //   hintText: widget.hint,
-          //   prefixIcon: const Icon(Icons.phone),
-          //   border: const OutlineInputBorder(),
-          // ),
-          keyboardType: TextInputType.phone,
-          inputFormatters: [
-            FilteringTextInputFormatter.digitsOnly,
-            LengthLimitingTextInputFormatter(10),
-          ],
-          onChanged: (value) {
-            // Clear selected contacts if user types manually
-            if (_selectedContacts.isNotEmpty) {
-              setState(() {
-                _selectedContacts.clear();
-              });
-            }
-            widget.controller.setPhoneNumber(value);
-          },
-        ),
 
-        const SizedBox(height: 16),
+          const SizedBox(height: 16),
 
-        // Divider with "OU"
-        Row(
-          children: [
-            const Expanded(child: Divider()),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Text(
-                'OU',
-                style: TextStyle(
-                  color: Colors.grey[600],
-                  fontWeight: FontWeight.bold,
+          // Divider with "OU"
+          Row(
+            children: [
+              const Expanded(child: Divider()),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: Text(
+                  'OU',
+                  style: TextStyle(
+                    color: Colors.grey[600],
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+              const Expanded(child: Divider()),
+            ],
+          ),
+
+          // Contact selector button
+          if (_selectedContacts.isEmpty)
+            TextButton(
+              onPressed: _openContactSelector,
+              child: Center(
+                child: Text(
+                  textAlign: TextAlign.center,
+                  "Sélectionner parmis vos contacts",
+                  style: TextStyle(color: AppColors.second),
                 ),
               ),
             ),
-            const Expanded(child: Divider()),
+
+          // Display selected contacts count (chips will be shown in amount step)
+          if (_selectedContacts.isNotEmpty) ...[
+            GestureDetector(
+              onTap: _openContactSelector,
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.all(8.0),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          '${_selectedContacts.length} contacts sélectionnés',
+                          style: const TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 14,
+                          ),
+                        ),
+
+                        Text(
+                          'Montant(s) à indiquer à l\'étape suivante',
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: Colors.grey[600],
+                            fontStyle: FontStyle.italic,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Icon(Icons.edit, color: AppColors.second),
+                ],
+              ),
+            ),
           ],
-        ),
-
-        const SizedBox(height: 16),
-
-        // Contact selector button
-        OutlinedButton.icon(
-          onPressed: _openContactSelector,
-          icon: const Icon(Icons.contacts),
-          label: const Text('Sélectionner des contacts'),
-          style: OutlinedButton.styleFrom(
-            foregroundColor: AppColors.second,
-            side: const BorderSide(color: AppColors.second),
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-            minimumSize: const Size(double.infinity, 48),
-          ),
-        ),
-
-        // Display selected contacts count (chips will be shown in amount step)
-        if (_selectedContacts.isNotEmpty && _selectedContacts.length > 1) ...[
-          const SizedBox(height: 16),
-          Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: AppColors.lightBlue,
-              borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: AppColors.second.withOpacity(0.3)),
-            ),
-            child: Row(
-              children: [
-                const Icon(Icons.people, color: AppColors.second, size: 20),
-                const SizedBox(width: 8),
-                Text(
-                  '${_selectedContacts.length} destinataires sélectionnés',
-                  style: const TextStyle(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 14,
-                    color: AppColors.second,
-                  ),
-                ),
-                const Spacer(),
-                Text(
-                  'Montants à l\'étape suivante',
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: Colors.grey[600],
-                    fontStyle: FontStyle.italic,
-                  ),
-                ),
-              ],
-            ),
-          ),
         ],
-      ],
+      ),
     );
   }
 }
