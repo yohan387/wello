@@ -190,6 +190,28 @@ class TransactionController extends ChangeNotifier {
     return _contactAmounts[phoneNumber];
   }
 
+  /// Remove a contact from selected contacts
+  void removeContact(Contact contact) {
+    _selectedContacts.remove(contact);
+    _contactAmounts.remove(contact.phoneNumber);
+    log('TransactionController: Removed contact ${contact.phoneNumber}');
+
+    // Update phone number and additional data if needed
+    if (_selectedContacts.isEmpty) {
+      phoneNumber = '';
+      additionalData = '';
+    } else if (_selectedContacts.length == 1) {
+      phoneNumber = _selectedContacts.first.phoneNumber;
+      additionalData = '';
+    } else {
+      phoneNumber = _selectedContacts.first.phoneNumber;
+      final phoneNumbers = _selectedContacts.map((c) => c.phoneNumber).toList();
+      additionalData = phoneNumbers.join(',');
+    }
+
+    notifyListeners();
+  }
+
   /// Check if all contacts have amounts set
   bool allContactsHaveAmounts() {
     if (_selectedContacts.isEmpty) return false;

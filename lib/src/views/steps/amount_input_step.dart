@@ -333,6 +333,16 @@ class _AmountInputStepState extends State<AmountInputStep> {
                     contact.displayName,
                     style: const TextStyle(fontSize: 12),
                   ),
+                  deleteIcon: const Icon(Icons.close, size: 18),
+                  onDeleted: () {
+                    setState(() {
+                      widget.controller.removeContact(contact);
+                      // Clear the same amount field if no contacts left
+                      if (widget.controller.selectedContacts.isEmpty) {
+                        _sameAmountController.clear();
+                      }
+                    });
+                  },
                   backgroundColor: AppColors.lightBlue,
                 );
               }).toList(),
@@ -394,6 +404,20 @@ class _AmountInputStepState extends State<AmountInputStep> {
                       ),
                     ],
                   ),
+                ),
+                IconButton(
+                  icon: const Icon(Icons.delete_outline),
+                  color: Colors.red,
+                  iconSize: 20,
+                  tooltip: 'Retirer ce destinataire',
+                  onPressed: () {
+                    setState(() {
+                      widget.controller.removeContact(contact);
+                      // Dispose of the controller for this contact
+                      _contactControllers[contact.phoneNumber]?.dispose();
+                      _contactControllers.remove(contact.phoneNumber);
+                    });
+                  },
                 ),
               ],
             ),

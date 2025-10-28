@@ -37,15 +37,38 @@ class _RecipientInputStepState extends State<RecipientInputStep> {
       text: widget.controller.phoneNumber,
     );
     _contactController = ContactServiceFactory.getController();
+
+    // Synchronize local state with controller's selected contacts
+    if (widget.controller.selectedContacts.isNotEmpty) {
+      _selectedContacts.addAll(widget.controller.selectedContacts);
+    }
+
+    // Listen to changes in TransactionController
+    widget.controller.addListener(_onControllerChanged);
+  }
+
+  void _onControllerChanged() {
+    // Synchronize _selectedContacts with controller's contacts
+    setState(() {
+      _selectedContacts.clear();
+      _selectedContacts.addAll(widget.controller.selectedContacts);
+    });
   }
 
   @override
   void dispose() {
+    widget.controller.removeListener(_onControllerChanged);
     _textController.dispose();
     super.dispose();
   }
 
   Future<void> _openContactSelector() async {
+    // Synchronize ContactController with TransactionController's selected contacts
+    _contactController.clearSelection();
+    for (final contact in widget.controller.selectedContacts) {
+      _contactController.toggleSelection(contact);
+    }
+
     final selected = await ContactSelectionBottomSheet.show(
       context: context,
       controller: _contactController,
@@ -77,31 +100,6 @@ class _RecipientInputStepState extends State<RecipientInputStep> {
         }
       });
     }
-  }
-
-  void _removeContact(Contact contact) {
-    setState(() {
-      _selectedContacts.remove(contact);
-
-      // Update controller with new list
-      widget.controller.setSelectedContacts(_selectedContacts.toList());
-
-      if (_selectedContacts.isEmpty) {
-        _textController.clear();
-        widget.controller.setPhoneNumber('');
-        widget.controller.setAdditionalData('');
-      } else if (_selectedContacts.length == 1) {
-        final remaining = _selectedContacts.first;
-        _textController.text = remaining.phoneNumber;
-        widget.controller.setPhoneNumber(remaining.phoneNumber);
-        widget.controller.setAdditionalData('');
-      } else {
-        final firstContact = _selectedContacts.first;
-        widget.controller.setPhoneNumber(firstContact.phoneNumber);
-        final phoneNumbers = _selectedContacts.map((c) => c.phoneNumber).toList();
-        widget.controller.setAdditionalData(phoneNumbers.join(','));
-      }
-    });
   }
 
   @override
