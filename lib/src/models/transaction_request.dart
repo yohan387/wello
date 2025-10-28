@@ -34,26 +34,6 @@ class DepositRequest extends TransactionRequest {
       ];
 }
 
-/// Request for withdraw transaction
-class WithdrawRequest extends TransactionRequest {
-  final String senderPhoneNumber;
-  final String recipientPhoneNumber;
-
-  const WithdrawRequest({
-    required super.providerCode,
-    required super.amount,
-    required this.senderPhoneNumber,
-    required this.recipientPhoneNumber,
-  });
-
-  @override
-  List<Object?> get props => [
-        ...super.props,
-        senderPhoneNumber,
-        recipientPhoneNumber,
-      ];
-}
-
 /// Request for payment transaction
 class PaymentRequest extends TransactionRequest {
   final String payerPhoneNumber;

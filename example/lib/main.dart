@@ -110,7 +110,9 @@ class _DemoWelloState extends State<DemoWello> {
     }
   }
 
-  Future<void> _handleWithdraw() async {
+  // Withdraw functionality has been removed from the SDK
+
+  Future<void> _handlePayment() async {
     if (!_isRegistered) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Please register first')),
@@ -119,16 +121,45 @@ class _DemoWelloState extends State<DemoWello> {
     }
 
     try {
-      log("Starting withdraw transaction...");
-      final result = await _sdk.initWithdraw(context: context);
-      log("Withdraw result: ${result.status}");
+      log("Starting payment transaction...");
+      final result = await _sdk.initPayment(
+        context: context,
+        merchantId: 'MERCHANT_123', // Example merchant ID
+      );
+      log("Payment result: ${result.status}");
 
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Withdraw: ${result.status}')),
+        SnackBar(content: Text('Payment: ${result.status}')),
       );
     } catch (e) {
-      log("Error during withdraw: $e");
+      log("Error during payment: $e");
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Error: $e')),
+      );
+    }
+  }
+
+  Future<void> _handleTransfer() async {
+    if (!_isRegistered) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Please register first')),
+      );
+      return;
+    }
+
+    try {
+      log("Starting transfer transaction...");
+      final result = await _sdk.initTransfer(context: context);
+      log("Transfer result: ${result.status}");
+
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Transfer: ${result.status}')),
+      );
+    } catch (e) {
+      log("Error during transfer: $e");
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Error: $e')),
@@ -186,13 +217,26 @@ class _DemoWelloState extends State<DemoWello> {
                     minimumSize: const Size(200, 50),
                   ),
                 ),
-                const SizedBox(height: 20),
+                const SizedBox(height: 12),
                 ElevatedButton.icon(
-                  onPressed: _handleWithdraw,
-                  icon: const Icon(Icons.remove_circle),
-                  label: const Text("Make Withdraw"),
+                  onPressed: _handlePayment,
+                  icon: const Icon(Icons.payment),
+                  label: const Text("Make Payment"),
                   style: ElevatedButton.styleFrom(
                     minimumSize: const Size(200, 50),
+                    backgroundColor: Colors.green,
+                    foregroundColor: Colors.white,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                ElevatedButton.icon(
+                  onPressed: _handleTransfer,
+                  icon: const Icon(Icons.send),
+                  label: const Text("Make Transfer"),
+                  style: ElevatedButton.styleFrom(
+                    minimumSize: const Size(200, 50),
+                    backgroundColor: Colors.orange,
+                    foregroundColor: Colors.white,
                   ),
                 ),
                 const SizedBox(height: 20),
@@ -209,7 +253,12 @@ class _DemoWelloState extends State<DemoWello> {
               ],
               const SizedBox(height: 40),
               const Text(
-                'Supports: Wave, MTN, Orange, Moov',
+                'Transaction Types: Deposit, Payment, Transfer',
+                style: TextStyle(fontSize: 12, color: Colors.grey),
+              ),
+              const SizedBox(height: 8),
+              const Text(
+                'Providers: Wave, MTN, Orange, Moov',
                 style: TextStyle(fontSize: 12, color: Colors.grey),
               ),
             ],

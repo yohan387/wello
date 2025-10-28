@@ -1,7 +1,6 @@
 /// Enum representing different types of transactions
 enum TransactionType {
   deposit('DEP', 'Dépôt'),
-  withdraw('WDL', 'Retrait'),
   payment('PAY', 'Paiement'),
   transfer('TRF', 'Transfert');
 
@@ -23,12 +22,10 @@ enum TransactionType {
     switch (this) {
       case TransactionType.deposit:
         return 'deposit';
-      case TransactionType.withdraw:
-        return 'withdrawal';
       case TransactionType.payment:
         return 'paiement';
       case TransactionType.transfer:
-        return 'transfert';
+        return 'transfer';
     }
   }
 }

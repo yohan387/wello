@@ -22,7 +22,7 @@ class WaveProviderService extends BaseProviderService {
           code: 'OP004',
           displayName: 'Wave',
           logoUrl: '',
-          capabilities: {TransactionType.deposit, TransactionType.withdraw},
+          capabilities: {TransactionType.deposit},
           fees: 0.0,
           commission: 0.0,
           usePercentageForCommission: false,
@@ -78,24 +78,6 @@ class WaveProviderService extends BaseProviderService {
       }
     } catch (e) {
       log('WaveProviderService: Deposit failed: $e');
-      rethrow;
-    }
-  }
-
-  @override
-  Future<TransactionResult> processWithdraw(WithdrawRequest request) async {
-    try {
-      log('WaveProviderService: Processing withdraw for ${request.amount}');
-
-      // Implement Wave withdraw logic here
-      // For now, return a placeholder
-      return TransactionResult(
-        transactionId: 'wave_withdraw_${DateTime.now().millisecondsSinceEpoch}',
-        status: TransactionStatus.inProgress,
-        timestamp: DateTime.now(),
-      );
-    } catch (e) {
-      log('WaveProviderService: Withdraw failed: $e');
       rethrow;
     }
   }

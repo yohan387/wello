@@ -43,7 +43,6 @@ class AppColors {
 class TransactionsType {
   static const String payment = "Paiement";
   static const String deposit = "Dépôt";
-  static const String withdraw = "Retrait";
   static const String transfert = "Transfert";
   static const String qrPage = "qr";
   static const String transactionDetails = "Détails transaction";

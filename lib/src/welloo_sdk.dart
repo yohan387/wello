@@ -182,45 +182,6 @@ class WellooSdk {
     return result ?? DepositResult.canceled();
   }
 
-  /// Initialize withdraw transaction flow
-  /// User must be registered before calling this method
-  Future<TransactionResult> initWithdraw({
-    required BuildContext context,
-  }) async {
-    // Ensure user is registered
-    await _ensureUserRegistered();
-
-    // Get wallet phone number
-    final wallet = await getCurrentWallet();
-    if (wallet == null) {
-      throw UserNotRegisteredException('Wallet not found');
-    }
-
-    // Get valid access token
-    final accessToken = await _getValidAccessToken();
-
-    if (!context.mounted) {
-      return TransactionResult.failed("Context not mounted");
-    }
-    final result = await Navigator.of(context).push<TransactionResult>(
-      MaterialPageRoute(
-        builder: (_) => TransactionFlow(
-          transactionType: TransactionType.withdraw,
-          registry: _registry,
-          accessToken: accessToken,
-          buildRequest: (data) => WithdrawRequest(
-            providerCode: data.providerCode,
-            amount: data.amount,
-            senderPhoneNumber: wallet.telephone, // From registered wallet
-            recipientPhoneNumber: data.phoneNumber,
-          ),
-        ),
-      ),
-    );
-
-    return result ?? TransactionResult.canceled();
-  }
-
   /// Initialize payment transaction flow
   /// User must be registered before calling this method
   Future<TransactionResult> initPayment({

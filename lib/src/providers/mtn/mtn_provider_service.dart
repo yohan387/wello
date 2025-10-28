@@ -20,7 +20,6 @@ class MtnProviderService extends BaseProviderService {
           logoUrl: '',
           capabilities: {
             TransactionType.deposit,
-            TransactionType.withdraw,
             TransactionType.payment,
             TransactionType.transfer,
           },
@@ -46,22 +45,6 @@ class MtnProviderService extends BaseProviderService {
       );
     } catch (e) {
       log('MtnProviderService: Deposit failed: $e');
-      rethrow;
-    }
-  }
-
-  @override
-  Future<TransactionResult> processWithdraw(WithdrawRequest request) async {
-    try {
-      log('MtnProviderService: Processing withdraw for ${request.amount}');
-
-      return TransactionResult(
-        transactionId: 'mtn_withdraw_${DateTime.now().millisecondsSinceEpoch}',
-        status: TransactionStatus.inProgress,
-        timestamp: DateTime.now(),
-      );
-    } catch (e) {
-      log('MtnProviderService: Withdraw failed: $e');
       rethrow;
     }
   }

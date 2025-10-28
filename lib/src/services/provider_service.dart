@@ -37,8 +37,6 @@ abstract class BaseProviderService implements IProviderService {
     // Check if provider supports the transaction type based on request type
     if (request is DepositRequest) {
       return metadata.supports(TransactionType.deposit);
-    } else if (request is WithdrawRequest) {
-      return metadata.supports(TransactionType.withdraw);
     } else if (request is PaymentRequest) {
       return metadata.supports(TransactionType.payment);
     } else if (request is TransferRequest) {
@@ -58,8 +56,6 @@ abstract class BaseProviderService implements IProviderService {
   Future<TransactionResult> process(TransactionRequest request) async {
     if (request is DepositRequest) {
       return await processDeposit(request);
-    } else if (request is WithdrawRequest) {
-      return await processWithdraw(request);
     } else if (request is PaymentRequest) {
       return await processPayment(request);
     } else if (request is TransferRequest) {
@@ -75,13 +71,6 @@ abstract class BaseProviderService implements IProviderService {
   Future<TransactionResult> processDeposit(DepositRequest request) {
     throw UnimplementedError(
       'Deposit not supported by ${metadata.displayName}',
-    );
-  }
-
-  /// Process withdraw transaction (override in subclasses that support it)
-  Future<TransactionResult> processWithdraw(WithdrawRequest request) {
-    throw UnimplementedError(
-      'Withdraw not supported by ${metadata.displayName}',
     );
   }
 

@@ -170,8 +170,6 @@ class _TransactionFlowState extends State<TransactionFlow> {
     switch (widget.transactionType) {
       case TransactionType.deposit:
         return 'Sender Phone Number';
-      case TransactionType.withdraw:
-        return 'Recipient Phone Number';
       case TransactionType.payment:
         return 'Your Phone Number';
       case TransactionType.transfer:
@@ -183,8 +181,6 @@ class _TransactionFlowState extends State<TransactionFlow> {
     switch (widget.transactionType) {
       case TransactionType.deposit:
         return 'Enter the phone number sending money';
-      case TransactionType.withdraw:
-        return 'Enter the phone number receiving money';
       case TransactionType.payment:
         return 'Enter your phone number';
       case TransactionType.transfer:

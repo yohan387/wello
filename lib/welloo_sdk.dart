@@ -2,7 +2,7 @@
 ///
 /// A simplified Flutter SDK for mobile money transactions in Côte d'Ivoire.
 /// Supports multiple providers (Wave, MTN, Orange, Moov) and transaction types
-/// (deposit, withdraw, payment, transfer).
+/// (deposit, payment, transfer).
 library;
 
 // Core exports

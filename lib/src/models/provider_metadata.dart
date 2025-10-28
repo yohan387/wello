@@ -103,9 +103,6 @@ class ProviderMetadata extends Equatable {
             case 'deposit':
             case 'depot':
               return TransactionType.deposit;
-            case 'withdraw':
-            case 'retrait':
-              return TransactionType.withdraw;
             case 'payment':
             case 'paiement':
               return TransactionType.payment;
