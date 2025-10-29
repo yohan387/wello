@@ -1,14 +1,14 @@
 import 'dart:developer';
 
-import 'package:welloo_sdk/src/features/providers/data/providers_remote_data_source.dart';
+import 'package:welloo_sdk/src/features/providers/datasources/providers_remote_data_source.dart';
 import 'package:welloo_sdk/src/features/providers/models/provider_metadata.dart';
 import 'package:welloo_sdk/src/features/transactions/data/models/transaction_request.dart';
 import 'package:welloo_sdk/src/features/transactions/data/models/transaction_result.dart';
 import 'package:welloo_sdk/src/features/transactions/data/models/transaction_type.dart';
-import 'package:welloo_sdk/src/features/providers/services/provider_service.dart';
+import 'package:welloo_sdk/src/features/providers/services/_provider_service_interface.dart';
 
 /// Registry for discovering and managing provider services
-class ProviderRegistry {
+class ProviderRepository {
   final ProvidersRemoteDataSource _providersRemoteDataSource;
   final List<IProviderService> _availableImplementations;
 
@@ -17,7 +17,7 @@ class ProviderRegistry {
 
   bool _initialized = false;
 
-  ProviderRegistry({
+  ProviderRepository({
     required ProvidersRemoteDataSource providersRemoteDataSource,
     required List<IProviderService> availableImplementations,
   }) : _providersRemoteDataSource = providersRemoteDataSource,
@@ -31,13 +31,13 @@ class ProviderRegistry {
     if (_initialized) return;
 
     try {
-      log('ProviderRegistry: Initializing...');
+      log('ProviderRepository: Initializing...');
 
       // Fetch providers from backend for all transaction types
       final backendProviders = await _fetchAllProviders(accessToken);
 
       log(
-        'ProviderRegistry: Found ${backendProviders.length} providers from backend',
+        'ProviderRepository: Found ${backendProviders.length} providers from backend',
       );
 
       // Match backend providers with local implementations
@@ -67,20 +67,22 @@ class ProviderRegistry {
           );
 
           log(
-            'ProviderRegistry: Registered ${backendMetadata.displayName} '
+            'ProviderRepository: Registered ${backendMetadata.displayName} '
             'with capabilities: ${mergedMetadata.capabilities}',
           );
         } else {
           log(
-            'ProviderRegistry: No implementation found for ${backendMetadata.displayName}',
+            'ProviderRepository: No implementation found for ${backendMetadata.displayName}',
           );
         }
       }
 
       _initialized = true;
-      log('ProviderRegistry: Initialized with ${_providers.length} providers');
+      log(
+        'ProviderRepository: Initialized with ${_providers.length} providers',
+      );
     } catch (e) {
-      log('ProviderRegistry: Initialization failed: $e');
+      log('ProviderRepository: Initialization failed: $e');
       rethrow;
     }
   }
@@ -88,7 +90,7 @@ class ProviderRegistry {
   /// Get all providers that support a specific transaction type
   List<ProviderMetadata> getProvidersFor(TransactionType type) {
     if (!_initialized) {
-      throw StateError('ProviderRegistry not initialized');
+      throw StateError('ProviderRepository not initialized');
     }
 
     return _providers.values
@@ -125,7 +127,7 @@ class ProviderRegistry {
   /// Get all registered providers
   List<ProviderMetadata> getAllProviders() {
     if (!_initialized) {
-      throw StateError('ProviderRegistry not initialized');
+      throw StateError('ProviderRepository not initialized');
     }
 
     return _providers.values.map((p) => p.metadata).toList();
@@ -146,7 +148,7 @@ class ProviderRegistry {
         allProviders.addAll(providers);
       } catch (e) {
         log(
-          'ProviderRegistry: Failed to fetch providers for ${type.label}: $e',
+          'ProviderRepository: Failed to fetch providers for ${type.label}: $e',
         );
       }
     }

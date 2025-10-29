@@ -3,7 +3,7 @@ import 'package:welloo_sdk/src/controllers/transaction_controller.dart';
 import 'package:welloo_sdk/src/features/transactions/data/models/transaction_request.dart';
 import 'package:welloo_sdk/src/features/transactions/data/models/transaction_result.dart';
 import 'package:welloo_sdk/src/features/transactions/data/models/transaction_type.dart';
-import 'package:welloo_sdk/src/features/providers/provider_registry.dart';
+import 'package:welloo_sdk/src/features/providers/repo/provider_repo.dart';
 import 'package:welloo_sdk/src/shared/constants/constants.dart';
 import 'package:welloo_sdk/src/features/transactions/views/steps/deposit_amount_input_step.dart';
 import 'package:welloo_sdk/src/features/transactions/views/steps/phone_input_step.dart';
@@ -16,7 +16,7 @@ import 'package:welloo_sdk/src/features/transactions/views/steps/transfer_amount
 class TransactionFlow extends StatefulWidget {
   final TransactionType transactionType;
   final TransactionRequest Function(TransactionFlowData) buildRequest;
-  final ProviderRegistry registry;
+  final ProviderRepository registry;
   final String? accessToken;
 
   const TransactionFlow({

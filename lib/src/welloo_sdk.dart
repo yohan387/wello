@@ -7,8 +7,8 @@ import 'package:welloo_sdk/src/features/transactions/data/models/transaction_req
 import 'package:welloo_sdk/src/features/transactions/data/models/transaction_result.dart';
 import 'package:welloo_sdk/src/features/transactions/data/models/transaction_type.dart';
 import 'package:welloo_sdk/src/features/transactions/views/transaction_flow.dart';
-import 'package:welloo_sdk/src/infrastructure/dependencies.dart';
-import 'package:welloo_sdk/src/features/providers/provider_registry.dart';
+import 'package:welloo_sdk/src/shared/infrastructure/dependencies.dart';
+import 'package:welloo_sdk/src/features/providers/repo/provider_repo.dart';
 import 'package:welloo_sdk/src/shared/entities/client.dart';
 import 'package:welloo_sdk/src/shared/entities/wallet.dart';
 import 'package:welloo_sdk/src/shared/errors/user_exceptions.dart';
@@ -32,7 +32,7 @@ class WellooSdk {
   LocalStorageService get _storage => sl<LocalStorageService>();
   AuthenticationRemoteDataSource get _authRemoteDataSource =>
       sl<AuthenticationRemoteDataSource>();
-  ProviderRegistry get _registry => sl<ProviderRegistry>();
+  ProviderRepository get _registry => sl<ProviderRepository>();
 
   /// Initialize the SDK
   static Future<void> init() async {

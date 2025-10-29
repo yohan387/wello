@@ -138,7 +138,7 @@ Le flow de transfert reste inchangé du point de vue de l'intégration :
 // Créer un transfert
 final result = await WellooSDK.createTransfer(
   context: context,
-  registry: providerRegistry,
+  registry: ProviderRepository,
   accessToken: accessToken,
 );
 

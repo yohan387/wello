@@ -2,10 +2,10 @@ import 'dart:developer';
 
 import 'package:flutter/foundation.dart';
 import 'package:welloo_sdk/src/features/providers/models/provider_metadata.dart';
+import 'package:welloo_sdk/src/features/providers/repo/provider_repo.dart';
 import 'package:welloo_sdk/src/features/transactions/data/models/transaction_request.dart';
 import 'package:welloo_sdk/src/features/transactions/data/models/transaction_result.dart';
 import 'package:welloo_sdk/src/features/transactions/data/models/transaction_type.dart';
-import 'package:welloo_sdk/src/features/providers/provider_registry.dart';
 import 'package:welloo_sdk/src/features/contacts/domain/entities/contact.dart';
 
 /// State for transaction flow
@@ -45,7 +45,7 @@ class TransactionError extends TransactionState {
 
 /// Generic controller for transaction flows
 class TransactionController extends ChangeNotifier {
-  final ProviderRegistry _registry;
+  final ProviderRepository _providerRepo;
   final TransactionType _transactionType;
 
   // Current state
@@ -68,9 +68,9 @@ class TransactionController extends ChangeNotifier {
   Map<String, int> get contactAmounts => Map.unmodifiable(_contactAmounts);
 
   TransactionController({
-    required ProviderRegistry registry,
+    required ProviderRepository registry,
     required TransactionType transactionType,
-  }) : _registry = registry,
+  }) : _providerRepo = registry,
        _transactionType = transactionType;
 
   TransactionType get transactionType => _transactionType;
@@ -85,12 +85,12 @@ class TransactionController extends ChangeNotifier {
       );
 
       // Ensure registry is initialized
-      if (!_registry.isInitialized) {
-        await _registry.initialize(accessToken: accessToken);
+      if (!_providerRepo.isInitialized) {
+        await _providerRepo.initialize(accessToken: accessToken);
       }
 
       // Get providers for this transaction type
-      final providers = _registry.getProvidersFor(_transactionType);
+      final providers = _providerRepo.getProvidersFor(_transactionType);
 
       if (providers.isEmpty) {
         _setState(
@@ -118,7 +118,7 @@ class TransactionController extends ChangeNotifier {
       );
 
       // Find provider service
-      final provider = _registry.findProviderFor(request);
+      final provider = _providerRepo.findProviderFor(request);
 
       if (provider == null) {
         throw Exception(

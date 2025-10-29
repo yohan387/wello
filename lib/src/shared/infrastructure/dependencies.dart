@@ -4,11 +4,11 @@ import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:welloo_sdk/src/features/authentication/data/authentication_remote_data_source.dart';
 import 'package:welloo_sdk/src/features/authentication/data/local_storage_service.dart';
-import 'package:welloo_sdk/src/features/providers/data/providers_remote_data_source.dart';
+import 'package:welloo_sdk/src/features/providers/datasources/providers_remote_data_source.dart';
 import 'package:welloo_sdk/src/features/providers/services/mtn_provider_service.dart';
 import 'package:welloo_sdk/src/features/providers/services/wave_provider_service.dart';
 import 'package:welloo_sdk/src/features/providers/services/wello_provider_service.dart';
-import 'package:welloo_sdk/src/features/providers/provider_registry.dart';
+import 'package:welloo_sdk/src/features/providers/repo/provider_repo.dart';
 
 final sl = GetIt.instance;
 
@@ -34,8 +34,8 @@ class Dependencies {
         ProvidersRemoteDataSource(httpClient: httpClient),
       )
       // Provider registry with all available implementations
-      ..registerSingleton<ProviderRegistry>(
-        ProviderRegistry(
+      ..registerSingleton<ProviderRepository>(
+        ProviderRepository(
           providersRemoteDataSource: sl<ProvidersRemoteDataSource>(),
           availableImplementations: [
             WaveProviderService(httpClient: httpClient),

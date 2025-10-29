@@ -12,7 +12,7 @@ class ProvidersRemoteDataSource {
   final http.Client _httpClient;
 
   ProvidersRemoteDataSource({required http.Client httpClient})
-      : _httpClient = httpClient;
+    : _httpClient = httpClient;
 
   /// Get providers metadata for a specific transaction type
   Future<List<ProviderMetadata>> getProvidersMetaData({
@@ -20,7 +20,9 @@ class ProvidersRemoteDataSource {
     required TransactionType transactionType,
   }) async {
     try {
-      log('ProvidersRemoteDataSource: Fetching providers for ${transactionType.label}');
+      log(
+        'ProvidersRemoteDataSource: Fetching providers for ${transactionType.label}',
+      );
 
       final url = Uri.parse(
         '$_baseUrl/api/operateurs/groupe?type_transaction=${transactionType.apiParam}',

@@ -6,7 +6,7 @@ import 'package:welloo_sdk/src/features/providers/models/provider_metadata.dart'
 import 'package:welloo_sdk/src/features/transactions/data/models/transaction_request.dart';
 import 'package:welloo_sdk/src/features/transactions/data/models/transaction_result.dart';
 import 'package:welloo_sdk/src/features/transactions/data/models/transaction_type.dart';
-import 'package:welloo_sdk/src/features/providers/services/provider_service.dart';
+import 'package:welloo_sdk/src/features/providers/services/_provider_service_interface.dart';
 
 /// Wave provider service implementation
 class WaveProviderService extends BaseProviderService {

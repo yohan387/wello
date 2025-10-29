@@ -79,7 +79,7 @@ ProviderMetadata(
 
 ### 2. Provider Registry
 
-Le **ProviderRegistry** découvre automatiquement les providers disponibles:
+Le **ProviderRepository** découvre automatiquement les providers disponibles:
 
 ```dart
 // Initialisation
@@ -99,7 +99,7 @@ Un **seul controller** gère toutes les opérations:
 
 ```dart
 final controller = TransactionController(
-  registry: providerRegistry,
+  registry: ProviderRepository,
   transactionType: TransactionType.deposit,
 );
 
@@ -122,7 +122,7 @@ Une **seule UI** réutilisée pour toutes les opérations:
 ```dart
 TransactionFlow(
   transactionType: TransactionType.deposit,
-  registry: providerRegistry,
+  registry: ProviderRepository,
   buildRequest: (data) => DepositRequest(
     providerCode: data.providerCode,
     senderPhoneNumber: data.phoneNumber,
@@ -286,8 +286,8 @@ class OrangeProviderService extends BaseProviderService {
 
 ```dart
 // lib/src/infrastructure/dependencies.dart
-..registerSingleton<ProviderRegistry>(
-  ProviderRegistry(
+..registerSingleton<ProviderRepository>(
+  ProviderRepository(
     backendService: sl<BackendService>(),
     availableImplementations: [
       WaveProviderService(httpClient: httpClient),
@@ -329,7 +329,7 @@ class OrangeProviderService extends BaseProviderService {
 | **O**pen/Closed | Ajouter provider sans modifier code existant |
 | **L**iskov Substitution | Tous providers implémentent BaseProviderService |
 | **I**nterface Segregation | Interfaces spécifiques par opération |
-| **D**ependency Inversion | Controller dépend de ProviderRegistry abstrait |
+| **D**ependency Inversion | Controller dépend de ProviderRepository abstrait |
 
 ### DRY (Don't Repeat Yourself)
 
@@ -345,9 +345,9 @@ class OrangeProviderService extends BaseProviderService {
 ```dart
 // test/provider_registry_test.dart
 void main() {
-  group('ProviderRegistry', () {
+  group('ProviderRepository', () {
     test('should return providers for deposit', () async {
-      final registry = ProviderRegistry(
+      final registry = ProviderRepository(
         backendService: mockBackend,
         availableImplementations: [
           WaveProviderService(httpClient: mockClient),
