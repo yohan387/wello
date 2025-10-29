@@ -1,5 +1,5 @@
-import 'package:welloo_sdk/src/services/contact_repository.dart';
-import 'package:welloo_sdk/src/shared/entities/contact.dart';
+import 'package:welloo_sdk/src/features/contacts/domain/repo/contact_repository.dart';
+import 'package:welloo_sdk/src/features/contacts/domain/entities/contact.dart';
 
 /// Use case for fetching contacts
 class GetContactsUseCase {
@@ -28,7 +28,9 @@ class GetContactsUseCase {
       final contacts = await _repository.getContacts();
 
       // Sync with backend to check Wello status
-      final syncedContacts = await _repository.syncContactsWithBackend(contacts);
+      final syncedContacts = await _repository.syncContactsWithBackend(
+        contacts,
+      );
 
       // Cache the synced contacts
       await _repository.cacheContacts(syncedContacts);

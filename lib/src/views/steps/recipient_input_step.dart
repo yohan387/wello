@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:welloo_sdk/src/controllers/contact_controller.dart';
 import 'package:welloo_sdk/src/controllers/transaction_controller.dart';
-import 'package:welloo_sdk/src/services/contact_service_factory.dart';
+import 'package:welloo_sdk/src/features/contacts/contact_service_factory.dart';
 import 'package:welloo_sdk/src/shared/constants/constants.dart';
-import 'package:welloo_sdk/src/shared/entities/contact.dart';
-import 'package:welloo_sdk/src/views/screens/contact_selection_bottomsheet.dart';
+import 'package:welloo_sdk/src/features/contacts/domain/entities/contact.dart';
+import 'package:welloo_sdk/src/features/contacts/views/screens/contact_selection_bottomsheet.dart';
 import 'package:welloo_sdk/src/views/transaction_flow.dart';
 
 /// Step for selecting recipient(s) for transfer

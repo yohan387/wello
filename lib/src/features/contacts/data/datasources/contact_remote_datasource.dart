@@ -1,5 +1,5 @@
 import 'dart:developer';
-import 'package:welloo_sdk/src/models/contact_model.dart';
+import 'package:welloo_sdk/src/features/contacts/data/models/contact_model.dart';
 
 /// Data source for remote contact operations (backend API)
 class ContactRemoteDataSource {
@@ -12,7 +12,9 @@ class ContactRemoteDataSource {
   /// Currently simulates backend call - returns all as Wello users
   Future<List<String>> checkWelloUsers(List<String> phoneNumbers) async {
     try {
-      log('ContactRemoteDataSource: Checking ${phoneNumbers.length} phone numbers');
+      log(
+        'ContactRemoteDataSource: Checking ${phoneNumbers.length} phone numbers',
+      );
 
       // Simulate network latency
       await Future.delayed(const Duration(milliseconds: 300));
@@ -23,7 +25,9 @@ class ContactRemoteDataSource {
       // Response: { "welloUsers": [...] }
 
       // TEMPORARY: Simulate that all numbers are Wello users
-      log('ContactRemoteDataSource: All ${phoneNumbers.length} numbers are Wello users (simulated)');
+      log(
+        'ContactRemoteDataSource: All ${phoneNumbers.length} numbers are Wello users (simulated)',
+      );
 
       return phoneNumbers; // All are Wello users for now
     } catch (e) {

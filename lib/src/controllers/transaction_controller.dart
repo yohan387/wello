@@ -6,7 +6,7 @@ import 'package:welloo_sdk/src/models/transaction_request.dart';
 import 'package:welloo_sdk/src/models/transaction_result.dart';
 import 'package:welloo_sdk/src/models/transaction_type.dart';
 import 'package:welloo_sdk/src/services/provider_registry.dart';
-import 'package:welloo_sdk/src/shared/entities/contact.dart';
+import 'package:welloo_sdk/src/features/contacts/domain/entities/contact.dart';
 
 /// State for transaction flow
 sealed class TransactionState {

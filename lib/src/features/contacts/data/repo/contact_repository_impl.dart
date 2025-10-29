@@ -1,9 +1,9 @@
 import 'dart:developer';
-import 'package:welloo_sdk/src/infrastructure/contact_local_datasource.dart';
-import 'package:welloo_sdk/src/infrastructure/contact_remote_datasource.dart';
-import 'package:welloo_sdk/src/models/contact_model.dart';
-import 'package:welloo_sdk/src/services/contact_repository.dart';
-import 'package:welloo_sdk/src/shared/entities/contact.dart';
+import 'package:welloo_sdk/src/features/contacts/data/datasources/contact_local_datasource.dart';
+import 'package:welloo_sdk/src/features/contacts/data/datasources/contact_remote_datasource.dart';
+import 'package:welloo_sdk/src/features/contacts/data/models/contact_model.dart';
+import 'package:welloo_sdk/src/features/contacts/domain/repo/contact_repository.dart';
+import 'package:welloo_sdk/src/features/contacts/domain/entities/contact.dart';
 
 /// Implementation of ContactRepository
 class ContactRepositoryImpl implements ContactRepository {
@@ -13,8 +13,8 @@ class ContactRepositoryImpl implements ContactRepository {
   ContactRepositoryImpl({
     required ContactLocalDataSource localDataSource,
     required ContactRemoteDataSource remoteDataSource,
-  })  : _localDataSource = localDataSource,
-        _remoteDataSource = remoteDataSource;
+  }) : _localDataSource = localDataSource,
+       _remoteDataSource = remoteDataSource;
 
   @override
   Future<bool> requestPermission() async {
@@ -108,7 +108,7 @@ class ContactRepositoryImpl implements ContactRepository {
         final phoneNumber = contact.phoneNumber.toLowerCase();
 
         return displayName.contains(lowerQuery) ||
-               phoneNumber.contains(lowerQuery);
+            phoneNumber.contains(lowerQuery);
       }).toList();
     } catch (e) {
       log('ContactRepositoryImpl: Error searching contacts: $e');

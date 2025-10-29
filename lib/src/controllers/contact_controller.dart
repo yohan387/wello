@@ -1,9 +1,9 @@
 import 'dart:developer';
 import 'package:flutter/foundation.dart';
-import 'package:welloo_sdk/src/services/contact_repository.dart';
-import 'package:welloo_sdk/src/services/usecases/get_contacts_usecase.dart';
-import 'package:welloo_sdk/src/services/usecases/search_contacts_usecase.dart';
-import 'package:welloo_sdk/src/shared/entities/contact.dart';
+import 'package:welloo_sdk/src/features/contacts/domain/repo/contact_repository.dart';
+import 'package:welloo_sdk/src/features/contacts/domain/usecases/get_contacts_usecase.dart';
+import 'package:welloo_sdk/src/features/contacts/domain/usecases/search_contacts_usecase.dart';
+import 'package:welloo_sdk/src/features/contacts/domain/entities/contact.dart';
 
 /// State for contact management
 sealed class ContactState {

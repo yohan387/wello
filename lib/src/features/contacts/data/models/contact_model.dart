@@ -1,5 +1,5 @@
 import 'dart:convert';
-import 'package:welloo_sdk/src/shared/entities/contact.dart';
+import 'package:welloo_sdk/src/features/contacts/domain/entities/contact.dart';
 
 /// Model layer for Contact with JSON serialization
 class ContactModel extends Contact {

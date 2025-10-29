@@ -2,7 +2,7 @@ import 'dart:developer';
 import 'package:flutter_contacts/flutter_contacts.dart' as fc;
 import 'package:permission_handler/permission_handler.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:welloo_sdk/src/models/contact_model.dart';
+import 'package:welloo_sdk/src/features/contacts/data/models/contact_model.dart';
 import 'package:welloo_sdk/src/shared/constants/constants.dart';
 import 'package:welloo_sdk/src/shared/entities/phone_criteria.dart';
 
@@ -46,7 +46,9 @@ class ContactLocalDataSource {
         withPhoto: false,
       );
 
-      log('ContactLocalDataSource: Fetched ${deviceContacts.length} contacts from device');
+      log(
+        'ContactLocalDataSource: Fetched ${deviceContacts.length} contacts from device',
+      );
 
       // Convert to ContactModel with validation
       final List<ContactModel> validContacts = [];
@@ -73,7 +75,9 @@ class ContactLocalDataSource {
       // Remove duplicates by phone number
       final uniqueContacts = _removeDuplicates(validContacts);
 
-      log('ContactLocalDataSource: ${uniqueContacts.length} valid unique contacts');
+      log(
+        'ContactLocalDataSource: ${uniqueContacts.length} valid unique contacts',
+      );
 
       return uniqueContacts;
     } catch (e) {

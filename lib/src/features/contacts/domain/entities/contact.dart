@@ -42,5 +42,11 @@ class Contact extends Equatable {
   }
 
   @override
-  List<Object?> get props => [phoneNumber, firstName, lastName, isWelloUser, providerCode];
+  List<Object?> get props => [
+    phoneNumber,
+    firstName,
+    lastName,
+    isWelloUser,
+    providerCode,
+  ];
 }

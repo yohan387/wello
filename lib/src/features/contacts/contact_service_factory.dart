@@ -1,8 +1,8 @@
 import 'package:welloo_sdk/src/controllers/contact_controller.dart';
-import 'package:welloo_sdk/src/infrastructure/contact_local_datasource.dart';
-import 'package:welloo_sdk/src/infrastructure/contact_remote_datasource.dart';
-import 'package:welloo_sdk/src/services/contact_repository_impl.dart';
-import 'package:welloo_sdk/src/services/usecases/search_contacts_usecase.dart';
+import 'package:welloo_sdk/src/features/contacts/data/datasources/contact_local_datasource.dart';
+import 'package:welloo_sdk/src/features/contacts/data/datasources/contact_remote_datasource.dart';
+import 'package:welloo_sdk/src/features/contacts/domain/usecases/search_contacts_usecase.dart';
+import 'package:welloo_sdk/src/features/contacts/data/repo/contact_repository_impl.dart';
 
 /// Factory for creating contact-related services
 class ContactServiceFactory {

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:welloo_sdk/src/shared/constants/constants.dart';
-import 'package:welloo_sdk/src/shared/entities/contact.dart';
+import 'package:welloo_sdk/src/features/contacts/domain/entities/contact.dart';
 
 /// Widget for displaying a single contact in a list
 class ContactListItem extends StatelessWidget {
@@ -22,19 +22,13 @@ class ContactListItem extends StatelessWidget {
       leading: _buildAvatar(),
       title: Text(
         contact.displayName,
-        style: const TextStyle(
-          fontWeight: FontWeight.w500,
-          fontSize: 16,
-        ),
+        style: const TextStyle(fontWeight: FontWeight.w500, fontSize: 16),
       ),
       subtitle: Row(
         children: [
           Text(
             contact.phoneNumber,
-            style: TextStyle(
-              color: Colors.grey[600],
-              fontSize: 14,
-            ),
+            style: TextStyle(color: Colors.grey[600], fontSize: 14),
           ),
           if (contact.isWelloUser) ...[
             const SizedBox(width: 8),

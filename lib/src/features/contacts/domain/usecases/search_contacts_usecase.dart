@@ -1,4 +1,4 @@
-import 'package:welloo_sdk/src/shared/entities/contact.dart';
+import 'package:welloo_sdk/src/features/contacts/domain/entities/contact.dart';
 
 /// Use case for searching contacts
 class SearchContactsUseCase {
