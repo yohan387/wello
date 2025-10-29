@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:welloo_sdk/src/controllers/contact_controller.dart';
+import 'package:welloo_sdk/src/features/contacts/views/contact_controller.dart';
 import 'package:welloo_sdk/src/features/contacts/contact_service_factory.dart';
 import 'package:welloo_sdk/src/shared/constants/constants.dart';
 import 'package:welloo_sdk/src/features/contacts/domain/entities/contact.dart';

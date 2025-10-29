@@ -1,16 +1,17 @@
 import 'package:flutter/material.dart';
-import 'package:welloo_sdk/src/controllers/transaction_controller.dart';
+import 'package:welloo_sdk/src/features/transactions/views/transaction_controller.dart';
 import 'package:welloo_sdk/src/features/transactions/data/models/transaction_request.dart';
 import 'package:welloo_sdk/src/features/transactions/data/models/transaction_result.dart';
 import 'package:welloo_sdk/src/features/transactions/data/models/transaction_type.dart';
 import 'package:welloo_sdk/src/features/providers/repo/provider_repo.dart';
 import 'package:welloo_sdk/src/shared/constants/constants.dart';
-import 'package:welloo_sdk/src/features/transactions/views/steps/deposit_amount_input_step.dart';
-import 'package:welloo_sdk/src/features/transactions/views/steps/phone_input_step.dart';
-import 'package:welloo_sdk/src/features/transactions/views/steps/processing_step.dart';
-import 'package:welloo_sdk/src/features/transactions/views/steps/provider_selector_step.dart';
-import 'package:welloo_sdk/src/features/transactions/views/steps/recipient_input_step.dart';
-import 'package:welloo_sdk/src/features/transactions/views/steps/transfer_amount_input_step.dart';
+import 'package:welloo_sdk/src/features/transactions/views/steps/deposit/deposit_amount_input_step.dart';
+import 'package:welloo_sdk/src/features/transactions/views/steps/common/phone_input_step.dart';
+import 'package:welloo_sdk/src/features/transactions/views/steps/common/processing_step.dart';
+import 'package:welloo_sdk/src/features/transactions/views/steps/common/provider_selector_step.dart';
+import 'package:welloo_sdk/src/features/transactions/views/steps/common/recipient_input_step.dart';
+import 'package:welloo_sdk/src/features/transactions/views/steps/transfer/transfer_amount_input_step.dart';
+import 'package:welloo_sdk/src/shared/entities/transaction_flow_data.dart';
 
 /// Generic transaction flow that works for all transaction types
 class TransactionFlow extends StatefulWidget {
@@ -383,21 +384,6 @@ class _TransactionFlowState extends State<TransactionFlow> {
       }
     }
   }
-}
-
-/// Data collected during transaction flow
-class TransactionFlowData {
-  final String providerCode;
-  final String phoneNumber;
-  final int amount;
-  final String? additionalData;
-
-  const TransactionFlowData({
-    required this.providerCode,
-    required this.phoneNumber,
-    required this.amount,
-    this.additionalData,
-  });
 }
 
 InputDecoration inputUnderlineDecoration({

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:welloo_sdk/src/controllers/transaction_controller.dart';
+import 'package:welloo_sdk/src/features/transactions/views/transaction_controller.dart';
 import 'package:welloo_sdk/src/features/transactions/views/transaction_flow.dart';
 
 /// Simple amount input step for deposits and payments (single recipient)

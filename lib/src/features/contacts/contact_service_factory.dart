@@ -1,4 +1,4 @@
-import 'package:welloo_sdk/src/controllers/contact_controller.dart';
+import 'package:welloo_sdk/src/features/contacts/views/contact_controller.dart';
 import 'package:welloo_sdk/src/features/contacts/data/datasources/contact_local_datasource.dart';
 import 'package:welloo_sdk/src/features/contacts/data/datasources/contact_remote_datasource.dart';
 import 'package:welloo_sdk/src/features/contacts/domain/usecases/search_contacts_usecase.dart';

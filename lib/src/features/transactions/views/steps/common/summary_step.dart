@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:welloo_sdk/src/controllers/transaction_controller.dart';
+import 'package:welloo_sdk/src/features/transactions/views/transaction_controller.dart';
 import 'package:welloo_sdk/src/shared/constants/constants.dart';
 
 /// Step for displaying transaction summary before processing
