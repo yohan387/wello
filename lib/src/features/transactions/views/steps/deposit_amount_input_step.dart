@@ -1,16 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:welloo_sdk/src/controllers/transaction_controller.dart';
-import 'package:welloo_sdk/src/views/transaction_flow.dart';
+import 'package:welloo_sdk/src/features/transactions/views/transaction_flow.dart';
 
 /// Simple amount input step for deposits and payments (single recipient)
 class DepositAmountInputStep extends StatefulWidget {
   final TransactionController controller;
 
-  const DepositAmountInputStep({
-    super.key,
-    required this.controller,
-  });
+  const DepositAmountInputStep({super.key, required this.controller});
 
   @override
   State<DepositAmountInputStep> createState() => _DepositAmountInputStepState();
@@ -41,10 +38,7 @@ class _DepositAmountInputStepState extends State<DepositAmountInputStep> {
       children: [
         TextFormField(
           controller: _textController,
-          decoration: inputUnderlineDecoration(
-            label: 'Montant',
-            maxLength: 10,
-          ),
+          decoration: inputUnderlineDecoration(label: 'Montant', maxLength: 10),
           keyboardType: TextInputType.number,
           inputFormatters: [FilteringTextInputFormatter.digitsOnly],
           onChanged: (value) {
@@ -59,10 +53,7 @@ class _DepositAmountInputStepState extends State<DepositAmountInputStep> {
         const SizedBox(height: 8),
         Text(
           'Saisissez le montant en FCFA',
-          style: TextStyle(
-            fontSize: 12,
-            color: Colors.grey[600],
-          ),
+          style: TextStyle(fontSize: 12, color: Colors.grey[600]),
         ),
       ],
     );

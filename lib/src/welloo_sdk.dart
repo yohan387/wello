@@ -1,14 +1,14 @@
 import 'dart:developer';
 
 import 'package:flutter/material.dart';
-import 'package:welloo_sdk/src/models/transaction_request.dart';
-import 'package:welloo_sdk/src/models/transaction_result.dart';
-import 'package:welloo_sdk/src/models/transaction_type.dart';
-import 'package:welloo_sdk/src/services/provider_registry.dart';
-import 'package:welloo_sdk/src/views/transaction_flow.dart';
-import 'package:welloo_sdk/src/infrastructure/backend_service.dart';
+import 'package:welloo_sdk/src/features/authentication/data/authentication_remote_data_source.dart';
+import 'package:welloo_sdk/src/features/authentication/data/local_storage_service.dart';
+import 'package:welloo_sdk/src/features/transactions/data/models/transaction_request.dart';
+import 'package:welloo_sdk/src/features/transactions/data/models/transaction_result.dart';
+import 'package:welloo_sdk/src/features/transactions/data/models/transaction_type.dart';
+import 'package:welloo_sdk/src/features/transactions/views/transaction_flow.dart';
 import 'package:welloo_sdk/src/infrastructure/dependencies.dart';
-import 'package:welloo_sdk/src/infrastructure/local_storage_service.dart';
+import 'package:welloo_sdk/src/features/providers/provider_registry.dart';
 import 'package:welloo_sdk/src/shared/entities/client.dart';
 import 'package:welloo_sdk/src/shared/entities/wallet.dart';
 import 'package:welloo_sdk/src/shared/errors/user_exceptions.dart';
@@ -30,7 +30,8 @@ class WellooSdk {
 
   // Service accessors
   LocalStorageService get _storage => sl<LocalStorageService>();
-  BackendService get _backend => sl<BackendService>();
+  AuthenticationRemoteDataSource get _authRemoteDataSource =>
+      sl<AuthenticationRemoteDataSource>();
   ProviderRegistry get _registry => sl<ProviderRegistry>();
 
   /// Initialize the SDK
@@ -60,7 +61,7 @@ class WellooSdk {
       log('WellooSdk: Registering client...');
 
       // 1. Fetch user info from backend
-      final client = await _backend.getUserInfo(accessToken);
+      final client = await _authRemoteDataSource.getUserInfo(accessToken);
 
       // 2. Save tokens
       await _storage.saveTokens(accessToken, refreshToken);

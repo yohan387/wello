@@ -9,7 +9,7 @@ library;
 export 'src/welloo_sdk.dart';
 
 // Models
-export 'src/models/transaction_result.dart';
+export 'src/features/transactions/data/models/transaction_result.dart';
 
 // Shared entities (for advanced usage)
 export 'src/shared/entities/wallet.dart';

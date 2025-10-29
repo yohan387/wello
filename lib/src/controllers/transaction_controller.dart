@@ -1,11 +1,11 @@
 import 'dart:developer';
 
 import 'package:flutter/foundation.dart';
-import 'package:welloo_sdk/src/models/provider_metadata.dart';
-import 'package:welloo_sdk/src/models/transaction_request.dart';
-import 'package:welloo_sdk/src/models/transaction_result.dart';
-import 'package:welloo_sdk/src/models/transaction_type.dart';
-import 'package:welloo_sdk/src/services/provider_registry.dart';
+import 'package:welloo_sdk/src/features/providers/models/provider_metadata.dart';
+import 'package:welloo_sdk/src/features/transactions/data/models/transaction_request.dart';
+import 'package:welloo_sdk/src/features/transactions/data/models/transaction_result.dart';
+import 'package:welloo_sdk/src/features/transactions/data/models/transaction_type.dart';
+import 'package:welloo_sdk/src/features/providers/provider_registry.dart';
 import 'package:welloo_sdk/src/features/contacts/domain/entities/contact.dart';
 
 /// State for transaction flow

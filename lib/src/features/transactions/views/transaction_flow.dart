@@ -1,16 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:welloo_sdk/src/controllers/transaction_controller.dart';
-import 'package:welloo_sdk/src/models/transaction_request.dart';
-import 'package:welloo_sdk/src/models/transaction_result.dart';
-import 'package:welloo_sdk/src/models/transaction_type.dart';
-import 'package:welloo_sdk/src/services/provider_registry.dart';
+import 'package:welloo_sdk/src/features/transactions/data/models/transaction_request.dart';
+import 'package:welloo_sdk/src/features/transactions/data/models/transaction_result.dart';
+import 'package:welloo_sdk/src/features/transactions/data/models/transaction_type.dart';
+import 'package:welloo_sdk/src/features/providers/provider_registry.dart';
 import 'package:welloo_sdk/src/shared/constants/constants.dart';
-import 'package:welloo_sdk/src/views/steps/deposit_amount_input_step.dart';
-import 'package:welloo_sdk/src/views/steps/phone_input_step.dart';
-import 'package:welloo_sdk/src/views/steps/processing_step.dart';
-import 'package:welloo_sdk/src/views/steps/provider_selector_step.dart';
-import 'package:welloo_sdk/src/views/steps/recipient_input_step.dart';
-import 'package:welloo_sdk/src/views/steps/transfer_amount_input_step.dart';
+import 'package:welloo_sdk/src/features/transactions/views/steps/deposit_amount_input_step.dart';
+import 'package:welloo_sdk/src/features/transactions/views/steps/phone_input_step.dart';
+import 'package:welloo_sdk/src/features/transactions/views/steps/processing_step.dart';
+import 'package:welloo_sdk/src/features/transactions/views/steps/provider_selector_step.dart';
+import 'package:welloo_sdk/src/features/transactions/views/steps/recipient_input_step.dart';
+import 'package:welloo_sdk/src/features/transactions/views/steps/transfer_amount_input_step.dart';
 
 /// Generic transaction flow that works for all transaction types
 class TransactionFlow extends StatefulWidget {

@@ -2,12 +2,13 @@ import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:get_it/get_it.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:welloo_sdk/src/providers/wello_provider_service.dart';
-import 'package:welloo_sdk/src/services/provider_registry.dart';
-import 'package:welloo_sdk/src/infrastructure/backend_service.dart';
-import 'package:welloo_sdk/src/infrastructure/local_storage_service.dart';
-import 'package:welloo_sdk/src/providers/mtn_provider_service.dart';
-import 'package:welloo_sdk/src/providers/wave_provider_service.dart';
+import 'package:welloo_sdk/src/features/authentication/data/authentication_remote_data_source.dart';
+import 'package:welloo_sdk/src/features/authentication/data/local_storage_service.dart';
+import 'package:welloo_sdk/src/features/providers/data/providers_remote_data_source.dart';
+import 'package:welloo_sdk/src/features/providers/services/mtn_provider_service.dart';
+import 'package:welloo_sdk/src/features/providers/services/wave_provider_service.dart';
+import 'package:welloo_sdk/src/features/providers/services/wello_provider_service.dart';
+import 'package:welloo_sdk/src/features/providers/provider_registry.dart';
 
 final sl = GetIt.instance;
 
@@ -25,14 +26,17 @@ class Dependencies {
       ..registerSingleton(Connectivity())
       // Local storage service
       ..registerSingleton<LocalStorageService>(LocalStorageService(prefs))
-      // Backend service
-      ..registerSingleton<BackendService>(
-        BackendService(httpClient: httpClient),
+      // Remote data sources
+      ..registerSingleton<AuthenticationRemoteDataSource>(
+        AuthenticationRemoteDataSource(httpClient: httpClient),
+      )
+      ..registerSingleton<ProvidersRemoteDataSource>(
+        ProvidersRemoteDataSource(httpClient: httpClient),
       )
       // Provider registry with all available implementations
       ..registerSingleton<ProviderRegistry>(
         ProviderRegistry(
-          backendService: sl<BackendService>(),
+          providersRemoteDataSource: sl<ProvidersRemoteDataSource>(),
           availableImplementations: [
             WaveProviderService(httpClient: httpClient),
             MtnProviderService(httpClient: httpClient),

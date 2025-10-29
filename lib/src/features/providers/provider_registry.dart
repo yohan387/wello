@@ -1,15 +1,15 @@
 import 'dart:developer';
 
-import 'package:welloo_sdk/src/models/provider_metadata.dart';
-import 'package:welloo_sdk/src/models/transaction_request.dart';
-import 'package:welloo_sdk/src/models/transaction_result.dart';
-import 'package:welloo_sdk/src/models/transaction_type.dart';
-import 'package:welloo_sdk/src/services/provider_service.dart';
-import 'package:welloo_sdk/src/infrastructure/backend_service.dart';
+import 'package:welloo_sdk/src/features/providers/data/providers_remote_data_source.dart';
+import 'package:welloo_sdk/src/features/providers/models/provider_metadata.dart';
+import 'package:welloo_sdk/src/features/transactions/data/models/transaction_request.dart';
+import 'package:welloo_sdk/src/features/transactions/data/models/transaction_result.dart';
+import 'package:welloo_sdk/src/features/transactions/data/models/transaction_type.dart';
+import 'package:welloo_sdk/src/features/providers/services/provider_service.dart';
 
 /// Registry for discovering and managing provider services
 class ProviderRegistry {
-  final BackendService _backendService;
+  final ProvidersRemoteDataSource _providersRemoteDataSource;
   final List<IProviderService> _availableImplementations;
 
   // Registered providers (code -> service)
@@ -18,9 +18,9 @@ class ProviderRegistry {
   bool _initialized = false;
 
   ProviderRegistry({
-    required BackendService backendService,
+    required ProvidersRemoteDataSource providersRemoteDataSource,
     required List<IProviderService> availableImplementations,
-  }) : _backendService = backendService,
+  }) : _providersRemoteDataSource = providersRemoteDataSource,
        _availableImplementations = availableImplementations;
 
   bool get isInitialized => _initialized;
@@ -139,7 +139,7 @@ class ProviderRegistry {
     // Fetch providers for each transaction type
     for (var type in TransactionType.values) {
       try {
-        final providers = await _backendService.getProvidersMetaData(
+        final providers = await _providersRemoteDataSource.getProvidersMetaData(
           token: token ?? '',
           transactionType: type,
         );

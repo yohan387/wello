@@ -1,10 +1,10 @@
-import 'package:welloo_sdk/src/models/provider_metadata.dart';
-import 'package:welloo_sdk/src/models/transaction_request.dart';
-import 'package:welloo_sdk/src/models/transaction_result.dart';
-import 'package:welloo_sdk/src/models/transaction_type.dart';
+import 'package:welloo_sdk/src/features/providers/models/provider_metadata.dart';
+import 'package:welloo_sdk/src/features/transactions/data/models/transaction_request.dart';
+import 'package:welloo_sdk/src/features/transactions/data/models/transaction_result.dart';
+import 'package:welloo_sdk/src/features/transactions/data/models/transaction_type.dart';
 
 /// Abstract interface for all provider services
-abstract class IProviderService {
+abstract interface class IProviderService {
   /// Provider metadata including capabilities
   ProviderMetadata get metadata;
 

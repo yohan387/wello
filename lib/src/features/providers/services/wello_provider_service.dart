@@ -1,11 +1,11 @@
 import 'dart:convert';
 import 'dart:developer';
 
-import 'package:welloo_sdk/src/models/provider_metadata.dart';
-import 'package:welloo_sdk/src/models/transaction_request.dart';
-import 'package:welloo_sdk/src/models/transaction_result.dart';
-import 'package:welloo_sdk/src/models/transaction_type.dart';
-import 'package:welloo_sdk/src/services/provider_service.dart';
+import 'package:welloo_sdk/src/features/providers/models/provider_metadata.dart';
+import 'package:welloo_sdk/src/features/transactions/data/models/transaction_request.dart';
+import 'package:welloo_sdk/src/features/transactions/data/models/transaction_result.dart';
+import 'package:welloo_sdk/src/features/transactions/data/models/transaction_type.dart';
+import 'package:welloo_sdk/src/features/providers/services/provider_service.dart';
 import 'package:http/http.dart' as http;
 import 'package:welloo_sdk/src/shared/errors/error.dart';
 
