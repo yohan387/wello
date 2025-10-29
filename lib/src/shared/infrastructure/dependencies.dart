@@ -2,55 +2,58 @@ import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:get_it/get_it.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:welloo_sdk/src/features/authentication/data/authentication_remote_data_source.dart';
-import 'package:welloo_sdk/src/features/authentication/data/local_storage_service.dart';
-import 'package:welloo_sdk/src/features/providers/datasources/providers_remote_data_source.dart';
-import 'package:welloo_sdk/src/features/providers/services/mtn_provider_service.dart';
-import 'package:welloo_sdk/src/features/providers/services/wave_provider_service.dart';
-import 'package:welloo_sdk/src/features/providers/services/wello_provider_service.dart';
-import 'package:welloo_sdk/src/shared/repo/provider_repo.dart';
+import 'package:welloo_sdk/src/features/authentication/di/authentication_injection.dart';
+import 'package:welloo_sdk/src/features/contacts/di/contacts_injection.dart';
+import 'package:welloo_sdk/src/features/providers/infrastructure/providers_injection.dart';
+import 'package:welloo_sdk/src/features/transactions/infrastructure/transactions_injection.dart';
 
+/// Global service locator instance
 final sl = GetIt.instance;
 
-/// V2 Dependency Injection - Simplified MVC Architecture
+/// Main Dependency Injection container
+/// Coordinates feature-specific dependency injection modules
 class Dependencies {
+  /// Initialize all application dependencies
+  ///
+  /// This method:
+  /// 1. Registers core infrastructure dependencies (HTTP client, storage, connectivity)
+  /// 2. Delegates feature-specific dependencies to their respective injection modules
   static Future<void> init() async {
-    // External packages
+    // Initialize core infrastructure dependencies
+    await _initCore();
+
+    // Initialize feature-specific dependencies
+    _initFeatures();
+  }
+
+  /// Initialize core infrastructure dependencies
+  static Future<void> _initCore() async {
+    // External packages - these are used across multiple features
     final prefs = await SharedPreferences.getInstance();
     final httpClient = http.Client();
 
     sl
-      // Core infrastructure
       ..registerSingleton<http.Client>(httpClient)
       ..registerSingleton<SharedPreferences>(prefs)
-      ..registerSingleton(Connectivity())
-      // Local storage service
-      ..registerSingleton<LocalStorageService>(LocalStorageService(prefs))
-      // Remote data sources
-      ..registerSingleton<AuthenticationRemoteDataSource>(
-        AuthenticationRemoteDataSource(httpClient: httpClient),
-      )
-      ..registerSingleton<ProvidersRemoteDataSource>(
-        ProvidersRemoteDataSource(httpClient: httpClient),
-      )
-      // Provider registry with all available implementations
-      ..registerSingleton<ProviderRepository>(
-        ProviderRepository(
-          providersRemoteDataSource: sl<ProvidersRemoteDataSource>(),
-          availableImplementations: [
-            WaveProviderService(httpClient: httpClient),
-            MtnProviderService(httpClient: httpClient),
-            WelloProviderService(httpClient: httpClient),
-            // Add more providers here as needed
-          ],
-        ),
-      );
+      ..registerSingleton<Connectivity>(Connectivity());
   }
 
-  /// Dispose resources
+  /// Initialize all feature-specific dependencies
+  static void _initFeatures() {
+    // Each feature manages its own dependencies
+    AuthenticationInjection.init(sl);
+    ContactsInjection.init(sl);
+    ProvidersInjection.init(sl);
+    TransactionsInjection.init(sl);
+  }
+
+  /// Dispose resources and reset service locator
   static Future<void> dispose() async {
+    // Clean up HTTP client
     final httpClient = sl<http.Client>();
     httpClient.close();
+
+    // Reset all registrations
     await sl.reset();
   }
 }

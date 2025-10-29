@@ -2,11 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:welloo_sdk/src/features/contacts/views/contact_controller.dart';
 import 'package:welloo_sdk/src/features/transactions/views/transaction_controller.dart';
-import 'package:welloo_sdk/src/features/contacts/contact_service_factory.dart';
 import 'package:welloo_sdk/src/shared/constants/constants.dart';
 import 'package:welloo_sdk/src/features/contacts/domain/entities/contact.dart';
 import 'package:welloo_sdk/src/features/contacts/views/screens/contact_selection_bottomsheet.dart';
 import 'package:welloo_sdk/src/features/transactions/views/transaction_flow.dart';
+import 'package:welloo_sdk/src/shared/infrastructure/dependencies.dart';
 
 /// Step for selecting recipient(s) for transfer
 /// Supports both manual phone input and contact selection
@@ -37,7 +37,7 @@ class _RecipientInputStepState extends State<RecipientInputStep> {
     _textController = TextEditingController(
       text: widget.controller.phoneNumber,
     );
-    _contactController = ContactServiceFactory.getController();
+    _contactController = sl<ContactController>();
 
     // Synchronize local state with controller's selected contacts
     if (widget.controller.selectedContacts.isNotEmpty) {
