@@ -14,7 +14,7 @@ class ProvidersInjection {
       ProvidersRemoteDataSource(httpClient: sl<http.Client>()),
     );
 
-    // Provider repository with all available implementations
+    // Provider repository with all available services implementations
     sl.registerSingleton<ProviderRepository>(
       ProviderRepository(
         providersRemoteDataSource: sl<ProvidersRemoteDataSource>(),

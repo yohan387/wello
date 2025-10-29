@@ -4,7 +4,7 @@ import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:welloo_sdk/src/features/authentication/di/authentication_injection.dart';
 import 'package:welloo_sdk/src/features/contacts/di/contacts_injection.dart';
-import 'package:welloo_sdk/src/features/providers/infrastructure/providers_injection.dart';
+import 'package:welloo_sdk/src/features/providers/di/providers_injection.dart';
 import 'package:welloo_sdk/src/features/transactions/infrastructure/transactions_injection.dart';
 
 /// Global service locator instance
