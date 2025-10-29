@@ -19,6 +19,9 @@ class _TransferAmountInputStepState extends State<TransferAmountInputStep> {
   // Mode selection: true = same amount for all, false = individual amounts
   bool _sameAmountForAll = true;
 
+  // GlobalKey for AnimatedList
+  final GlobalKey<AnimatedListState> _listKey = GlobalKey<AnimatedListState>();
+
   @override
   Widget build(BuildContext context) {
     final hasMultipleContacts = widget.controller.selectedContacts.length > 1;
@@ -140,13 +143,21 @@ class _TransferAmountInputStepState extends State<TransferAmountInputStep> {
                 ),
               ),
               const SizedBox(height: 16),
-              ListView.builder(
+              AnimatedList(
+                key: _listKey,
                 shrinkWrap: true,
                 physics: const NeverScrollableScrollPhysics(),
-                itemCount: widget.controller.selectedContacts.length,
-                itemBuilder: (context, index) {
+                initialItemCount: widget.controller.selectedContacts.length,
+                itemBuilder: (context, index, animation) {
+                  if (index >= widget.controller.selectedContacts.length) {
+                    return const SizedBox.shrink();
+                  }
                   final contact = widget.controller.selectedContacts[index];
-                  return _buildContactAmountCard(contact);
+                  return _buildAnimatedContactAmountCard(
+                    contact,
+                    animation,
+                    index,
+                  );
                 },
               ),
             ],
@@ -256,9 +267,28 @@ class _TransferAmountInputStepState extends State<TransferAmountInputStep> {
     );
   }
 
-  Widget _buildContactAmountCard(Contact contact) {
+  Widget _buildAnimatedContactAmountCard(
+    Contact contact,
+    Animation<double> animation,
+    int index,
+  ) {
+    return ScaleTransition(
+      scale: animation.drive(
+        Tween<double>(
+          begin: 0.0, // Start from zero scale
+          end: 1.0, // End at normal size
+        ).chain(CurveTween(curve: Curves.easeOutBack)),
+      ),
+      child: FadeTransition(
+        opacity: animation,
+        child: _buildContactAmountCard(contact, index),
+      ),
+    );
+  }
+
+  Widget _buildContactAmountCard(Contact contact, int index) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 12, top: 8),
+      padding: const EdgeInsets.only(bottom: 4, top: 8),
       child: Stack(
         clipBehavior: Clip.none,
         children: [
@@ -323,11 +353,7 @@ class _TransferAmountInputStepState extends State<TransferAmountInputStep> {
             top: -8,
             right: -8,
             child: GestureDetector(
-              onTap: () {
-                setState(() {
-                  widget.controller.removeContact(contact);
-                });
-              },
+              onTap: () => _removeContactWithAnimation(contact, index),
               child: Container(
                 padding: const EdgeInsets.all(4),
                 decoration: BoxDecoration(
@@ -341,12 +367,39 @@ class _TransferAmountInputStepState extends State<TransferAmountInputStep> {
                     ),
                   ],
                 ),
-                child: Icon(Icons.close, color: AppColors.grey, size: 18),
+                child: Icon(Icons.close, color: Colors.red, size: 18),
               ),
             ),
           ),
         ],
       ),
     );
+  }
+
+  void _removeContactWithAnimation(Contact contact, int index) {
+    final removedContact = contact;
+
+    // Remove from AnimatedList with animation
+    _listKey.currentState?.removeItem(
+      index,
+      (context, animation) => SlideTransition(
+        position: animation.drive(
+          Tween<Offset>(
+            begin: Offset.zero,
+            end: const Offset(1, 0), // Slide to right
+          ).chain(CurveTween(curve: Curves.easeIn)),
+        ),
+        child: FadeTransition(
+          opacity: animation,
+          child: _buildContactAmountCard(removedContact, index),
+        ),
+      ),
+      duration: const Duration(milliseconds: 300),
+    );
+
+    // Remove from controller
+    setState(() {
+      widget.controller.removeContact(contact);
+    });
   }
 }
