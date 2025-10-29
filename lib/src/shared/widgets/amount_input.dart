@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:welloo_sdk/src/features/transactions/views/transaction_flow.dart';
+import 'package:welloo_sdk/src/shared/constants/constants.dart';
 
 /// Reusable amount input widget for transactions
 /// Handles amount input in FCFA with automatic conversion to cents
@@ -50,7 +51,7 @@ class _AmountInputState extends State<AmountInput> {
       children: [
         TextFormField(
           controller: _controller,
-          decoration: inputUnderlineDecoration(
+          decoration: inputOutlineDecoration(
             label: widget.label,
             maxLength: widget.maxLength,
           ),

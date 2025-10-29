@@ -386,33 +386,13 @@ class _TransactionFlowState extends State<TransactionFlow> {
   }
 }
 
-InputDecoration inputUnderlineDecoration({
-  required String label,
-  int? maxLength,
-}) {
-  return InputDecoration(
-    labelText: label,
-    labelStyle: const TextStyle(color: AppColors.main, fontSize: 18),
-    fillColor: Colors.white,
-    filled: true,
-    border: const UnderlineInputBorder(),
-    enabledBorder: const UnderlineInputBorder(
-      borderSide: BorderSide(color: AppColors.main),
-    ),
-    focusedBorder: const UnderlineInputBorder(
-      borderSide: BorderSide(color: AppColors.second, width: 2),
-    ),
-    counterText: maxLength != null ? '' : null,
-  );
-}
-
 InputDecoration inputOutlineDecoration({
   required String label,
   int? maxLength,
 }) {
   return InputDecoration(
     labelText: label,
-    labelStyle: const TextStyle(color: AppColors.main, fontSize: 18),
+    labelStyle: const TextStyle(color: AppColors.main, fontSize: 14),
     fillColor: Colors.white,
     filled: true,
     border: const OutlineInputBorder(
@@ -420,7 +400,7 @@ InputDecoration inputOutlineDecoration({
     ),
     enabledBorder: const OutlineInputBorder(
       borderRadius: BorderRadius.all(Radius.circular(16)),
-      borderSide: BorderSide(color: AppColors.main),
+      borderSide: BorderSide(color: AppColors.transparent),
     ),
     focusedBorder: const OutlineInputBorder(
       borderRadius: BorderRadius.all(Radius.circular(16)),

@@ -140,12 +140,10 @@ class _TransferAmountInputStepState extends State<TransferAmountInputStep> {
                 ),
               ),
               const SizedBox(height: 16),
-              ListView.separated(
+              ListView.builder(
                 shrinkWrap: true,
                 physics: const NeverScrollableScrollPhysics(),
                 itemCount: widget.controller.selectedContacts.length,
-                separatorBuilder: (context, index) =>
-                    const SizedBox(height: 16),
                 itemBuilder: (context, index) {
                   final contact = widget.controller.selectedContacts[index];
                   return _buildContactAmountCard(contact);
@@ -235,7 +233,7 @@ class _TransferAmountInputStepState extends State<TransferAmountInputStep> {
 
           Wrap(
             spacing: 2,
-            runSpacing: 2,
+            runSpacing: 0,
             children: widget.controller.selectedContacts.map((contact) {
               return Chip(
                 padding: EdgeInsets.all(0),
@@ -259,76 +257,80 @@ class _TransferAmountInputStepState extends State<TransferAmountInputStep> {
   }
 
   Widget _buildContactAmountCard(Contact contact) {
-    return Card(
-      elevation: 1,
-      color: AppColors.white,
-      child: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                CircleAvatar(
-                  backgroundColor: AppColors.second,
-                  child: Text(
-                    contact.initials,
-                    style: const TextStyle(
-                      color: AppColors.white,
-                      fontSize: 14,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+    return Row(
+      children: [
+        Expanded(
+          child: Card(
+            elevation: 0.4,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
+            ),
+            color: AppColors.lightBlue,
+            child: Padding(
+              padding: const EdgeInsets.all(4),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Row(
                     children: [
-                      Text(
-                        contact.displayName,
-                        style: const TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.bold,
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              contact.displayName,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                fontSize: 14,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            Text(
+                              contact.phoneNumber,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(fontSize: 14),
+                            ),
+                          ],
                         ),
                       ),
-                      Text(
-                        contact.phoneNumber,
-                        style: TextStyle(fontSize: 12, color: Colors.grey[600]),
+                      Flexible(
+                        child: AmountInput(
+                          label: 'Montant',
+
+                          initialAmount: widget.controller.getContactAmount(
+                            contact.phoneNumber,
+                          ),
+                          onChanged: (amountInCents) {
+                            widget.controller.setContactAmount(
+                              contact.phoneNumber,
+                              amountInCents,
+                            );
+                            setState(() {}); // Refresh to update summary
+                          },
+                        ),
                       ),
                     ],
                   ),
-                ),
-                IconButton(
-                  icon: const Icon(Icons.delete_outline),
-                  color: Colors.red,
-                  iconSize: 20,
-                  tooltip: 'Retirer ce contact',
-                  onPressed: () {
-                    setState(() {
-                      widget.controller.removeContact(contact);
-                    });
-                  },
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            AmountInput(
-              label: 'Montant',
-              initialAmount: widget.controller.getContactAmount(
-                contact.phoneNumber,
+                ],
               ),
-              onChanged: (amountInCents) {
-                widget.controller.setContactAmount(
-                  contact.phoneNumber,
-                  amountInCents,
-                );
-                setState(() {}); // Refresh to update summary
-              },
             ),
-          ],
+          ),
         ),
-      ),
+
+        IconButton(
+          icon: const Icon(Icons.close),
+          color: Colors.red,
+          iconSize: 20,
+          tooltip: 'Retirer ce contact',
+          onPressed: () {
+            setState(() {
+              widget.controller.removeContact(contact);
+            });
+          },
+        ),
+      ],
     );
   }
 }

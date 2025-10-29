@@ -35,7 +35,8 @@ class _DemoWelloState extends State<DemoWello> {
   final _accessToken =
       "eyJhbGciOiJSUzI1NiIsInR5cCIgOiAiSldUIiwia2lkIiA6ICJ3V1BYTi1wZXc0a2l1T0Y2SDBQaHBuUF96UUFrU3dMZVB3c1pfU0tfbWhnIn0";
 
-  final _refreshToken = "eyJhbGciOiJIUzUxMiIsInR5cCIgOiAiSldUIiwia2lkIiA6ICI1NzEwYzYwOC1jMmNiLTRhZDctYjU2Yi1k";
+  final _refreshToken =
+      "eyJhbGciOiJIUzUxMiIsInR5cCIgOiAiSldUIiwia2lkIiA6ICI1NzEwYzYwOC1jMmNiLTRhZDctYjU2Yi1k";
 
   bool _isRegistered = false;
   Wallet? _wallet;
@@ -71,24 +72,24 @@ class _DemoWelloState extends State<DemoWello> {
         );
       } else {
         if (!mounted) return;
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Registration failed')),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(const SnackBar(content: Text('Registration failed')));
       }
     } catch (e) {
       log("Error during registration: $e");
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Error: $e')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Error: $e')));
     }
   }
 
   Future<void> _handleDeposit() async {
     if (!_isRegistered) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please register first')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Please register first')));
       return;
     }
 
@@ -98,15 +99,15 @@ class _DemoWelloState extends State<DemoWello> {
       log("Deposit result: ${result.status}");
 
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Deposit: ${result.status}')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Deposit: ${result.status}')));
     } catch (e) {
       log("Error during deposit: $e");
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Error: $e')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Error: $e')));
     }
   }
 
@@ -114,9 +115,9 @@ class _DemoWelloState extends State<DemoWello> {
 
   Future<void> _handlePayment() async {
     if (!_isRegistered) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please register first')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Please register first')));
       return;
     }
 
@@ -129,23 +130,23 @@ class _DemoWelloState extends State<DemoWello> {
       log("Payment result: ${result.status}");
 
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Payment: ${result.status}')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Payment: ${result.status}')));
     } catch (e) {
       log("Error during payment: $e");
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Error: $e')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Error: $e')));
     }
   }
 
   Future<void> _handleTransfer() async {
     if (!_isRegistered) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please register first')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Please register first')));
       return;
     }
 
@@ -155,15 +156,15 @@ class _DemoWelloState extends State<DemoWello> {
       log("Transfer result: ${result.status}");
 
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Transfer: ${result.status}')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Transfer: ${result.status}')));
     } catch (e) {
       log("Error during transfer: $e");
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Error: $e')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Error: $e')));
     }
   }
 
@@ -172,9 +173,9 @@ class _DemoWelloState extends State<DemoWello> {
       await _sdk.logout();
       await _checkRegistration();
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Logged out')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Logged out')));
     } catch (e) {
       log("Error during logout: $e");
     }
@@ -195,15 +196,17 @@ class _DemoWelloState extends State<DemoWello> {
                 style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 10),
-              Text(_isRegistered
-                  ? 'Registered: ${_wallet?.telephone}'
-                  : 'Not registered'),
+              Text(
+                _isRegistered
+                    ? 'Registered: ${_wallet?.telephone}'
+                    : 'Not registered',
+              ),
               const SizedBox(height: 40),
               if (!_isRegistered)
                 ElevatedButton.icon(
                   onPressed: _handleRegister,
                   icon: const Icon(Icons.person_add),
-                  label: const Text("Register Client"),
+                  label: const Text("Enregistrer Client"),
                   style: ElevatedButton.styleFrom(
                     minimumSize: const Size(200, 50),
                   ),
@@ -212,7 +215,16 @@ class _DemoWelloState extends State<DemoWello> {
                 ElevatedButton.icon(
                   onPressed: _handleDeposit,
                   icon: const Icon(Icons.add_circle),
-                  label: const Text("Make Deposit"),
+                  label: const Text("Dépôt"),
+                  style: ElevatedButton.styleFrom(
+                    minimumSize: const Size(200, 50),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                ElevatedButton.icon(
+                  onPressed: _handleTransfer,
+                  icon: const Icon(Icons.send),
+                  label: const Text("Transfert"),
                   style: ElevatedButton.styleFrom(
                     minimumSize: const Size(200, 50),
                   ),
@@ -221,33 +233,19 @@ class _DemoWelloState extends State<DemoWello> {
                 ElevatedButton.icon(
                   onPressed: _handlePayment,
                   icon: const Icon(Icons.payment),
-                  label: const Text("Make Payment"),
+                  label: const Text("Paiement"),
                   style: ElevatedButton.styleFrom(
                     minimumSize: const Size(200, 50),
-                    backgroundColor: Colors.green,
-                    foregroundColor: Colors.white,
                   ),
                 ),
-                const SizedBox(height: 12),
-                ElevatedButton.icon(
-                  onPressed: _handleTransfer,
-                  icon: const Icon(Icons.send),
-                  label: const Text("Make Transfer"),
-                  style: ElevatedButton.styleFrom(
-                    minimumSize: const Size(200, 50),
-                    backgroundColor: Colors.orange,
-                    foregroundColor: Colors.white,
-                  ),
-                ),
+
                 const SizedBox(height: 20),
                 ElevatedButton.icon(
                   onPressed: _handleLogout,
                   icon: const Icon(Icons.logout),
-                  label: const Text("Logout"),
+                  label: const Text("Déconnexion"),
                   style: ElevatedButton.styleFrom(
                     minimumSize: const Size(200, 50),
-                    backgroundColor: Colors.red,
-                    foregroundColor: Colors.white,
                   ),
                 ),
               ],
