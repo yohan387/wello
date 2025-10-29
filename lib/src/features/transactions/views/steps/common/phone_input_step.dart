@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:welloo_sdk/src/features/transactions/views/transaction_controller.dart';
-import 'package:welloo_sdk/src/features/transactions/views/transaction_flow.dart';
+import 'package:welloo_sdk/src/shared/widgets/phone_input.dart';
 
-class PhoneInputStep extends StatefulWidget {
+class PhoneInputStep extends StatelessWidget {
   final TransactionController controller;
   final String label;
   final String hint;
@@ -16,53 +15,12 @@ class PhoneInputStep extends StatefulWidget {
   });
 
   @override
-  State<PhoneInputStep> createState() => _PhoneInputStepState();
-}
-
-class _PhoneInputStepState extends State<PhoneInputStep> {
-  late TextEditingController _textController;
-
-  @override
-  void initState() {
-    super.initState();
-    _textController = TextEditingController(
-      text: widget.controller.phoneNumber,
-    );
-  }
-
-  @override
-  void dispose() {
-    _textController.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        TextFormField(
-          controller: _textController,
-          decoration: inputOutlineDecoration(
-            label: widget.label,
-            maxLength: 14,
-          ),
-          // decoration: InputDecoration(
-          //   labelText: widget.label,
-          //   hintText: widget.hint,
-          //   prefixIcon: const Icon(Icons.phone),
-          //   border: const OutlineInputBorder(),
-          // ),
-          keyboardType: TextInputType.phone,
-          inputFormatters: [
-            FilteringTextInputFormatter.digitsOnly,
-            LengthLimitingTextInputFormatter(10),
-          ],
-          onChanged: (value) {
-            widget.controller.setPhoneNumber(value);
-          },
-        ),
-      ],
+    return PhoneInput(
+      label: label,
+      hint: hint,
+      initialValue: controller.phoneNumber,
+      onChanged: (value) => controller.setPhoneNumber(value),
     );
   }
 }

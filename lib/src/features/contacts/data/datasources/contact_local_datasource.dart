@@ -3,8 +3,8 @@ import 'package:flutter_contacts/flutter_contacts.dart' as fc;
 import 'package:permission_handler/permission_handler.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:welloo_sdk/src/features/contacts/data/models/contact_model.dart';
+import 'package:welloo_sdk/src/features/contacts/domain/entities/phone_criteria.dart';
 import 'package:welloo_sdk/src/shared/constants/constants.dart';
-import 'package:welloo_sdk/src/shared/entities/phone_criteria.dart';
 
 /// Data source for local contact operations
 class ContactLocalDataSource {

@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:welloo_sdk/src/features/transactions/views/transaction_controller.dart';
 import 'package:welloo_sdk/src/shared/constants/constants.dart';
 import 'package:welloo_sdk/src/features/contacts/domain/entities/contact.dart';
-import 'package:welloo_sdk/src/features/transactions/views/transaction_flow.dart';
+import 'package:welloo_sdk/src/shared/widgets/amount_input.dart';
 
 /// Amount input step for transfers (supports multiple recipients with individual amounts)
 class TransferAmountInputStep extends StatefulWidget {
@@ -17,45 +16,8 @@ class TransferAmountInputStep extends StatefulWidget {
 }
 
 class _TransferAmountInputStepState extends State<TransferAmountInputStep> {
-  late TextEditingController _textController;
-  late TextEditingController _sameAmountController;
-  final Map<String, TextEditingController> _contactControllers = {};
-
   // Mode selection: true = same amount for all, false = individual amounts
   bool _sameAmountForAll = true;
-
-  @override
-  void initState() {
-    super.initState();
-    final amount = widget.controller.amount;
-    _textController = TextEditingController(
-      text: amount != null ? (amount / 100).toString() : '',
-    );
-
-    _sameAmountController = TextEditingController(
-      text: amount != null ? (amount / 100).toString() : '',
-    );
-
-    // Initialize controllers for each contact
-    for (final contact in widget.controller.selectedContacts) {
-      final existingAmount = widget.controller.getContactAmount(
-        contact.phoneNumber,
-      );
-      _contactControllers[contact.phoneNumber] = TextEditingController(
-        text: existingAmount != null ? (existingAmount / 100).toString() : '',
-      );
-    }
-  }
-
-  @override
-  void dispose() {
-    _textController.dispose();
-    _sameAmountController.dispose();
-    for (final controller in _contactControllers.values) {
-      controller.dispose();
-    }
-    super.dispose();
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -72,27 +34,12 @@ class _TransferAmountInputStepState extends State<TransferAmountInputStep> {
         children: [
           // Show single amount field if single contact
           if (!hasMultipleContacts) ...[
-            TextFormField(
-              controller: _textController,
-              decoration: inputUnderlineDecoration(
-                label: 'Montant',
-                maxLength: 10,
-              ),
-              keyboardType: TextInputType.number,
-              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-              onChanged: (value) {
-                if (value.isNotEmpty) {
-                  final amountInCents = int.parse(value) * 100;
-                  widget.controller.setAmount(amountInCents);
-                } else {
-                  widget.controller.setAmount(0);
-                }
-              },
-            ),
-            const SizedBox(height: 8),
-            Text(
-              'Saisissez le montant à envoyer en FCFA',
-              style: TextStyle(fontSize: 12, color: Colors.grey[600]),
+            AmountInput(
+              label: 'Montant',
+              helperText: 'Saisissez le montant à envoyer en FCFA',
+              initialAmount: widget.controller.amount,
+              onChanged: (amountInCents) =>
+                  widget.controller.setAmount(amountInCents),
             ),
           ],
 
@@ -157,35 +104,18 @@ class _TransferAmountInputStepState extends State<TransferAmountInputStep> {
                 ),
               ),
               const SizedBox(height: 12),
-              TextFormField(
-                controller: _sameAmountController,
-                decoration: inputUnderlineDecoration(
-                  label: 'Montant',
-                  maxLength: 10,
-                ),
-                keyboardType: TextInputType.number,
-                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                onChanged: (value) {
-                  if (value.isNotEmpty) {
-                    final amountInCents = int.parse(value) * 100;
-                    // Set same amount for all contacts
-                    for (final contact in widget.controller.selectedContacts) {
-                      widget.controller.setContactAmount(
-                        contact.phoneNumber,
-                        amountInCents,
-                      );
-                    }
-                    setState(() {}); // Refresh to update summary
-                  } else {
-                    // Clear all amounts
-                    for (final contact in widget.controller.selectedContacts) {
-                      widget.controller.setContactAmount(
-                        contact.phoneNumber,
-                        0,
-                      );
-                    }
-                    setState(() {});
+              AmountInput(
+                label: 'Montant',
+                initialAmount: widget.controller.amount,
+                onChanged: (amountInCents) {
+                  // Set same amount for all contacts
+                  for (final contact in widget.controller.selectedContacts) {
+                    widget.controller.setContactAmount(
+                      contact.phoneNumber,
+                      amountInCents,
+                    );
                   }
+                  setState(() {}); // Refresh to update summary
                 },
               ),
               const SizedBox(height: 8),
@@ -317,10 +247,6 @@ class _TransferAmountInputStepState extends State<TransferAmountInputStep> {
                 onDeleted: () {
                   setState(() {
                     widget.controller.removeContact(contact);
-                    // Clear the same amount field if no contacts left
-                    if (widget.controller.selectedContacts.isEmpty) {
-                      _sameAmountController.clear();
-                    }
                   });
                 },
                 backgroundColor: AppColors.lightBlue,
@@ -333,17 +259,6 @@ class _TransferAmountInputStepState extends State<TransferAmountInputStep> {
   }
 
   Widget _buildContactAmountCard(Contact contact) {
-    // Get or create controller for this contact
-    if (!_contactControllers.containsKey(contact.phoneNumber)) {
-      final existingAmount = widget.controller.getContactAmount(
-        contact.phoneNumber,
-      );
-      _contactControllers[contact.phoneNumber] = TextEditingController(
-        text: existingAmount != null ? (existingAmount / 100).toString() : '',
-      );
-    }
-    final controller = _contactControllers[contact.phoneNumber]!;
-
     return Card(
       elevation: 1,
       color: AppColors.white,
@@ -392,35 +307,23 @@ class _TransferAmountInputStepState extends State<TransferAmountInputStep> {
                   onPressed: () {
                     setState(() {
                       widget.controller.removeContact(contact);
-                      // Dispose of the controller for this contact
-                      _contactControllers[contact.phoneNumber]?.dispose();
-                      _contactControllers.remove(contact.phoneNumber);
                     });
                   },
                 ),
               ],
             ),
             const SizedBox(height: 12),
-            TextFormField(
-              controller: controller,
-              decoration: inputUnderlineDecoration(
-                label: 'Montant',
-                maxLength: 10,
+            AmountInput(
+              label: 'Montant',
+              initialAmount: widget.controller.getContactAmount(
+                contact.phoneNumber,
               ),
-              keyboardType: TextInputType.number,
-              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-              onChanged: (value) {
-                if (value.isNotEmpty) {
-                  final amountInCents = int.parse(value) * 100;
-                  widget.controller.setContactAmount(
-                    contact.phoneNumber,
-                    amountInCents,
-                  );
-                  setState(() {}); // Refresh to update summary
-                } else {
-                  widget.controller.setContactAmount(contact.phoneNumber, 0);
-                  setState(() {});
-                }
+              onChanged: (amountInCents) {
+                widget.controller.setContactAmount(
+                  contact.phoneNumber,
+                  amountInCents,
+                );
+                setState(() {}); // Refresh to update summary
               },
             ),
           ],
