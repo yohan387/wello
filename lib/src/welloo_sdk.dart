@@ -117,30 +117,7 @@ class WellooSdk {
       throw UserNotRegisteredException();
     }
 
-    //TODO: Add actual token expiration check
-    // For now, we assume token is valid
-    // In production, decode JWT and check exp claim
-
     return token;
-  }
-
-  /// Refresh expired access token
-  Future<String> _refreshAccessToken() async {
-    final refreshToken = await _storage.getRefreshToken();
-
-    if (refreshToken == null) {
-      throw TokenExpiredException();
-    }
-
-    try {
-      final newAccessToken = await _backend.refreshAccessToken(refreshToken);
-      await _storage.updateAccessToken(newAccessToken);
-      log('WellooSdk: Access token refreshed');
-      return newAccessToken;
-    } catch (e) {
-      log('WellooSdk: Token refresh failed: $e');
-      throw TokenExpiredException();
-    }
   }
 
   // ========== Transaction Methods ==========

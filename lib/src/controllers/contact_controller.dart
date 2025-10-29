@@ -2,7 +2,7 @@ import 'dart:developer';
 import 'package:flutter/foundation.dart';
 import 'package:welloo_sdk/src/services/contact_repository.dart';
 import 'package:welloo_sdk/src/services/usecases/get_contacts_usecase.dart';
-import 'package:welloo_sdk/src/services/usecases/request_permission_usecase.dart';
+import 'package:welloo_sdk/src/services/usecases/search_contacts_usecase.dart';
 import 'package:welloo_sdk/src/shared/entities/contact.dart';
 
 /// State for contact management
@@ -26,10 +26,7 @@ class ContactLoaded extends ContactState {
   final List<Contact> contacts;
   final List<Contact> filteredContacts;
 
-  const ContactLoaded({
-    required this.contacts,
-    required this.filteredContacts,
-  });
+  const ContactLoaded({required this.contacts, required this.filteredContacts});
 }
 
 class ContactError extends ContactState {
@@ -42,7 +39,7 @@ class ContactError extends ContactState {
 class ContactController extends ChangeNotifier {
   final ContactRepository _repository;
   late final GetContactsUseCase _getContactsUseCase;
-  late final RequestPermissionUseCase _requestPermissionUseCase;
+  late final SearchContactsUseCase _searchContactsUseCase;
 
   // Current state
   ContactState _state = const ContactInitial();
@@ -58,10 +55,12 @@ class ContactController extends ChangeNotifier {
   // Search query
   String _searchQuery = '';
 
-  ContactController({required ContactRepository repository})
-      : _repository = repository {
+  ContactController({
+    required ContactRepository repository,
+    required SearchContactsUseCase searchContactsUseCase,
+  }) : _repository = repository,
+       _searchContactsUseCase = searchContactsUseCase {
     _getContactsUseCase = GetContactsUseCase(_repository);
-    _requestPermissionUseCase = RequestPermissionUseCase(_repository);
   }
 
   /// Check if permission is granted and load contacts
@@ -88,7 +87,7 @@ class ContactController extends ChangeNotifier {
     _setState(const ContactLoading());
 
     try {
-      final granted = await _requestPermissionUseCase.execute();
+      final granted = await _repository.requestPermission();
 
       if (granted) {
         await loadContacts();
@@ -114,9 +113,8 @@ class ContactController extends ChangeNotifier {
 
       // Sort contacts alphabetically by display name
       _allContacts.sort(
-        (a, b) => a.displayName.toLowerCase().compareTo(
-              b.displayName.toLowerCase(),
-            ),
+        (a, b) =>
+            a.displayName.toLowerCase().compareTo(b.displayName.toLowerCase()),
       );
 
       _applySearch();
@@ -136,20 +134,14 @@ class ContactController extends ChangeNotifier {
 
   /// Apply search filter
   void _applySearch() {
-    final filtered = _searchQuery.isEmpty
-        ? _allContacts
-        : _allContacts.where((contact) {
-            final displayName = contact.displayName.toLowerCase();
-            final phoneNumber = contact.phoneNumber.toLowerCase();
-            final query = _searchQuery.toLowerCase();
+    final filtered = _searchContactsUseCase.execute(
+      query: _searchQuery,
+      allContacts: _allContacts,
+    );
 
-            return displayName.contains(query) || phoneNumber.contains(query);
-          }).toList();
-
-    _setState(ContactLoaded(
-      contacts: _allContacts,
-      filteredContacts: filtered,
-    ));
+    _setState(
+      ContactLoaded(contacts: _allContacts, filteredContacts: filtered),
+    );
   }
 
   /// Toggle contact selection
@@ -161,23 +153,6 @@ class ContactController extends ChangeNotifier {
     }
 
     log('ContactController: ${_selectedContacts.length} contacts selected');
-    notifyListeners();
-  }
-
-  /// Select all visible contacts
-  void selectAll() {
-    if (_state is ContactLoaded) {
-      final loaded = _state as ContactLoaded;
-      _selectedContacts.addAll(loaded.filteredContacts);
-      log('ContactController: Selected all ${_selectedContacts.length} contacts');
-      notifyListeners();
-    }
-  }
-
-  /// Deselect all contacts
-  void deselectAll() {
-    _selectedContacts.clear();
-    log('ContactController: Deselected all contacts');
     notifyListeners();
   }
 
