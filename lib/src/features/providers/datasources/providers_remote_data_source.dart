@@ -3,7 +3,7 @@ import 'dart:developer';
 
 import 'package:http/http.dart' as http;
 import 'package:welloo_sdk/src/features/providers/models/provider_metadata.dart';
-import 'package:welloo_sdk/src/features/transactions/data/models/transaction_type.dart';
+import 'package:welloo_sdk/src/features/transactions/domain/entities/transaction_type.dart';
 
 /// Remote data source for providers-related API calls
 class ProvidersRemoteDataSource {

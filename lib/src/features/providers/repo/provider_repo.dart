@@ -2,9 +2,9 @@ import 'dart:developer';
 
 import 'package:welloo_sdk/src/features/providers/datasources/providers_remote_data_source.dart';
 import 'package:welloo_sdk/src/features/providers/models/provider_metadata.dart';
-import 'package:welloo_sdk/src/features/transactions/data/models/transaction_request.dart';
-import 'package:welloo_sdk/src/features/transactions/data/models/transaction_result.dart';
-import 'package:welloo_sdk/src/features/transactions/data/models/transaction_type.dart';
+import 'package:welloo_sdk/src/features/transactions/domain/entities/transaction_request.dart';
+import 'package:welloo_sdk/src/features/transactions/domain/entities/transaction_result.dart';
+import 'package:welloo_sdk/src/features/transactions/domain/entities/transaction_type.dart';
 import 'package:welloo_sdk/src/features/providers/services/_provider_service_interface.dart';
 
 /// Registry for discovering and managing provider services

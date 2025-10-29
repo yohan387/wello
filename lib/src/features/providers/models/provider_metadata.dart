@@ -1,5 +1,5 @@
 import 'package:equatable/equatable.dart';
-import 'package:welloo_sdk/src/features/transactions/data/models/transaction_type.dart';
+import 'package:welloo_sdk/src/features/transactions/domain/entities/transaction_type.dart';
 
 /// Metadata about a payment provider including its capabilities
 class ProviderMetadata extends Equatable {

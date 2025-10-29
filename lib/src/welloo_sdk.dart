@@ -3,9 +3,9 @@ import 'dart:developer';
 import 'package:flutter/material.dart';
 import 'package:welloo_sdk/src/features/authentication/data/authentication_remote_data_source.dart';
 import 'package:welloo_sdk/src/features/authentication/data/local_storage_service.dart';
-import 'package:welloo_sdk/src/features/transactions/data/models/transaction_request.dart';
-import 'package:welloo_sdk/src/features/transactions/data/models/transaction_result.dart';
-import 'package:welloo_sdk/src/features/transactions/data/models/transaction_type.dart';
+import 'package:welloo_sdk/src/features/transactions/domain/entities/transaction_request.dart';
+import 'package:welloo_sdk/src/features/transactions/domain/entities/transaction_result.dart';
+import 'package:welloo_sdk/src/features/transactions/domain/entities/transaction_type.dart';
 import 'package:welloo_sdk/src/features/transactions/views/transaction_flow.dart';
 import 'package:welloo_sdk/src/shared/infrastructure/dependencies.dart';
 import 'package:welloo_sdk/src/features/providers/repo/provider_repo.dart';
@@ -32,7 +32,7 @@ class WellooSdk {
   LocalStorageService get _storage => sl<LocalStorageService>();
   AuthenticationRemoteDataSource get _authRemoteDataSource =>
       sl<AuthenticationRemoteDataSource>();
-  ProviderRepository get _registry => sl<ProviderRepository>();
+  ProviderRepository get _providerRepo => sl<ProviderRepository>();
 
   /// Initialize the SDK
   static Future<void> init() async {
@@ -145,7 +145,7 @@ class WellooSdk {
       MaterialPageRoute(
         builder: (_) => TransactionFlow(
           transactionType: TransactionType.deposit,
-          registry: _registry,
+          providerRepo: _providerRepo,
           accessToken: accessToken,
           buildRequest: (data) => DepositRequest(
             providerCode: data.providerCode,
@@ -179,7 +179,7 @@ class WellooSdk {
       MaterialPageRoute(
         builder: (_) => TransactionFlow(
           transactionType: TransactionType.payment,
-          registry: _registry,
+          providerRepo: _providerRepo,
           accessToken: accessToken,
           buildRequest: (data) => PaymentRequest(
             providerCode: data.providerCode,
@@ -218,7 +218,7 @@ class WellooSdk {
       MaterialPageRoute(
         builder: (_) => TransactionFlow(
           transactionType: TransactionType.transfer,
-          registry: _registry,
+          providerRepo: _providerRepo,
           accessToken: accessToken,
           buildRequest: (data) => TransferRequest(
             providerCode: data.providerCode,

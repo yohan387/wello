@@ -3,9 +3,9 @@ import 'dart:developer';
 import 'package:flutter/foundation.dart';
 import 'package:welloo_sdk/src/features/providers/models/provider_metadata.dart';
 import 'package:welloo_sdk/src/features/providers/repo/provider_repo.dart';
-import 'package:welloo_sdk/src/features/transactions/data/models/transaction_request.dart';
-import 'package:welloo_sdk/src/features/transactions/data/models/transaction_result.dart';
-import 'package:welloo_sdk/src/features/transactions/data/models/transaction_type.dart';
+import 'package:welloo_sdk/src/features/transactions/domain/entities/transaction_request.dart';
+import 'package:welloo_sdk/src/features/transactions/domain/entities/transaction_result.dart';
+import 'package:welloo_sdk/src/features/transactions/domain/entities/transaction_type.dart';
 import 'package:welloo_sdk/src/features/contacts/domain/entities/contact.dart';
 
 /// State for transaction flow
@@ -68,9 +68,9 @@ class TransactionController extends ChangeNotifier {
   Map<String, int> get contactAmounts => Map.unmodifiable(_contactAmounts);
 
   TransactionController({
-    required ProviderRepository registry,
+    required ProviderRepository providerRepo,
     required TransactionType transactionType,
-  }) : _providerRepo = registry,
+  }) : _providerRepo = providerRepo,
        _transactionType = transactionType;
 
   TransactionType get transactionType => _transactionType;
@@ -84,7 +84,7 @@ class TransactionController extends ChangeNotifier {
         'TransactionController: Loading providers for ${_transactionType.label}',
       );
 
-      // Ensure registry is initialized
+      // Ensure _providerRepo is initialized
       if (!_providerRepo.isInitialized) {
         await _providerRepo.initialize(accessToken: accessToken);
       }

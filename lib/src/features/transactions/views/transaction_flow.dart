@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:welloo_sdk/src/features/transactions/views/transaction_controller.dart';
-import 'package:welloo_sdk/src/features/transactions/data/models/transaction_request.dart';
-import 'package:welloo_sdk/src/features/transactions/data/models/transaction_result.dart';
-import 'package:welloo_sdk/src/features/transactions/data/models/transaction_type.dart';
+import 'package:welloo_sdk/src/features/transactions/domain/entities/transaction_request.dart';
+import 'package:welloo_sdk/src/features/transactions/domain/entities/transaction_result.dart';
+import 'package:welloo_sdk/src/features/transactions/domain/entities/transaction_type.dart';
 import 'package:welloo_sdk/src/features/providers/repo/provider_repo.dart';
 import 'package:welloo_sdk/src/shared/constants/constants.dart';
 import 'package:welloo_sdk/src/features/transactions/views/steps/deposit/deposit_amount_input_step.dart';
@@ -17,14 +17,14 @@ import 'package:welloo_sdk/src/shared/entities/transaction_flow_data.dart';
 class TransactionFlow extends StatefulWidget {
   final TransactionType transactionType;
   final TransactionRequest Function(TransactionFlowData) buildRequest;
-  final ProviderRepository registry;
+  final ProviderRepository providerRepo;
   final String? accessToken;
 
   const TransactionFlow({
     super.key,
     required this.transactionType,
     required this.buildRequest,
-    required this.registry,
+    required this.providerRepo,
     this.accessToken,
   });
 
@@ -40,7 +40,7 @@ class _TransactionFlowState extends State<TransactionFlow> {
   void initState() {
     super.initState();
     _controller = TransactionController(
-      registry: widget.registry,
+      providerRepo: widget.providerRepo,
       transactionType: widget.transactionType,
     );
     _controller.loadProviders(accessToken: widget.accessToken);
