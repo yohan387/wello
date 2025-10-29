@@ -3,7 +3,7 @@ import 'package:welloo_sdk/src/features/contacts/views/contact_controller.dart';
 import 'package:welloo_sdk/src/shared/constants/constants.dart';
 import 'package:welloo_sdk/src/features/contacts/domain/entities/contact.dart';
 import 'package:welloo_sdk/src/features/contacts/views/screens/contact_selection_bottomsheet.dart';
-import 'package:welloo_sdk/src/shared/infrastructure/dependencies.dart';
+import 'package:welloo_sdk/src/shared/di/dependencies.dart';
 
 /// Widget button to open contact selection bottom sheet
 /// Usage example for integrating contact selection in a form

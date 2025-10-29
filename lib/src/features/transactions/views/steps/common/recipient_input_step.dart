@@ -6,7 +6,7 @@ import 'package:welloo_sdk/src/shared/constants/constants.dart';
 import 'package:welloo_sdk/src/features/contacts/domain/entities/contact.dart';
 import 'package:welloo_sdk/src/features/contacts/views/screens/contact_selection_bottomsheet.dart';
 import 'package:welloo_sdk/src/features/transactions/views/transaction_flow.dart';
-import 'package:welloo_sdk/src/shared/infrastructure/dependencies.dart';
+import 'package:welloo_sdk/src/shared/di/dependencies.dart';
 
 /// Step for selecting recipient(s) for transfer
 /// Supports both manual phone input and contact selection

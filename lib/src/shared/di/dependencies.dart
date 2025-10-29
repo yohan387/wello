@@ -5,7 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:welloo_sdk/src/features/authentication/di/authentication_injection.dart';
 import 'package:welloo_sdk/src/features/contacts/di/contacts_injection.dart';
 import 'package:welloo_sdk/src/features/providers/di/providers_injection.dart';
-import 'package:welloo_sdk/src/features/transactions/infrastructure/transactions_injection.dart';
+import 'package:welloo_sdk/src/features/transactions/di/transactions_injection.dart';
 
 /// Global service locator instance
 final sl = GetIt.instance;
