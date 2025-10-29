@@ -8,7 +8,7 @@ import 'package:welloo_sdk/src/features/providers/datasources/providers_remote_d
 import 'package:welloo_sdk/src/features/providers/services/mtn_provider_service.dart';
 import 'package:welloo_sdk/src/features/providers/services/wave_provider_service.dart';
 import 'package:welloo_sdk/src/features/providers/services/wello_provider_service.dart';
-import 'package:welloo_sdk/src/features/providers/repo/provider_repo.dart';
+import 'package:welloo_sdk/src/shared/repo/provider_repo.dart';
 
 final sl = GetIt.instance;
 

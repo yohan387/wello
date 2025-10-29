@@ -8,7 +8,7 @@ import 'package:welloo_sdk/src/features/transactions/domain/entities/transaction
 import 'package:welloo_sdk/src/features/transactions/domain/entities/transaction_type.dart';
 import 'package:welloo_sdk/src/features/transactions/views/transaction_flow.dart';
 import 'package:welloo_sdk/src/shared/infrastructure/dependencies.dart';
-import 'package:welloo_sdk/src/features/providers/repo/provider_repo.dart';
+import 'package:welloo_sdk/src/shared/repo/provider_repo.dart';
 import 'package:welloo_sdk/src/shared/entities/client.dart';
 import 'package:welloo_sdk/src/shared/entities/wallet.dart';
 import 'package:welloo_sdk/src/shared/errors/user_exceptions.dart';

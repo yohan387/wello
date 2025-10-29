@@ -3,7 +3,7 @@ import 'package:welloo_sdk/src/features/transactions/views/transaction_controlle
 import 'package:welloo_sdk/src/features/transactions/domain/entities/transaction_request.dart';
 import 'package:welloo_sdk/src/features/transactions/domain/entities/transaction_result.dart';
 import 'package:welloo_sdk/src/features/transactions/domain/entities/transaction_type.dart';
-import 'package:welloo_sdk/src/features/providers/repo/provider_repo.dart';
+import 'package:welloo_sdk/src/shared/repo/provider_repo.dart';
 import 'package:welloo_sdk/src/shared/constants/constants.dart';
 import 'package:welloo_sdk/src/features/transactions/views/steps/deposit/deposit_amount_input_step.dart';
 import 'package:welloo_sdk/src/features/transactions/views/steps/common/phone_input_step.dart';
