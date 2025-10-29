@@ -257,10 +257,12 @@ class _TransferAmountInputStepState extends State<TransferAmountInputStep> {
   }
 
   Widget _buildContactAmountCard(Contact contact) {
-    return Row(
-      children: [
-        Expanded(
-          child: Card(
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12, top: 8),
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          Card(
             elevation: 0.4,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(16),
@@ -317,20 +319,34 @@ class _TransferAmountInputStepState extends State<TransferAmountInputStep> {
               ),
             ),
           ),
-        ),
-
-        IconButton(
-          icon: const Icon(Icons.close),
-          color: Colors.red,
-          iconSize: 20,
-          tooltip: 'Retirer ce contact',
-          onPressed: () {
-            setState(() {
-              widget.controller.removeContact(contact);
-            });
-          },
-        ),
-      ],
+          Positioned(
+            top: -8,
+            right: -8,
+            child: GestureDetector(
+              onTap: () {
+                setState(() {
+                  widget.controller.removeContact(contact);
+                });
+              },
+              child: Container(
+                padding: const EdgeInsets.all(4),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  shape: BoxShape.circle,
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.1),
+                      blurRadius: 4,
+                      offset: const Offset(0, 2),
+                    ),
+                  ],
+                ),
+                child: Icon(Icons.close, color: AppColors.grey, size: 18),
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
