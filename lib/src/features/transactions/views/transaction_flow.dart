@@ -127,10 +127,32 @@ class _TransactionFlowState extends State<TransactionFlow> {
               },
               steps: [
                 Step(
-                  title: const Text('Opérateur'),
-                  subtitle: _controller.selectedProvider != null
-                      ? Text(_controller.selectedProvider!.displayName)
-                      : null,
+                  title: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      const Text('Opérateur'),
+                      if (_controller.selectedProvider != null &&
+                          _currentStep >= 1)
+                        Row(
+                          children: [
+                            Image.network(
+                              _controller.selectedProvider!.logoUrl,
+                              height: 24,
+                              width: 24,
+                            ),
+
+                            Text(
+                              _controller.selectedProvider!.displayName,
+                              style: TextStyle(
+                                fontSize: 14,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ],
+                        ),
+                    ],
+                  ),
+
                   content: ProviderSelectorStep(
                     controller: _controller,
                     onProviderSelected: () {
@@ -144,10 +166,21 @@ class _TransactionFlowState extends State<TransactionFlow> {
                   state: _getStepState(0),
                 ),
                 Step(
-                  title: Text(_getPhoneStepTitle()),
-                  subtitle: _controller.phoneNumber != null
-                      ? Text(_getPhoneStepSubtitle())
-                      : null,
+                  title: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(_getPhoneStepTitle()),
+                      if (_controller.phoneNumber != null && _currentStep >= 2)
+                        Text(
+                          _getPhoneStepSubtitle(),
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                    ],
+                  ),
+
                   content: _buildPhoneInputStep(),
                   isActive: _currentStep >= 1,
                   state: _getStepState(1),
@@ -190,7 +223,7 @@ class _TransactionFlowState extends State<TransactionFlow> {
       case TransactionType.payment:
         return 'Phone Number';
       case TransactionType.transfer:
-        return 'Destinataire(s)';
+        return 'Bénéficiaire(s)';
     }
   }
 
@@ -201,7 +234,7 @@ class _TransactionFlowState extends State<TransactionFlow> {
         _controller.additionalData!.isNotEmpty) {
       final phoneNumbers = _controller.additionalData!.split(',');
       if (phoneNumbers.length > 1) {
-        return '${phoneNumbers.length} destinataires';
+        return '${phoneNumbers.length}';
       }
     }
     return _controller.phoneNumber!;
