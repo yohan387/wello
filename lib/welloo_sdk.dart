@@ -1,8 +1,8 @@
-/// Welloo SDK V2 - MVC Architecture
+/// SDK Welloo
 ///
-/// A simplified Flutter SDK for mobile money transactions in Côte d'Ivoire.
-/// Supports multiple providers (Wave, MTN, Orange, Moov) and transaction types
-/// (deposit, payment, transfer).
+/// Un SDK Flutter simplifié pour les transactions d'argent mobile.
+/// Prend en charge plusieurs fournisseurs (Wave, MTN, Orange, Moov) et types de transactions
+/// (dépôt, paiement, transfert).
 library;
 
 // Core exports

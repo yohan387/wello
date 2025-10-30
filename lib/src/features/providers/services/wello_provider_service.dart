@@ -5,6 +5,7 @@ import 'package:welloo_sdk/src/features/transactions/domain/entities/transaction
 import 'package:welloo_sdk/src/features/transactions/domain/entities/transaction_result.dart';
 import 'package:welloo_sdk/src/features/transactions/domain/entities/transaction_type.dart';
 import 'package:welloo_sdk/src/features/providers/services/_provider_service_interface.dart';
+import 'package:welloo_sdk/src/shared/constants/constants.dart';
 import 'package:welloo_sdk/src/shared/errors/error.dart';
 import 'package:welloo_sdk/src/shared/network/api_client.dart';
 import 'package:welloo_sdk/src/shared/network/api_response.dart';
@@ -17,22 +18,20 @@ class WelloProviderService extends BaseProviderService {
 
   final ApiClient _apiClient;
 
-  WelloProviderService({
-    required ApiClient apiClient,
-    super.idempotencyService,
-  })  : _apiClient = apiClient,
-        super(
-          ProviderMetadata(
-            code: 'OP005',
-            displayName: 'Wello',
-            logoUrl: '',
-            capabilities: {TransactionType.transfer},
-            fees: 0.0,
-            commission: 0.0,
-            usePercentageForCommission: false,
-            isAvailable: true,
-          ),
-        );
+  WelloProviderService({required ApiClient apiClient, super.idempotencyService})
+    : _apiClient = apiClient,
+      super(
+        ProviderMetadata(
+          code: ProvidersCode.welloo,
+          displayName: 'Wello',
+          logoUrl: '',
+          capabilities: {TransactionType.transfer},
+          fees: 0.0,
+          commission: 0.0,
+          usePercentageForCommission: false,
+          isAvailable: true,
+        ),
+      );
 
   @override
   Future<TransactionResult> processTransfer(TransferRequest request) async {
@@ -40,9 +39,7 @@ class WelloProviderService extends BaseProviderService {
 
     final response = await _apiClient.post(
       url: '$_baseUrl/transfer',
-      headers: {
-        'idempotency-key': getIdempotencyKey(request),
-      },
+      headers: {'idempotency-key': getIdempotencyKey(request)},
       body: {
         "montant_a_debiter": request.amount,
         "operator": "finapay-ci",
@@ -67,7 +64,9 @@ class WelloProviderService extends BaseProviderService {
       );
     }
 
-    log('WelloProviderService: Transfer successful, transaction: $transactionReference');
+    log(
+      'WelloProviderService: Transfer successful, transaction: $transactionReference',
+    );
 
     return TransactionResult(
       status: TransactionStatus.pending,

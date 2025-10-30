@@ -5,6 +5,7 @@ import 'package:welloo_sdk/src/features/transactions/domain/entities/transaction
 import 'package:welloo_sdk/src/features/transactions/domain/entities/transaction_result.dart';
 import 'package:welloo_sdk/src/features/transactions/domain/entities/transaction_type.dart';
 import 'package:welloo_sdk/src/features/providers/services/_provider_service_interface.dart';
+import 'package:welloo_sdk/src/shared/constants/constants.dart';
 import 'package:welloo_sdk/src/shared/errors/error.dart';
 import 'package:welloo_sdk/src/shared/network/api_client.dart';
 import 'package:welloo_sdk/src/shared/network/api_response.dart';
@@ -20,7 +21,7 @@ class WaveProviderService extends BaseProviderService {
     : _apiClient = apiClient,
       super(
         ProviderMetadata(
-          code: 'OP004',
+          code: ProvidersCode.wave,
           displayName: 'Wave',
           logoUrl: '',
           capabilities: {TransactionType.deposit, TransactionType.transfer},

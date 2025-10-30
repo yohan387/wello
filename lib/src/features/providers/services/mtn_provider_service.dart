@@ -6,6 +6,7 @@ import 'package:welloo_sdk/src/features/providers/services/_provider_service_int
 import 'package:welloo_sdk/src/features/transactions/domain/entities/transaction_request.dart';
 import 'package:welloo_sdk/src/features/transactions/domain/entities/transaction_result.dart';
 import 'package:welloo_sdk/src/features/transactions/domain/entities/transaction_type.dart';
+import 'package:welloo_sdk/src/shared/constants/constants.dart';
 
 /// MTN Mobile Money provider service implementation
 class MtnProviderService extends BaseProviderService {
@@ -14,19 +15,19 @@ class MtnProviderService extends BaseProviderService {
   MtnProviderService({
     required http.Client httpClient,
     super.idempotencyService,
-  })  : _httpClient = httpClient,
-        super(
-          ProviderMetadata(
-            code: 'OP001',
-            displayName: 'MTN Mobile Money',
-            logoUrl: '',
-            capabilities: {TransactionType.deposit, TransactionType.transfer},
-            fees: 0.0,
-            commission: 0.0,
-            usePercentageForCommission: false,
-            isAvailable: true,
-          ),
-        );
+  }) : _httpClient = httpClient,
+       super(
+         ProviderMetadata(
+           code: ProvidersCode.mtn,
+           displayName: 'MTN Mobile Money',
+           logoUrl: '',
+           capabilities: {TransactionType.deposit, TransactionType.transfer},
+           fees: 0.0,
+           commission: 0.0,
+           usePercentageForCommission: false,
+           isAvailable: true,
+         ),
+       );
 
   @override
   Future<TransactionResult> processDeposit(DepositRequest request) async {

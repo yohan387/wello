@@ -14,7 +14,7 @@ final List<PhoneCriteria> kCriteriaList = [
   ),
 ];
 
-class AppErrorStatusCode {
+abstract class AppErrorStatusCode {
   static const int api = 1000;
   static const int localStorage = 2000;
   static const int network = 3000;
@@ -23,7 +23,7 @@ class AppErrorStatusCode {
   static const int invalideToken = 6000;
 }
 
-class AppColors {
+abstract class AppColors {
   static const Color white = Colors.white;
   static const Color black = Colors.black;
   static const Color main = Color(0xFF12033A);
@@ -40,7 +40,7 @@ class AppColors {
   static const Color grey = Colors.grey;
 }
 
-class TransactionsType {
+abstract class TransactionsType {
   static const String payment = "Paiement";
   static const String deposit = "Dépôt";
   static const String transfert = "Transfert";
@@ -48,7 +48,7 @@ class TransactionsType {
   static const String transactionDetails = "Détails transaction";
 }
 
-class AppPadding {
+abstract class AppPadding {
   static const double small = 4;
   static const double normal = 8;
   static const double large = 12;
@@ -66,40 +66,12 @@ class AppSize {
   }
 }
 
-class ProvidersCode {
+abstract class ProvidersCode {
   static const String mtn = "OP002";
   static const String moov = "OP003";
-  static const String finapay = "OP005";
+  static const String welloo = "OP005";
   static const String wave = "OP004";
   static const String orange = "OP001";
-}
-
-// // Online
-// class ApiUrl {
-//   static const String finapayService =
-//       "https://api-transaction-dev.finapay.net/api/service-transaction/v2";
-//   static const String orangeService = "http://192.168.88.12:8003";
-
-//   static const String mtnService = "https://partnerapi-dev.finapay.net/mtn/mtn";
-//   static const String moovService = "http://192.168.88.12:8003";
-// }
-
-class AppImagePath {
-  static const String base = "lib/core/assets/";
-  static const String providers = "lib/core/assets/providers/";
-}
-
-class AppEmptySpace {
-  static const Spacer space = Spacer();
-
-  static const SizedBox verticalSmall = SizedBox(height: 4);
-  static const SizedBox verticalNormal = SizedBox(height: 8);
-  static const SizedBox verticalLarge = SizedBox(height: 12);
-  static const SizedBox verticalXl = SizedBox(height: 16);
-  static const SizedBox horizontalSmall = SizedBox(width: 4);
-  static const SizedBox horizontalNormal = SizedBox(width: 8);
-  static const SizedBox horizontalLarge = SizedBox(width: 12);
-  static const SizedBox horizontalXl = SizedBox(width: 16);
 }
 
 class AppRadius {

@@ -85,7 +85,7 @@ class WellooSdk {
     // Ensure user is registered
     await _authRepo.ensureUserRegistered();
 
-    // Get wallet phone number
+    // Get currente wallet infos
     final wallet = await _authRepo.getCurrentWallet();
     if (wallet == null) {
       throw Exception('Wallet not found');
@@ -104,6 +104,41 @@ class WellooSdk {
             amount: data.amount,
             senderPhoneNumber: data.phoneNumber,
             receiverPhoneNumber: wallet.telephone, // From registered wallet
+          ),
+        ),
+      ),
+    );
+
+    return result ?? TransactionResult.canceled();
+  }
+
+  /// Initialize transfer transaction flow
+  /// User must be registered before calling this method
+  Future<TransactionResult> initTransfer({
+    required BuildContext context,
+  }) async {
+    // Ensure user is registered
+    await _authRepo.ensureUserRegistered();
+
+    // Get current wallet infos
+    final wallet = await _authRepo.getCurrentWallet();
+    if (wallet == null) {
+      throw Exception('Wallet not found');
+    }
+
+    if (!context.mounted) {
+      return TransactionResult.failed("Context not mounted");
+    }
+    final result = await Navigator.of(context).push<TransactionResult>(
+      MaterialPageRoute(
+        builder: (_) => TransactionFlow(
+          transactionType: TransactionType.transfer,
+          providerRepo: _providerRepo,
+          buildRequest: (data) => TransferRequest(
+            providerCode: data.providerCode,
+            amount: data.amount,
+            senderPhoneNumber: wallet.telephone, // From registered wallet
+            recipientPhoneNumber: data.phoneNumber,
           ),
         ),
       ),
@@ -134,41 +169,6 @@ class WellooSdk {
             amount: data.amount,
             payerPhoneNumber: data.phoneNumber,
             merchantId: merchantId,
-          ),
-        ),
-      ),
-    );
-
-    return result ?? TransactionResult.canceled();
-  }
-
-  /// Initialize transfer transaction flow
-  /// User must be registered before calling this method
-  Future<TransactionResult> initTransfer({
-    required BuildContext context,
-  }) async {
-    // Ensure user is registered
-    await _authRepo.ensureUserRegistered();
-
-    // Get wallet phone number
-    final wallet = await _authRepo.getCurrentWallet();
-    if (wallet == null) {
-      throw Exception('Wallet not found');
-    }
-
-    if (!context.mounted) {
-      return TransactionResult.failed("Context not mounted");
-    }
-    final result = await Navigator.of(context).push<TransactionResult>(
-      MaterialPageRoute(
-        builder: (_) => TransactionFlow(
-          transactionType: TransactionType.transfer,
-          providerRepo: _providerRepo,
-          buildRequest: (data) => TransferRequest(
-            providerCode: data.providerCode,
-            amount: data.amount,
-            senderPhoneNumber: wallet.telephone, // From registered wallet
-            recipientPhoneNumber: data.phoneNumber,
           ),
         ),
       ),
