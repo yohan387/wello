@@ -5,6 +5,7 @@ import 'package:welloo_sdk/src/features/providers/services/mtn_provider_service.
 import 'package:welloo_sdk/src/features/providers/services/wave_provider_service.dart';
 import 'package:welloo_sdk/src/features/providers/services/wello_provider_service.dart';
 import 'package:welloo_sdk/src/shared/repo/provider_repo.dart';
+import 'package:welloo_sdk/src/shared/network/api_client.dart';
 
 /// Providers feature dependency injection
 class ProvidersInjection {
@@ -14,14 +15,34 @@ class ProvidersInjection {
       ProvidersRemoteDataSource(httpClient: sl<http.Client>()),
     );
 
+    // Provider services - Inject ApiClient
+    // LazySingleton car stateless et utilisés dans un singleton (ProviderRepository)
+    sl.registerLazySingleton<WaveProviderService>(
+      () => WaveProviderService(
+        apiClient: sl<ApiClient>(),
+      ),
+    );
+
+    sl.registerLazySingleton<MtnProviderService>(
+      () => MtnProviderService(
+        httpClient: sl<http.Client>(),
+      ),
+    );
+
+    sl.registerLazySingleton<WelloProviderService>(
+      () => WelloProviderService(
+        apiClient: sl<ApiClient>(),
+      ),
+    );
+
     // Provider repository with all available services implementations
     sl.registerSingleton<ProviderRepository>(
       ProviderRepository(
         providersRemoteDataSource: sl<ProvidersRemoteDataSource>(),
         availableImplementations: [
-          WaveProviderService(httpClient: sl<http.Client>()),
-          MtnProviderService(httpClient: sl<http.Client>()),
-          WelloProviderService(httpClient: sl<http.Client>()),
+          sl<WaveProviderService>(),
+          sl<MtnProviderService>(),
+          sl<WelloProviderService>(),
           // Add more providers here as needed
         ],
       ),

@@ -6,6 +6,8 @@ import 'package:welloo_sdk/src/features/authentication/di/authentication_injecti
 import 'package:welloo_sdk/src/features/contacts/di/contacts_injection.dart';
 import 'package:welloo_sdk/src/features/providers/di/providers_injection.dart';
 import 'package:welloo_sdk/src/features/transactions/di/transactions_injection.dart';
+import 'package:welloo_sdk/src/shared/services/connectivity_service.dart';
+import 'package:welloo_sdk/src/shared/network/api_client.dart';
 
 /// Global service locator instance
 final sl = GetIt.instance;
@@ -31,11 +33,26 @@ class Dependencies {
     // External packages - these are used across multiple features
     final prefs = await SharedPreferences.getInstance();
     final httpClient = http.Client();
+    final connectivity = Connectivity();
 
+    // Register external dependencies
     sl
       ..registerSingleton<http.Client>(httpClient)
       ..registerSingleton<SharedPreferences>(prefs)
-      ..registerSingleton<Connectivity>(Connectivity());
+      ..registerSingleton<Connectivity>(connectivity);
+
+    // Register shared services
+    sl.registerLazySingleton<IConnectivityService>(
+      () => ConnectivityService(connectivity: sl<Connectivity>()),
+    );
+
+    // Register API Client
+    sl.registerLazySingleton<ApiClient>(
+      () => ApiClient(
+        httpClient: sl<http.Client>(),
+        connectivityService: sl<IConnectivityService>(),
+      ),
+    );
   }
 
   /// Initialize all feature-specific dependencies

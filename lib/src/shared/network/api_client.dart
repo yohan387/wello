@@ -20,18 +20,17 @@ import 'package:welloo_sdk/src/shared/services/connectivity_service.dart';
 /// - Le logging
 class ApiClient {
   final http.Client _httpClient;
-  final ConnectivityService _connectivityService;
+  final IConnectivityService _connectivityService;
   final Duration defaultTimeout;
   final bool enableLogging;
 
   ApiClient({
     required http.Client httpClient,
-    ConnectivityService? connectivityService,
+    required IConnectivityService connectivityService,
     this.defaultTimeout = const Duration(minutes: 2),
     this.enableLogging = true,
   })  : _httpClient = httpClient,
-        _connectivityService =
-            connectivityService ?? ConnectivityService();
+        _connectivityService = connectivityService;
 
   /// Effectue une requête POST avec gestion automatique des erreurs
   ///

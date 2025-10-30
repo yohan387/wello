@@ -1,18 +1,32 @@
 import 'package:connectivity_plus/connectivity_plus.dart';
 
-/// Service de gestion de la connectivité Internet
+/// Interface abstraite pour les services de connectivité
 ///
-/// Permet de vérifier si l'appareil a une connexion Internet active
-class ConnectivityService {
+/// Permet de vérifier l'état de la connexion Internet
+abstract interface class IConnectivityService {
+  /// Vérifie si l'appareil a une connexion Internet
+  ///
+  /// Retourne `true` si connecté (WiFi ou données mobiles)
+  /// Retourne `false` si aucune connexion
+  Future<bool> hasConnection();
+
+  /// Retourne le type de connexion actuel
+  Future<List<ConnectivityResult>> getCurrentConnectivity();
+
+  /// Stream des changements de connectivité
+  Stream<List<ConnectivityResult>> get onConnectivityChanged;
+}
+
+/// Implémentation concrète du service de connectivité
+///
+/// Utilise le package connectivity_plus pour vérifier l'état de la connexion
+class ConnectivityService implements IConnectivityService {
   final Connectivity _connectivity;
 
   ConnectivityService({Connectivity? connectivity})
       : _connectivity = connectivity ?? Connectivity();
 
-  /// Vérifie si l'appareil a une connexion Internet
-  ///
-  /// Retourne `true` si connecté (WiFi ou données mobiles)
-  /// Retourne `false` si aucune connexion
+  @override
   Future<bool> hasConnection() async {
     try {
       final List<ConnectivityResult> results =
@@ -28,12 +42,12 @@ class ConnectivityService {
     }
   }
 
-  /// Retourne le type de connexion actuel
+  @override
   Future<List<ConnectivityResult>> getCurrentConnectivity() async {
     return await _connectivity.checkConnectivity();
   }
 
-  /// Stream des changements de connectivité
+  @override
   Stream<List<ConnectivityResult>> get onConnectivityChanged =>
       _connectivity.onConnectivityChanged;
 }

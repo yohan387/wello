@@ -5,7 +5,6 @@ import 'package:welloo_sdk/src/features/transactions/domain/entities/transaction
 import 'package:welloo_sdk/src/features/transactions/domain/entities/transaction_result.dart';
 import 'package:welloo_sdk/src/features/transactions/domain/entities/transaction_type.dart';
 import 'package:welloo_sdk/src/features/providers/services/_provider_service_interface.dart';
-import 'package:http/http.dart' as http;
 import 'package:welloo_sdk/src/shared/errors/error.dart';
 import 'package:welloo_sdk/src/shared/network/api_client.dart';
 import 'package:welloo_sdk/src/shared/network/api_response.dart';
@@ -19,9 +18,9 @@ class WelloProviderService extends BaseProviderService {
   final ApiClient _apiClient;
 
   WelloProviderService({
-    required http.Client httpClient,
+    required ApiClient apiClient,
     super.idempotencyService,
-  })  : _apiClient = ApiClient(httpClient: httpClient),
+  })  : _apiClient = apiClient,
         super(
           ProviderMetadata(
             code: 'OP005',

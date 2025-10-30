@@ -1,6 +1,5 @@
 import 'dart:developer';
 
-import 'package:http/http.dart' as http;
 import 'package:welloo_sdk/src/features/providers/models/provider_metadata.dart';
 import 'package:welloo_sdk/src/features/transactions/domain/entities/transaction_request.dart';
 import 'package:welloo_sdk/src/features/transactions/domain/entities/transaction_result.dart';
@@ -18,9 +17,9 @@ class WaveProviderService extends BaseProviderService {
   final ApiClient _apiClient;
 
   WaveProviderService({
-    required http.Client httpClient,
+    required ApiClient apiClient,
     super.idempotencyService,
-  })  : _apiClient = ApiClient(httpClient: httpClient),
+  })  : _apiClient = apiClient,
         super(
           ProviderMetadata(
             code: 'OP004',
