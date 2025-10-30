@@ -46,22 +46,6 @@ class MtnProviderService extends BaseProviderService {
   }
 
   @override
-  Future<TransactionResult> processPayment(PaymentRequest request) async {
-    try {
-      log('MtnProviderService: Processing payment for ${request.amount}');
-
-      return TransactionResult(
-        transactionId: 'mtn_payment_${DateTime.now().millisecondsSinceEpoch}',
-        status: TransactionStatus.inProgress,
-        timestamp: DateTime.now(),
-      );
-    } catch (e) {
-      log('MtnProviderService: Payment failed: $e');
-      rethrow;
-    }
-  }
-
-  @override
   Future<TransactionResult> processTransfer(TransferRequest request) async {
     try {
       log('MtnProviderService: Processing transfer for ${request.amount}');
