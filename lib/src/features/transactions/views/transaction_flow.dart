@@ -155,6 +155,7 @@ class _TransactionFlowState extends State<TransactionFlow> {
 
                   content: ProviderSelectorStep(
                     controller: _controller,
+                    accessToken: widget.accessToken,
                     onProviderSelected: () {
                       // Automatically advance to next step
                       setState(() {

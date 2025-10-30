@@ -108,6 +108,35 @@ class TransactionController extends ChangeNotifier {
     }
   }
 
+  /// Refresh providers from backend (force refresh)
+  Future<void> refreshProviders({String? accessToken}) async {
+    _setState(const TransactionLoading());
+
+    try {
+      log('TransactionController: Refreshing providers');
+
+      // Force refresh from backend
+      await _providerRepo.refresh(accessToken: accessToken);
+
+      // Get providers for this transaction type
+      final providers = _providerRepo.getProvidersFor(_transactionType);
+
+      if (providers.isEmpty) {
+        _setState(
+          TransactionError(
+            'No providers available for ${_transactionType.label}',
+          ),
+        );
+      } else {
+        log('TransactionController: Refreshed ${providers.length} providers');
+        _setState(TransactionProvidersLoaded(providers));
+      }
+    } catch (e) {
+      log('TransactionController: Failed to refresh providers: $e');
+      _setState(TransactionError('Failed to refresh providers: ${e.toString()}'));
+    }
+  }
+
   /// Process the transaction with collected data
   Future<TransactionResult> process(TransactionRequest request) async {
     _setState(const TransactionProcessing());

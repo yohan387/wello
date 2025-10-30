@@ -119,6 +119,14 @@ class ProviderRepository {
     }
   }
 
+  /// Force refresh provider data from backend
+  Future<void> refresh({String? accessToken}) async {
+    log('ProviderRepository: Manual refresh requested');
+    _initialized = false;
+    _providers.clear();
+    await initialize(accessToken: accessToken);
+  }
+
   // Private helper methods
 
   Future<List<ProviderMetadata>> _fetchAllProviders(String? token) async {

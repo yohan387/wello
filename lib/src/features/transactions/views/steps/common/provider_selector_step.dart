@@ -5,11 +5,13 @@ import 'package:welloo_sdk/src/shared/constants/constants.dart';
 class ProviderSelectorStep extends StatelessWidget {
   final TransactionController controller;
   final VoidCallback? onProviderSelected;
+  final String? accessToken;
 
   const ProviderSelectorStep({
     super.key,
     required this.controller,
     this.onProviderSelected,
+    this.accessToken,
   });
 
   @override
@@ -21,7 +23,27 @@ class ProviderSelectorStep extends StatelessWidget {
     }
 
     if (state is TransactionError) {
-      return Center(child: Text((state).message));
+      return Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Text(
+              (state).message,
+              textAlign: TextAlign.center,
+              style: const TextStyle(color: Colors.red),
+            ),
+            const SizedBox(height: 16),
+            IconButton(
+              icon: const Icon(Icons.refresh, size: 32),
+              color: AppColors.mainVariant2,
+              onPressed: () {
+                controller.refreshProviders(accessToken: accessToken);
+              },
+              tooltip: 'Réessayer',
+            ),
+          ],
+        ),
+      );
     }
 
     if (state is TransactionProvidersLoaded) {
