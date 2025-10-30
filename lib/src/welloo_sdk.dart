@@ -1,8 +1,5 @@
-import 'dart:developer';
-
 import 'package:flutter/material.dart';
-import 'package:welloo_sdk/src/features/authentication/data/authentication_remote_data_source.dart';
-import 'package:welloo_sdk/src/features/authentication/data/auth_local_storage_service.dart';
+import 'package:welloo_sdk/src/features/authentication/domain/auth_repository.dart';
 import 'package:welloo_sdk/src/features/transactions/domain/entities/transaction_request.dart';
 import 'package:welloo_sdk/src/features/transactions/domain/entities/transaction_result.dart';
 import 'package:welloo_sdk/src/features/transactions/domain/entities/transaction_type.dart';
@@ -11,7 +8,6 @@ import 'package:welloo_sdk/src/shared/di/dependencies.dart';
 import 'package:welloo_sdk/src/shared/repo/provider_repo.dart';
 import 'package:welloo_sdk/src/shared/entities/client.dart';
 import 'package:welloo_sdk/src/shared/entities/wallet.dart';
-import 'package:welloo_sdk/src/shared/errors/user_exceptions.dart';
 
 /// Welloo SDK - Simplified MVC Architecture
 class WellooSdk {
@@ -29,9 +25,7 @@ class WellooSdk {
   }
 
   // Service accessors
-  AuthLocalStorageService get _storage => sl<AuthLocalStorageService>();
-  AuthenticationRemoteDataSource get _authRemoteDataSource =>
-      sl<AuthenticationRemoteDataSource>();
+  AuthRepository get _authRepo => sl<AuthRepository>();
   ProviderRepository get _providerRepo => sl<ProviderRepository>();
 
   /// Initialize the SDK
@@ -57,57 +51,30 @@ class WellooSdk {
     required String accessToken,
     required String refreshToken,
   }) async {
-    try {
-      log('WellooSdk: Registering client...');
-
-      // 1. Fetch user info from backend
-      final client = await _authRemoteDataSource.getUserInfo(accessToken);
-
-      // 2. Save tokens
-      await _storage.saveTokens(accessToken, refreshToken);
-
-      // 3. Save client data
-      await _storage.saveClient(client);
-
-      log('WellooSdk: Client registered successfully (${client.fullName})');
-      return true;
-    } catch (e) {
-      log('WellooSdk: Registration failed: $e');
-      // Clear any partially saved data
-      await _storage.clear();
-      return false;
-    }
+    return await _authRepo.registerClient(
+      accessToken: accessToken,
+      refreshToken: refreshToken,
+    );
   }
 
   /// Logout user and clear all stored data
   Future<void> logout() async {
-    await _storage.clear();
-    log('WellooSdk: User logged out');
+    await _authRepo.logout();
   }
 
   /// Check if user is currently registered
   Future<bool> isUserRegistered() async {
-    return await _storage.isUserRegistered();
+    return await _authRepo.isUserRegistered();
   }
 
   /// Get current registered client
   Future<Client?> getCurrentClient() async {
-    return await _storage.getClient();
+    return await _authRepo.getCurrentClient();
   }
 
   /// Get current wallet (helper method)
   Future<Wallet?> getCurrentWallet() async {
-    return await _storage.getWallet();
-  }
-
-  // ========== Private Helper Methods ==========
-
-  /// Ensure user is registered before performing transactions
-  Future<void> _ensureUserRegistered() async {
-    final isRegistered = await isUserRegistered();
-    if (!isRegistered) {
-      throw UserNotRegisteredException();
-    }
+    return await _authRepo.getCurrentWallet();
   }
 
   // ========== Transaction Methods ==========
@@ -116,12 +83,12 @@ class WellooSdk {
   /// User must be registered before calling this method
   Future<TransactionResult> initDeposit({required BuildContext context}) async {
     // Ensure user is registered
-    await _ensureUserRegistered();
+    await _authRepo.ensureUserRegistered();
 
     // Get wallet phone number
-    final wallet = await getCurrentWallet();
+    final wallet = await _authRepo.getCurrentWallet();
     if (wallet == null) {
-      throw UserNotRegisteredException('Wallet not found');
+      throw Exception('Wallet not found');
     }
 
     if (!context.mounted) {
@@ -152,7 +119,7 @@ class WellooSdk {
     required String merchantId,
   }) async {
     // Ensure user is registered
-    await _ensureUserRegistered();
+    await _authRepo.ensureUserRegistered();
 
     if (!context.mounted) {
       return TransactionResult.failed("Context not mounted");
@@ -181,12 +148,12 @@ class WellooSdk {
     required BuildContext context,
   }) async {
     // Ensure user is registered
-    await _ensureUserRegistered();
+    await _authRepo.ensureUserRegistered();
 
     // Get wallet phone number
-    final wallet = await getCurrentWallet();
+    final wallet = await _authRepo.getCurrentWallet();
     if (wallet == null) {
-      throw UserNotRegisteredException('Wallet not found');
+      throw Exception('Wallet not found');
     }
 
     if (!context.mounted) {
