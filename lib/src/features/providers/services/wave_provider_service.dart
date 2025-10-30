@@ -15,20 +15,22 @@ class WaveProviderService extends BaseProviderService {
 
   final http.Client _httpClient;
 
-  WaveProviderService({required http.Client httpClient})
-    : _httpClient = httpClient,
-      super(
-        ProviderMetadata(
-          code: 'OP004',
-          displayName: 'Wave',
-          logoUrl: '',
-          capabilities: {TransactionType.deposit, TransactionType.transfer},
-          fees: 0.0,
-          commission: 0.0,
-          usePercentageForCommission: false,
-          isAvailable: true,
-        ),
-      );
+  WaveProviderService({
+    required http.Client httpClient,
+    super.idempotencyService,
+  })  : _httpClient = httpClient,
+        super(
+          ProviderMetadata(
+            code: 'OP004',
+            displayName: 'Wave',
+            logoUrl: '',
+            capabilities: {TransactionType.deposit, TransactionType.transfer},
+            fees: 0.0,
+            commission: 0.0,
+            usePercentageForCommission: false,
+            isAvailable: true,
+          ),
+        );
 
   @override
   Future<DepositResult> processDeposit(DepositRequest request) async {
@@ -40,7 +42,7 @@ class WaveProviderService extends BaseProviderService {
             Uri.parse('$_baseUrl/deposit'),
             headers: {
               'Content-Type': 'application/json',
-              'idempotency-key': _generateIdempotencyKey(),
+              'idempotency-key': getIdempotencyKey(request),
             },
             body: json.encode({
               'wallet': request.senderPhoneNumber,
@@ -80,9 +82,5 @@ class WaveProviderService extends BaseProviderService {
       log('WaveProviderService: Deposit failed: $e');
       rethrow;
     }
-  }
-
-  String _generateIdempotencyKey() {
-    return 'wave_${DateTime.now().millisecondsSinceEpoch}';
   }
 }

@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:welloo_sdk/src/features/transactions/views/transaction_flow.dart';
-import 'package:welloo_sdk/src/shared/constants/constants.dart';
 
 /// Reusable amount input widget for transactions
 /// Handles amount input in FCFA with automatic conversion to cents

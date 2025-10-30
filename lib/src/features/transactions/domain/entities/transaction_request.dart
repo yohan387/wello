@@ -4,14 +4,19 @@ import 'package:equatable/equatable.dart';
 abstract class TransactionRequest extends Equatable {
   final String providerCode;
   final int amount; // Amount in cents
+  final String? idempotencyKey; // Clé d'idempotence pour éviter les doubles transactions
 
   const TransactionRequest({
     required this.providerCode,
     required this.amount,
+    this.idempotencyKey,
   });
 
   @override
-  List<Object?> get props => [providerCode, amount];
+  List<Object?> get props => [providerCode, amount, idempotencyKey];
+
+  /// Retourne les données de la requête sous forme de Map pour le hashing
+  Map<String, dynamic> toIdempotencyData();
 }
 
 /// Request for deposit transaction
@@ -24,6 +29,7 @@ class DepositRequest extends TransactionRequest {
     required super.amount,
     required this.senderPhoneNumber,
     required this.receiverPhoneNumber,
+    super.idempotencyKey,
   });
 
   @override
@@ -32,6 +38,17 @@ class DepositRequest extends TransactionRequest {
         senderPhoneNumber,
         receiverPhoneNumber,
       ];
+
+  @override
+  Map<String, dynamic> toIdempotencyData() {
+    return {
+      'providerCode': providerCode,
+      'amount': amount,
+      'senderPhoneNumber': senderPhoneNumber,
+      'receiverPhoneNumber': receiverPhoneNumber,
+      'type': 'deposit',
+    };
+  }
 }
 
 /// Request for payment transaction
@@ -46,6 +63,7 @@ class PaymentRequest extends TransactionRequest {
     required this.payerPhoneNumber,
     required this.merchantId,
     this.reference,
+    super.idempotencyKey,
   });
 
   @override
@@ -55,6 +73,18 @@ class PaymentRequest extends TransactionRequest {
         merchantId,
         reference,
       ];
+
+  @override
+  Map<String, dynamic> toIdempotencyData() {
+    return {
+      'providerCode': providerCode,
+      'amount': amount,
+      'payerPhoneNumber': payerPhoneNumber,
+      'merchantId': merchantId,
+      'reference': reference,
+      'type': 'payment',
+    };
+  }
 }
 
 /// Request for transfer transaction
@@ -69,6 +99,7 @@ class TransferRequest extends TransactionRequest {
     required this.senderPhoneNumber,
     required this.recipientPhoneNumber,
     this.message,
+    super.idempotencyKey,
   });
 
   @override
@@ -78,4 +109,16 @@ class TransferRequest extends TransactionRequest {
         recipientPhoneNumber,
         message,
       ];
+
+  @override
+  Map<String, dynamic> toIdempotencyData() {
+    return {
+      'providerCode': providerCode,
+      'amount': amount,
+      'senderPhoneNumber': senderPhoneNumber,
+      'recipientPhoneNumber': recipientPhoneNumber,
+      'message': message,
+      'type': 'transfer',
+    };
+  }
 }

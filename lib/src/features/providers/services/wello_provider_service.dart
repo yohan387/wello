@@ -17,20 +17,22 @@ class WelloProviderService extends BaseProviderService {
 
   final http.Client _httpClient;
 
-  WelloProviderService({required http.Client httpClient})
-    : _httpClient = httpClient,
-      super(
-        ProviderMetadata(
-          code: 'OP005',
-          displayName: 'Wello',
-          logoUrl: '',
-          capabilities: {TransactionType.transfer},
-          fees: 0.0,
-          commission: 0.0,
-          usePercentageForCommission: false,
-          isAvailable: true,
-        ),
-      );
+  WelloProviderService({
+    required http.Client httpClient,
+    super.idempotencyService,
+  })  : _httpClient = httpClient,
+        super(
+          ProviderMetadata(
+            code: 'OP005',
+            displayName: 'Wello',
+            logoUrl: '',
+            capabilities: {TransactionType.transfer},
+            fees: 0.0,
+            commission: 0.0,
+            usePercentageForCommission: false,
+            isAvailable: true,
+          ),
+        );
 
   @override
   Future<TransactionResult> processTransfer(TransferRequest request) async {
@@ -42,7 +44,7 @@ class WelloProviderService extends BaseProviderService {
             Uri.parse('$_baseUrl/transfer'),
             headers: {
               'Content-Type': 'application/json',
-              'idempotency-key': _generateIdempotencyKey(),
+              'idempotency-key': getIdempotencyKey(request),
             },
             body: json.encode({
               "montant_a_debiter": request.amount,
@@ -88,9 +90,5 @@ class WelloProviderService extends BaseProviderService {
         statusCode: 500,
       );
     }
-  }
-
-  String _generateIdempotencyKey() {
-    return 'wello_${DateTime.now().millisecondsSinceEpoch}';
   }
 }

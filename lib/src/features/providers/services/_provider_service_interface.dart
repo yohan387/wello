@@ -2,6 +2,7 @@ import 'package:welloo_sdk/src/features/providers/models/provider_metadata.dart'
 import 'package:welloo_sdk/src/features/transactions/domain/entities/transaction_request.dart';
 import 'package:welloo_sdk/src/features/transactions/domain/entities/transaction_result.dart';
 import 'package:welloo_sdk/src/features/transactions/domain/entities/transaction_type.dart';
+import 'package:welloo_sdk/src/shared/services/idempotency_service.dart';
 
 /// Abstract interface for all provider services
 abstract interface class IProviderService {
@@ -21,11 +22,33 @@ abstract interface class IProviderService {
 /// Base class for provider services with common functionality
 abstract class BaseProviderService implements IProviderService {
   final ProviderMetadata _metadata;
+  final IdempotencyService _idempotencyService;
 
-  BaseProviderService(this._metadata);
+  BaseProviderService(
+    this._metadata, {
+    IdempotencyService? idempotencyService,
+  }) : _idempotencyService = idempotencyService ?? IdempotencyService();
 
   @override
   ProviderMetadata get metadata => _metadata;
+
+  /// Récupère ou génère la clé d'idempotence pour la requête
+  ///
+  /// Si la requête possède déjà une clé, elle est retournée.
+  /// Sinon, une nouvelle clé est générée de manière déterministe
+  /// basée sur le contenu de la requête.
+  String getIdempotencyKey(TransactionRequest request) {
+    // Si la requête a déjà une clé, l'utiliser
+    if (request.idempotencyKey != null && request.idempotencyKey!.isNotEmpty) {
+      return request.idempotencyKey!;
+    }
+
+    // Sinon, générer une clé déterministe basée sur le contenu
+    return _idempotencyService.generateDeterministicKey(
+      prefix: metadata.code.toLowerCase(),
+      requestData: request.toIdempotencyData(),
+    );
+  }
 
   @override
   bool canHandle(TransactionRequest request) {

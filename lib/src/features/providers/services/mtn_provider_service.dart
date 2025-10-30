@@ -11,20 +11,22 @@ import 'package:welloo_sdk/src/features/transactions/domain/entities/transaction
 class MtnProviderService extends BaseProviderService {
   final http.Client _httpClient;
 
-  MtnProviderService({required http.Client httpClient})
-    : _httpClient = httpClient,
-      super(
-        ProviderMetadata(
-          code: 'OP001',
-          displayName: 'MTN Mobile Money',
-          logoUrl: '',
-          capabilities: {TransactionType.deposit, TransactionType.transfer},
-          fees: 0.0,
-          commission: 0.0,
-          usePercentageForCommission: false,
-          isAvailable: true,
-        ),
-      );
+  MtnProviderService({
+    required http.Client httpClient,
+    super.idempotencyService,
+  })  : _httpClient = httpClient,
+        super(
+          ProviderMetadata(
+            code: 'OP001',
+            displayName: 'MTN Mobile Money',
+            logoUrl: '',
+            capabilities: {TransactionType.deposit, TransactionType.transfer},
+            fees: 0.0,
+            commission: 0.0,
+            usePercentageForCommission: false,
+            isAvailable: true,
+          ),
+        );
 
   @override
   Future<TransactionResult> processDeposit(DepositRequest request) async {
