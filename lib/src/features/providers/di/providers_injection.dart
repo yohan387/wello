@@ -1,5 +1,6 @@
 import 'package:get_it/get_it.dart';
 import 'package:http/http.dart' as http;
+import 'package:welloo_sdk/src/features/authentication/data/auth_local_storage_service.dart';
 import 'package:welloo_sdk/src/features/providers/datasources/providers_remote_data_source.dart';
 import 'package:welloo_sdk/src/features/providers/services/mtn_provider_service.dart';
 import 'package:welloo_sdk/src/features/providers/services/wave_provider_service.dart';
@@ -39,6 +40,7 @@ class ProvidersInjection {
     sl.registerSingleton<ProviderRepository>(
       ProviderRepository(
         providersRemoteDataSource: sl<ProvidersRemoteDataSource>(),
+        authStorage: sl<AuthLocalStorageService>(),
         availableImplementations: [
           sl<WaveProviderService>(),
           sl<MtnProviderService>(),

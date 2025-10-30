@@ -25,7 +25,7 @@ enum TransactionType {
       case TransactionType.payment:
         return 'paiement';
       case TransactionType.transfer:
-        return 'transfert';
+        return 'transfer';
     }
   }
 }

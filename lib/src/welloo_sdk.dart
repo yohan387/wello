@@ -2,7 +2,7 @@ import 'dart:developer';
 
 import 'package:flutter/material.dart';
 import 'package:welloo_sdk/src/features/authentication/data/authentication_remote_data_source.dart';
-import 'package:welloo_sdk/src/features/authentication/data/local_storage_service.dart';
+import 'package:welloo_sdk/src/features/authentication/data/auth_local_storage_service.dart';
 import 'package:welloo_sdk/src/features/transactions/domain/entities/transaction_request.dart';
 import 'package:welloo_sdk/src/features/transactions/domain/entities/transaction_result.dart';
 import 'package:welloo_sdk/src/features/transactions/domain/entities/transaction_type.dart';
@@ -29,7 +29,7 @@ class WellooSdk {
   }
 
   // Service accessors
-  LocalStorageService get _storage => sl<LocalStorageService>();
+  AuthLocalStorageService get _storage => sl<AuthLocalStorageService>();
   AuthenticationRemoteDataSource get _authRemoteDataSource =>
       sl<AuthenticationRemoteDataSource>();
   ProviderRepository get _providerRepo => sl<ProviderRepository>();
@@ -110,17 +110,6 @@ class WellooSdk {
     }
   }
 
-  /// Get valid access token (auto-refresh if expired)
-  Future<String> _getValidAccessToken() async {
-    String? token = await _storage.getAccessToken();
-
-    if (token == null) {
-      throw UserNotRegisteredException();
-    }
-
-    return token;
-  }
-
   // ========== Transaction Methods ==========
 
   /// Initialize deposit transaction flow
@@ -135,9 +124,6 @@ class WellooSdk {
       throw UserNotRegisteredException('Wallet not found');
     }
 
-    // Get valid access token
-    final accessToken = await _getValidAccessToken();
-
     if (!context.mounted) {
       return TransactionResult.failed("Context not mounted");
     }
@@ -146,7 +132,6 @@ class WellooSdk {
         builder: (_) => TransactionFlow(
           transactionType: TransactionType.deposit,
           providerRepo: _providerRepo,
-          accessToken: accessToken,
           buildRequest: (data) => DepositRequest(
             providerCode: data.providerCode,
             amount: data.amount,
@@ -169,9 +154,6 @@ class WellooSdk {
     // Ensure user is registered
     await _ensureUserRegistered();
 
-    // Get valid access token
-    final accessToken = await _getValidAccessToken();
-
     if (!context.mounted) {
       return TransactionResult.failed("Context not mounted");
     }
@@ -180,7 +162,6 @@ class WellooSdk {
         builder: (_) => TransactionFlow(
           transactionType: TransactionType.payment,
           providerRepo: _providerRepo,
-          accessToken: accessToken,
           buildRequest: (data) => PaymentRequest(
             providerCode: data.providerCode,
             amount: data.amount,
@@ -208,9 +189,6 @@ class WellooSdk {
       throw UserNotRegisteredException('Wallet not found');
     }
 
-    // Get valid access token
-    final accessToken = await _getValidAccessToken();
-
     if (!context.mounted) {
       return TransactionResult.failed("Context not mounted");
     }
@@ -219,7 +197,6 @@ class WellooSdk {
         builder: (_) => TransactionFlow(
           transactionType: TransactionType.transfer,
           providerRepo: _providerRepo,
-          accessToken: accessToken,
           buildRequest: (data) => TransferRequest(
             providerCode: data.providerCode,
             amount: data.amount,

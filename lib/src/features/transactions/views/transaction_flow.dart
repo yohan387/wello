@@ -18,14 +18,12 @@ class TransactionFlow extends StatefulWidget {
   final TransactionType transactionType;
   final TransactionRequest Function(TransactionFlowData) buildRequest;
   final ProviderRepository providerRepo;
-  final String? accessToken;
 
   const TransactionFlow({
     super.key,
     required this.transactionType,
     required this.buildRequest,
     required this.providerRepo,
-    this.accessToken,
   });
 
   @override
@@ -43,7 +41,7 @@ class _TransactionFlowState extends State<TransactionFlow> {
       providerRepo: widget.providerRepo,
       transactionType: widget.transactionType,
     );
-    _controller.loadProviders(accessToken: widget.accessToken);
+    _controller.loadProviders();
   }
 
   @override
@@ -155,7 +153,6 @@ class _TransactionFlowState extends State<TransactionFlow> {
 
                   content: ProviderSelectorStep(
                     controller: _controller,
-                    accessToken: widget.accessToken,
                     onProviderSelected: () {
                       // Automatically advance to next step
                       setState(() {

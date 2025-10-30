@@ -4,15 +4,15 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:welloo_sdk/src/shared/entities/client.dart';
 import 'package:welloo_sdk/src/shared/entities/wallet.dart';
 
-/// Service for storing user data locally using SharedPreferences
-class LocalStorageService {
+/// Service for storing authentication and user data locally using SharedPreferences
+class AuthLocalStorageService {
   static const String _keyAccessToken = 'welloo_access_token';
   static const String _keyRefreshToken = 'welloo_refresh_token';
   static const String _keyClient = 'welloo_client';
 
   final SharedPreferences _prefs;
 
-  LocalStorageService(this._prefs);
+  AuthLocalStorageService(this._prefs);
 
   // ========== Token Management ==========
 

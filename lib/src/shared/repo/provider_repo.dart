@@ -1,5 +1,6 @@
 import 'dart:developer';
 
+import 'package:welloo_sdk/src/features/authentication/data/auth_local_storage_service.dart';
 import 'package:welloo_sdk/src/features/providers/datasources/providers_remote_data_source.dart';
 import 'package:welloo_sdk/src/features/providers/models/provider_metadata.dart';
 import 'package:welloo_sdk/src/features/transactions/domain/entities/transaction_request.dart';
@@ -10,6 +11,7 @@ import 'package:welloo_sdk/src/features/providers/services/_provider_service_int
 /// Registry for discovering and managing provider services
 class ProviderRepository {
   final ProvidersRemoteDataSource _providersRemoteDataSource;
+  final AuthLocalStorageService _authStorage;
   final List<IProviderService> _availableImplementations;
 
   // Registered providers (code -> service)
@@ -19,19 +21,30 @@ class ProviderRepository {
 
   ProviderRepository({
     required ProvidersRemoteDataSource providersRemoteDataSource,
+    required AuthLocalStorageService authStorage,
     required List<IProviderService> availableImplementations,
   }) : _providersRemoteDataSource = providersRemoteDataSource,
+       _authStorage = authStorage,
        _availableImplementations = availableImplementations;
 
   bool get isInitialized => _initialized;
 
+  /// Get access token from storage
+  Future<String> _getAccessToken() async {
+    final token = await _authStorage.getAccessToken();
+    return token ?? '';
+  }
+
   /// Initialize registry by fetching providers from backend
   /// and matching with local implementations
-  Future<void> initialize({String? accessToken}) async {
+  Future<void> initialize() async {
     if (_initialized) return;
 
     try {
       log('ProviderRepository: Initializing...');
+
+      // Get access token from storage
+      final accessToken = await _getAccessToken();
 
       // Fetch providers from backend for all transaction types
       final backendProviders = await _fetchAllProviders(accessToken);
@@ -120,11 +133,11 @@ class ProviderRepository {
   }
 
   /// Force refresh provider data from backend
-  Future<void> refresh({String? accessToken}) async {
+  Future<void> refresh() async {
     log('ProviderRepository: Manual refresh requested');
     _initialized = false;
     _providers.clear();
-    await initialize(accessToken: accessToken);
+    await initialize();
   }
 
   // Private helper methods

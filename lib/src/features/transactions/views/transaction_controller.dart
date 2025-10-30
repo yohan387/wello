@@ -76,7 +76,7 @@ class TransactionController extends ChangeNotifier {
   TransactionType get transactionType => _transactionType;
 
   /// Load providers that support this transaction type
-  Future<void> loadProviders({String? accessToken}) async {
+  Future<void> loadProviders() async {
     _setState(const TransactionLoading());
 
     try {
@@ -86,7 +86,7 @@ class TransactionController extends ChangeNotifier {
 
       // Ensure _providerRepo is initialized
       if (!_providerRepo.isInitialized) {
-        await _providerRepo.initialize(accessToken: accessToken);
+        await _providerRepo.initialize();
       }
 
       // Get providers for this transaction type
@@ -109,14 +109,14 @@ class TransactionController extends ChangeNotifier {
   }
 
   /// Refresh providers from backend (force refresh)
-  Future<void> refreshProviders({String? accessToken}) async {
+  Future<void> refreshProviders() async {
     _setState(const TransactionLoading());
 
     try {
       log('TransactionController: Refreshing providers');
 
       // Force refresh from backend
-      await _providerRepo.refresh(accessToken: accessToken);
+      await _providerRepo.refresh();
 
       // Get providers for this transaction type
       final providers = _providerRepo.getProvidersFor(_transactionType);

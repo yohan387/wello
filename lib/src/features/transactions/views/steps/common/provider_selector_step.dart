@@ -5,13 +5,11 @@ import 'package:welloo_sdk/src/shared/constants/constants.dart';
 class ProviderSelectorStep extends StatelessWidget {
   final TransactionController controller;
   final VoidCallback? onProviderSelected;
-  final String? accessToken;
 
   const ProviderSelectorStep({
     super.key,
     required this.controller,
     this.onProviderSelected,
-    this.accessToken,
   });
 
   @override
@@ -37,7 +35,7 @@ class ProviderSelectorStep extends StatelessWidget {
               icon: const Icon(Icons.refresh, size: 32),
               color: AppColors.mainVariant2,
               onPressed: () {
-                controller.refreshProviders(accessToken: accessToken);
+                controller.refreshProviders();
               },
               tooltip: 'Réessayer',
             ),
