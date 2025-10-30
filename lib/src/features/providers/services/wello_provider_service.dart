@@ -1,4 +1,3 @@
-import 'dart:convert';
 import 'dart:developer';
 
 import 'package:welloo_sdk/src/features/providers/models/provider_metadata.dart';
@@ -8,6 +7,8 @@ import 'package:welloo_sdk/src/features/transactions/domain/entities/transaction
 import 'package:welloo_sdk/src/features/providers/services/_provider_service_interface.dart';
 import 'package:http/http.dart' as http;
 import 'package:welloo_sdk/src/shared/errors/error.dart';
+import 'package:welloo_sdk/src/shared/network/api_client.dart';
+import 'package:welloo_sdk/src/shared/network/api_response.dart';
 
 /// Wello provider service implementation
 
@@ -15,12 +16,12 @@ class WelloProviderService extends BaseProviderService {
   static const String _baseUrl =
       'https://api-transaction-dev.finapay.net/api/service-transaction/v2';
 
-  final http.Client _httpClient;
+  final ApiClient _apiClient;
 
   WelloProviderService({
     required http.Client httpClient,
     super.idempotencyService,
-  })  : _httpClient = httpClient,
+  })  : _apiClient = ApiClient(httpClient: httpClient),
         super(
           ProviderMetadata(
             code: 'OP005',
@@ -36,59 +37,43 @@ class WelloProviderService extends BaseProviderService {
 
   @override
   Future<TransactionResult> processTransfer(TransferRequest request) async {
-    try {
-      log('WelloProviderService: Processing transfer for ${request.amount}');
+    log('WelloProviderService: Processing transfer for ${request.amount}');
 
-      final response = await _httpClient
-          .post(
-            Uri.parse('$_baseUrl/transfer'),
-            headers: {
-              'Content-Type': 'application/json',
-              'idempotency-key': getIdempotencyKey(request),
-            },
-            body: json.encode({
-              "montant_a_debiter": request.amount,
-              "operator": "finapay-ci",
-              "wallet_cible": request.recipientPhoneNumber,
-              "wallet_source": request.senderPhoneNumber,
-            }),
-          )
-          .timeout(const Duration(minutes: 2));
+    final response = await _apiClient.post(
+      url: '$_baseUrl/transfer',
+      headers: {
+        'idempotency-key': getIdempotencyKey(request),
+      },
+      body: {
+        "montant_a_debiter": request.amount,
+        "operator": "finapay-ci",
+        "wallet_cible": request.recipientPhoneNumber,
+        "wallet_source": request.senderPhoneNumber,
+      },
+      context: 'Wello transfer',
+    );
 
-      if (response.statusCode == 200) {
-        final jsonResponse = json.decode(utf8.decode(response.bodyBytes));
+    return _parseTransferResponse(response);
+  }
 
-        final String? transactionReference =
-            jsonResponse["reference"] as String?;
+  /// Parse la réponse de transfert
+  TransactionResult _parseTransferResponse(ApiResponse response) {
+    final transactionReference = response.get<String>("reference");
 
-        if (transactionReference == null) {
-          throw ApiException(
-            message: "Impossible d'initier le transfert",
-            description:
-                "Erreur de l'API Wello : Pas de référence de transaction ou statut",
-            statusCode: 500,
-          );
-        }
-
-        return TransactionResult(
-          status: TransactionStatus.pending,
-          transactionId: transactionReference,
-          timestamp: DateTime.now(),
-        );
-      }
+    if (transactionReference == null) {
       throw ApiException(
-        message: "Erreur lors du traitement du transfert",
-        description:
-            "Erreur de l'API Wello : ${response.statusCode} ${response.reasonPhrase}",
-        statusCode: response.statusCode,
-      );
-    } catch (e) {
-      log('WelloProviderService: Error processing transfer: $e');
-      throw ApiException(
-        message: "Erreur lors du traitement du transfert",
-        description: e.toString(),
+        message: "Impossible d'initier le transfert",
+        description: "Erreur de l'API Wello : Pas de référence de transaction",
         statusCode: 500,
       );
     }
+
+    log('WelloProviderService: Transfer successful, transaction: $transactionReference');
+
+    return TransactionResult(
+      status: TransactionStatus.pending,
+      transactionId: transactionReference,
+      timestamp: DateTime.now(),
+    );
   }
 }
