@@ -1,15 +1,18 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:developer';
+import 'dart:io';
 
 import 'package:http/http.dart' as http;
 import 'package:welloo_sdk/src/shared/errors/error.dart';
 import 'package:welloo_sdk/src/shared/network/api_response.dart';
 import 'package:welloo_sdk/src/shared/network/http_error_mapper.dart';
+import 'package:welloo_sdk/src/shared/services/connectivity_service.dart';
 
 /// Client HTTP centralisé avec gestion automatique des erreurs
 ///
 /// Ce client enveloppe tous les appels API et gère automatiquement :
+/// - La vérification de la connexion Internet
 /// - Les timeouts
 /// - Les erreurs HTTP (4xx, 5xx)
 /// - Le parsing JSON
@@ -17,14 +20,18 @@ import 'package:welloo_sdk/src/shared/network/http_error_mapper.dart';
 /// - Le logging
 class ApiClient {
   final http.Client _httpClient;
+  final ConnectivityService _connectivityService;
   final Duration defaultTimeout;
   final bool enableLogging;
 
   ApiClient({
     required http.Client httpClient,
+    ConnectivityService? connectivityService,
     this.defaultTimeout = const Duration(minutes: 2),
     this.enableLogging = true,
-  }) : _httpClient = httpClient;
+  })  : _httpClient = httpClient,
+        _connectivityService =
+            connectivityService ?? ConnectivityService();
 
   /// Effectue une requête POST avec gestion automatique des erreurs
   ///
@@ -129,6 +136,9 @@ class ApiClient {
     }
 
     try {
+      // Vérification de la connexion Internet AVANT l'appel
+      await _ensureConnected(context);
+
       // Exécute la requête HTTP
       final response = await _performRequest(
         method: method,
@@ -165,9 +175,19 @@ class ApiClient {
         description: 'La requête ${context ?? method} a expiré',
         statusCode: 408,
       );
+    } on SocketException catch (e) {
+      if (enableLogging) {
+        log('ApiClient [SocketException] $e');
+      }
+      throw NoConnectionException();
     } on http.ClientException catch (e) {
       if (enableLogging) {
         log('ApiClient [ClientException] $e');
+      }
+      // Vérifier si c'est une erreur de résolution DNS (pas de connexion)
+      if (e.message.contains('Failed host lookup') ||
+          e.message.contains('No address associated')) {
+        throw NoConnectionException();
       }
       throw ApiException(
         message: 'Erreur de connexion',
@@ -242,8 +262,32 @@ class ApiClient {
     throw HttpErrorMapper.mapHttpError(response, context: context);
   }
 
+  /// Vérifie qu'il y a une connexion Internet avant de faire l'appel
+  Future<void> _ensureConnected(String? context) async {
+    final hasConnection = await _connectivityService.hasConnection();
+
+    if (!hasConnection) {
+      if (enableLogging) {
+        log('ApiClient [NoConnection] ${context ?? "Request"} aborted - no internet connection');
+      }
+      throw NoConnectionException(context: context);
+    }
+  }
+
   /// Ferme le client HTTP
   void close() {
     _httpClient.close();
   }
+}
+
+/// Exception lancée quand il n'y a pas de connexion Internet
+class NoConnectionException extends ApiException {
+  const NoConnectionException({String? context})
+      : super(
+          message: 'Pas de connexion Internet',
+          description: context != null
+              ? 'Impossible d\'effectuer $context : vérifiez votre connexion Internet'
+              : 'Veuillez vérifier votre connexion Internet et réessayer',
+          statusCode: 0,
+        );
 }
