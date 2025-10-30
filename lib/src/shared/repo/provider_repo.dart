@@ -107,11 +107,6 @@ class ProviderRepository {
       });
   }
 
-  /// Get provider service by code
-  IProviderService? getProvider(String code) {
-    return _providers[code];
-  }
-
   /// Find provider that can handle a specific request
   IProviderService? findProviderFor(TransactionRequest request) {
     try {
@@ -122,15 +117,6 @@ class ProviderRepository {
       // No provider can handle this request
       return null;
     }
-  }
-
-  /// Get all registered providers
-  List<ProviderMetadata> getAllProviders() {
-    if (!_initialized) {
-      throw StateError('ProviderRepository not initialized');
-    }
-
-    return _providers.values.map((p) => p.metadata).toList();
   }
 
   // Private helper methods

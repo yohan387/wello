@@ -16,22 +16,20 @@ class WaveProviderService extends BaseProviderService {
 
   final ApiClient _apiClient;
 
-  WaveProviderService({
-    required ApiClient apiClient,
-    super.idempotencyService,
-  })  : _apiClient = apiClient,
-        super(
-          ProviderMetadata(
-            code: 'OP004',
-            displayName: 'Wave',
-            logoUrl: '',
-            capabilities: {TransactionType.deposit, TransactionType.transfer},
-            fees: 0.0,
-            commission: 0.0,
-            usePercentageForCommission: false,
-            isAvailable: true,
-          ),
-        );
+  WaveProviderService({required ApiClient apiClient, super.idempotencyService})
+    : _apiClient = apiClient,
+      super(
+        ProviderMetadata(
+          code: 'OP004',
+          displayName: 'Wave',
+          logoUrl: '',
+          capabilities: {TransactionType.deposit, TransactionType.transfer},
+          fees: 0.0,
+          commission: 0.0,
+          usePercentageForCommission: true,
+          isAvailable: false,
+        ),
+      );
 
   @override
   Future<DepositResult> processDeposit(DepositRequest request) async {
@@ -39,9 +37,7 @@ class WaveProviderService extends BaseProviderService {
 
     final response = await _apiClient.post(
       url: '$_baseUrl/deposit',
-      headers: {
-        'idempotency-key': getIdempotencyKey(request),
-      },
+      headers: {'idempotency-key': getIdempotencyKey(request)},
       body: {
         'wallet': request.senderPhoneNumber,
         'operator': 'wave-ci',
@@ -61,10 +57,8 @@ class WaveProviderService extends BaseProviderService {
     log('WaveProviderService: Processing transfer for ${request.amount}');
 
     final response = await _apiClient.post(
-      url: '$_baseUrl/transfer',
-      headers: {
-        'idempotency-key': getIdempotencyKey(request),
-      },
+      url: '$_baseUrl/withdrawal',
+      headers: {'idempotency-key': getIdempotencyKey(request)},
       body: {
         "operator": "wave-ci",
         "restrict_payer_mobile": "+225${request.recipientPhoneNumber}",
@@ -113,7 +107,9 @@ class WaveProviderService extends BaseProviderService {
       );
     }
 
-    log('WaveProviderService: Transfer successful, transaction: $transactionId');
+    log(
+      'WaveProviderService: Transfer successful, transaction: $transactionId',
+    );
 
     return TransactionResult(
       status: TransactionStatus.pending,
