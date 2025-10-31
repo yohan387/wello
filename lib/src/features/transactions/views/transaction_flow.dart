@@ -9,6 +9,7 @@ import 'package:welloo_sdk/src/features/transactions/controllers/multi_transfer_
 import 'package:welloo_sdk/src/shared/repo/provider_repo.dart';
 import 'package:welloo_sdk/src/shared/constants/constants.dart';
 import 'package:welloo_sdk/src/shared/entities/wallet.dart';
+import 'package:welloo_sdk/src/shared/extensions/formatting_extensions.dart';
 import 'package:welloo_sdk/src/features/transactions/views/steps/deposit/deposit_amount_input_step.dart';
 import 'package:welloo_sdk/src/features/transactions/views/steps/common/phone_input_step.dart';
 import 'package:welloo_sdk/src/features/transactions/views/steps/common/processing_step.dart';
@@ -346,18 +347,18 @@ class _TransactionFlowState extends State<TransactionFlow> {
       }
 
       // Show total with progress indicator
-      final totalInFcfa = totalAmount / 100;
+      final formattedAmount = totalAmount.formatAmount();
       final totalContacts = _controller.selectedContacts.length;
 
       if (contactsWithAmount == totalContacts) {
         // All amounts entered
-        return '$totalInFcfa FCFA au total';
+        return '$formattedAmount F CFA au total';
       } else {
         // Partial amounts entered
-        return '$totalInFcfa FCFA ($contactsWithAmount/$totalContacts contacts)';
+        return '$formattedAmount F CFA ($contactsWithAmount/$totalContacts contacts)';
       }
     } else if (_controller.amount != null) {
-      return '${_controller.amount! / 100} FCFA';
+      return '${_controller.amount!.formatAmount()} F CFA';
     }
     return null;
   }
