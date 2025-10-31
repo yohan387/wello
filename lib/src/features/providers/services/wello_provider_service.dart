@@ -55,6 +55,7 @@ class WelloProviderService extends BaseProviderService {
   /// Parse la réponse de transfert
   TransactionResult _parseTransferResponse(ApiResponse response) {
     final transactionReference = response.get<String>("reference");
+    final statusStr = response.get<String>("status");
 
     if (transactionReference == null) {
       throw ApiException(
@@ -68,10 +69,33 @@ class WelloProviderService extends BaseProviderService {
       'WelloProviderService: Transfer successful, transaction: $transactionReference',
     );
 
+    // Map API status string to TransactionStatus enum
+    final status = _mapStatusToEnum(statusStr);
+
     return TransactionResult(
-      status: TransactionStatus.pending,
+      status: status,
       transactionId: transactionReference,
       timestamp: DateTime.now(),
     );
+  }
+
+  /// Maps API status string to TransactionStatus enum
+  TransactionStatus _mapStatusToEnum(String? statusStr) {
+    switch (statusStr?.toLowerCase()) {
+      case 'succeeded':
+      case 'success':
+      case 'completed':
+        return TransactionStatus.succeeded;
+      case 'pending':
+        return TransactionStatus.pending;
+      case 'in_progress':
+      case 'processing':
+        return TransactionStatus.inProgress;
+      case 'failed':
+      case 'error':
+        return TransactionStatus.failed;
+      default:
+        return TransactionStatus.pending;
+    }
   }
 }

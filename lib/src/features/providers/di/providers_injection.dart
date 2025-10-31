@@ -3,7 +3,6 @@ import 'package:http/http.dart' as http;
 import 'package:welloo_sdk/src/features/authentication/data/auth_token_service.dart';
 import 'package:welloo_sdk/src/features/providers/datasources/providers_remote_data_source.dart';
 import 'package:welloo_sdk/src/features/providers/datasources/mock_providers_remote_data_source.dart';
-import 'package:welloo_sdk/src/features/providers/services/mtn_provider_service.dart';
 import 'package:welloo_sdk/src/features/providers/services/wave_provider_service.dart';
 import 'package:welloo_sdk/src/features/providers/services/wello_provider_service.dart';
 import 'package:welloo_sdk/src/shared/repo/provider_repo.dart';
@@ -15,9 +14,7 @@ class ProvidersInjection {
   static void init(GetIt sl) {
     // Remote data source (mock or real based on SdkConfig.mockMode)
     if (SdkConfig.mockMode) {
-      sl.registerSingleton(
-        MockProvidersRemoteDataSource(),
-      );
+      sl.registerSingleton(MockProvidersRemoteDataSource());
     } else {
       sl.registerSingleton(
         ProvidersRemoteDataSource(httpClient: sl<http.Client>()),
@@ -27,21 +24,11 @@ class ProvidersInjection {
     // Provider services - Inject ApiClient
     // LazySingleton car stateless et utilisés dans un singleton (ProviderRepository)
     sl.registerLazySingleton<WaveProviderService>(
-      () => WaveProviderService(
-        apiClient: sl<ApiClient>(),
-      ),
-    );
-
-    sl.registerLazySingleton<MtnProviderService>(
-      () => MtnProviderService(
-        httpClient: sl<http.Client>(),
-      ),
+      () => WaveProviderService(apiClient: sl<ApiClient>()),
     );
 
     sl.registerLazySingleton<WelloProviderService>(
-      () => WelloProviderService(
-        apiClient: sl<ApiClient>(),
-      ),
+      () => WelloProviderService(apiClient: sl<ApiClient>()),
     );
 
     // Provider repository with all available services implementations
@@ -53,7 +40,6 @@ class ProvidersInjection {
         tokenService: sl<AuthTokenService>(),
         availableImplementations: [
           sl<WaveProviderService>(),
-          sl<MtnProviderService>(),
           sl<WelloProviderService>(),
         ],
       ),

@@ -120,11 +120,11 @@ class MockApiClient {
     final timestamp = DateTime.now().millisecondsSinceEpoch;
     final transactionId = 'mock-tx-$timestamp-${_random.nextInt(9999)}';
 
-    if (url.contains('/transfer')) {
+    if (url.contains('/transfer') || url.contains('/withdrawal')) {
       return {
         'reference': transactionId,
-        'status': 'pending',
-        'message': 'Transfer initiated successfully',
+        'status': 'succeeded',
+        'message': 'Transfer completed successfully',
       };
     }
 
@@ -139,25 +139,17 @@ class MockApiClient {
       };
     }
 
-    if (url.contains('/withdrawal')) {
-      return {
-        'reference': transactionId,
-        'status': 'pending',
-        'message': 'Withdrawal initiated successfully',
-      };
-    }
-
     if (url.contains('/payment')) {
       return {
         'reference': transactionId,
-        'status': 'pending',
-        'message': 'Payment initiated successfully',
+        'status': 'succeeded',
+        'message': 'Payment completed successfully',
       };
     }
 
     return {
       'reference': transactionId,
-      'status': 'success',
+      'status': 'succeeded',
       'message': 'Operation completed successfully',
     };
   }
