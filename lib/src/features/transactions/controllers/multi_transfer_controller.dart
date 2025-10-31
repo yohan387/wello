@@ -19,16 +19,18 @@ class MultiTransferController extends ChangeNotifier {
     required IProviderService providerService,
     required String senderPhoneNumber,
     required String providerCode,
-  })  : _providerService = providerService,
-        _senderPhoneNumber = senderPhoneNumber,
-        _providerCode = providerCode {
+  }) : _providerService = providerService,
+       _senderPhoneNumber = senderPhoneNumber,
+       _providerCode = providerCode {
     _recipients.addAll(recipients);
   }
 
   // ========== Main Processing ==========
 
   Future<MultiTransferResult> processAllTransfers() async {
-    log('MultiTransferController: Starting ${_recipients.length} transfers in parallel');
+    log(
+      'MultiTransferController: Starting ${_recipients.length} transfers in parallel',
+    );
 
     // Notify initial state to update UI
     notifyListeners();
@@ -50,7 +52,9 @@ class MultiTransferController extends ChangeNotifier {
   Future<void> _processSingleTransfer(TransferRecipient recipient) async {
     // Skip if already successful but still notify UI
     if (recipient.status == TransferStatus.success) {
-      log('MultiTransferController: Transfer to ${recipient.phoneNumber} already succeeded, skipping');
+      log(
+        'MultiTransferController: Transfer to ${recipient.phoneNumber} already succeeded, skipping',
+      );
       notifyListeners();
       return;
     }
@@ -63,7 +67,8 @@ class MultiTransferController extends ChangeNotifier {
         amount: recipient.amount,
         senderPhoneNumber: _senderPhoneNumber,
         recipientPhoneNumber: recipient.phoneNumber,
-        idempotencyKey: 'retry-${DateTime.now().millisecondsSinceEpoch}-${recipient.phoneNumber}',
+        idempotencyKey:
+            'retry-${DateTime.now().millisecondsSinceEpoch}-${recipient.phoneNumber}',
       );
 
       final result = await _providerService.process(request);
@@ -71,29 +76,46 @@ class MultiTransferController extends ChangeNotifier {
       if (result.status == TransactionStatus.succeeded) {
         _updateRecipientSuccess(recipient, result.transactionId);
       } else {
-        _updateRecipientFailure(recipient, result.errorMessage ?? 'Transfer failed');
+        _updateRecipientFailure(
+          recipient,
+          result.errorMessage ?? 'Transfer échoué',
+        );
       }
     } catch (e) {
-      log('MultiTransferController: Transfer to ${recipient.phoneNumber} failed: $e');
+      log(
+        'MultiTransferController: Transfer to ${recipient.phoneNumber} échoué: $e',
+      );
       _updateRecipientFailure(recipient, e.toString());
     }
   }
 
   // ========== Status Updates ==========
 
-  void _updateRecipientStatus(TransferRecipient recipient, TransferStatus status) {
-    final index = _recipients.indexWhere((r) => r.phoneNumber == recipient.phoneNumber);
+  void _updateRecipientStatus(
+    TransferRecipient recipient,
+    TransferStatus status,
+  ) {
+    final index = _recipients.indexWhere(
+      (r) => r.phoneNumber == recipient.phoneNumber,
+    );
     if (index != -1) {
       // Create a new list to ensure ChangeNotifier detects the change
       _recipients = List.from(_recipients);
       _recipients[index] = recipient.copyWith(status: status);
       notifyListeners();
-      log('MultiTransferController: Updated ${recipient.phoneNumber} to status: $status');
+      log(
+        'MultiTransferController: Updated ${recipient.phoneNumber} to status: $status',
+      );
     }
   }
 
-  void _updateRecipientSuccess(TransferRecipient recipient, String transactionId) {
-    final index = _recipients.indexWhere((r) => r.phoneNumber == recipient.phoneNumber);
+  void _updateRecipientSuccess(
+    TransferRecipient recipient,
+    String transactionId,
+  ) {
+    final index = _recipients.indexWhere(
+      (r) => r.phoneNumber == recipient.phoneNumber,
+    );
     if (index != -1) {
       // Create a new list to ensure ChangeNotifier detects the change
       _recipients = List.from(_recipients);
@@ -101,13 +123,20 @@ class MultiTransferController extends ChangeNotifier {
         status: TransferStatus.success,
         transactionId: transactionId,
       );
-      log('MultiTransferController: Transfer to ${recipient.phoneNumber} succeeded: $transactionId');
+      log(
+        'MultiTransferController: Transfer to ${recipient.phoneNumber} succeeded: $transactionId',
+      );
       notifyListeners();
     }
   }
 
-  void _updateRecipientFailure(TransferRecipient recipient, String errorMessage) {
-    final index = _recipients.indexWhere((r) => r.phoneNumber == recipient.phoneNumber);
+  void _updateRecipientFailure(
+    TransferRecipient recipient,
+    String errorMessage,
+  ) {
+    final index = _recipients.indexWhere(
+      (r) => r.phoneNumber == recipient.phoneNumber,
+    );
     if (index != -1) {
       // Create a new list to ensure ChangeNotifier detects the change
       _recipients = List.from(_recipients);
@@ -115,7 +144,9 @@ class MultiTransferController extends ChangeNotifier {
         status: TransferStatus.failed,
         errorMessage: errorMessage,
       );
-      log('MultiTransferController: Transfer to ${recipient.phoneNumber} failed: $errorMessage');
+      log(
+        'MultiTransferController: Transfer to ${recipient.phoneNumber} failed: $errorMessage',
+      );
       notifyListeners();
     }
   }
@@ -123,8 +154,12 @@ class MultiTransferController extends ChangeNotifier {
   // ========== Result Building ==========
 
   MultiTransferResult _buildResult() {
-    final hasAllSucceeded = _recipients.every((r) => r.status == TransferStatus.success);
-    final hasAllFailed = _recipients.every((r) => r.status == TransferStatus.failed);
+    final hasAllSucceeded = _recipients.every(
+      (r) => r.status == TransferStatus.success,
+    );
+    final hasAllFailed = _recipients.every(
+      (r) => r.status == TransferStatus.failed,
+    );
 
     TransactionStatus overallStatus;
     if (hasAllSucceeded) {

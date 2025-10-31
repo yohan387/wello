@@ -375,7 +375,12 @@ class _TransactionFlowState extends State<TransactionFlow> {
   }
 
   void _onStepCancel() {
-    if (_currentStep > 0 && _currentStep < 3) {
+    // Prevent going back once at processing step
+    if (_currentStep >= 3) {
+      return;
+    }
+
+    if (_currentStep > 0) {
       setState(() {
         _currentStep--;
       });
@@ -384,8 +389,8 @@ class _TransactionFlowState extends State<TransactionFlow> {
 
   /// Handle back navigation (system back button or AppBar back)
   void _handleBackNavigation(BuildContext context) {
-    // If we're in the processing step (step 3), prevent going back
-    if (_currentStep >= 4) {
+    // Prevent going back once at processing step
+    if (_currentStep >= 3) {
       return;
     }
 
