@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:welloo_sdk/src/features/authentication/domain/auth_repository.dart';
+import 'package:welloo_sdk/src/features/wallet/domain/wallet_repository.dart';
 import 'package:welloo_sdk/src/features/transactions/domain/entities/transaction_request.dart';
 import 'package:welloo_sdk/src/features/transactions/domain/entities/transaction_result.dart';
 import 'package:welloo_sdk/src/features/transactions/domain/entities/transaction_type.dart';
@@ -27,6 +28,7 @@ class WellooSdk {
   // Service accessors
   AuthRepository get _authRepo => sl<AuthRepository>();
   ProviderRepository get _providerRepo => sl<ProviderRepository>();
+  WalletRepository get _walletRepo => sl<WalletRepository>();
 
   /// Initialize the SDK
   ///
@@ -77,6 +79,13 @@ class WellooSdk {
   /// Get current wallet (helper method)
   Future<Wallet?> getCurrentWallet() async {
     return await _authRepo.getCurrentWallet();
+  }
+
+  /// Refresh wallet balance from API
+  /// Fetches latest balance and updates local storage
+  /// Returns updated Wallet with current balance
+  Future<Wallet> refreshBalance() async {
+    return await _walletRepo.getBalance();
   }
 
   // ========== Transaction Methods ==========

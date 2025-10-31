@@ -6,6 +6,7 @@ import 'package:welloo_sdk/src/features/authentication/di/authentication_injecti
 import 'package:welloo_sdk/src/features/contacts/di/contacts_injection.dart';
 import 'package:welloo_sdk/src/features/providers/di/providers_injection.dart';
 import 'package:welloo_sdk/src/features/transactions/di/transactions_injection.dart';
+import 'package:welloo_sdk/src/features/wallet/di/wallet_injection.dart';
 import 'package:welloo_sdk/src/shared/services/connectivity_service.dart';
 import 'package:welloo_sdk/src/shared/network/api_client.dart';
 import 'package:welloo_sdk/src/shared/network/mock_api_client.dart';
@@ -80,6 +81,7 @@ class Dependencies {
   static void _initFeatures() {
     // Each feature manages its own dependencies
     AuthenticationInjection.init(sl);
+    WalletInjection.init(sl);
     ContactsInjection.init(sl);
     ProvidersInjection.init(sl);
     TransactionsInjection.init(sl);
