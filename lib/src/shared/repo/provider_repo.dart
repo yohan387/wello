@@ -1,7 +1,6 @@
 import 'dart:developer';
 
 import 'package:welloo_sdk/src/features/authentication/data/auth_token_service.dart';
-import 'package:welloo_sdk/src/features/providers/datasources/providers_remote_data_source.dart';
 import 'package:welloo_sdk/src/features/providers/models/provider_metadata.dart';
 import 'package:welloo_sdk/src/features/transactions/domain/entities/transaction_request.dart';
 import 'package:welloo_sdk/src/features/transactions/domain/entities/transaction_result.dart';
@@ -10,7 +9,7 @@ import 'package:welloo_sdk/src/features/providers/services/_provider_service_int
 
 /// Registry for discovering and managing provider services
 class ProviderRepository {
-  final ProvidersRemoteDataSource _providersRemoteDataSource;
+  final dynamic _providersRemoteDataSource;
   final AuthTokenService _tokenService;
   final List<IProviderService> _availableImplementations;
 
@@ -20,7 +19,7 @@ class ProviderRepository {
   bool _initialized = false;
 
   ProviderRepository({
-    required ProvidersRemoteDataSource providersRemoteDataSource,
+    required dynamic providersRemoteDataSource,
     required AuthTokenService tokenService,
     required List<IProviderService> availableImplementations,
   }) : _providersRemoteDataSource = providersRemoteDataSource,

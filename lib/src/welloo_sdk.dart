@@ -29,9 +29,11 @@ class WellooSdk {
   ProviderRepository get _providerRepo => sl<ProviderRepository>();
 
   /// Initialize the SDK
-  static Future<void> init() async {
+  ///
+  /// [mockMode] If true, all API calls are mocked (useful for testing)
+  static Future<void> init({bool mockMode = false}) async {
     if (!_initialized) {
-      await Dependencies.init();
+      await Dependencies.init(mockMode: mockMode);
       _initialized = true;
     }
   }

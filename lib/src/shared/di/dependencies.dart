@@ -10,12 +10,10 @@ import 'package:welloo_sdk/src/shared/services/connectivity_service.dart';
 import 'package:welloo_sdk/src/shared/network/api_client.dart';
 import 'package:welloo_sdk/src/shared/network/mock_api_client.dart';
 import 'package:welloo_sdk/src/shared/network/mock_api_client_adapter.dart';
+import 'package:welloo_sdk/src/shared/config/sdk_config.dart';
 
 /// Global service locator instance
 final sl = GetIt.instance;
-
-/// Configuration flag to enable/disable mock mode
-const bool useMockApi = true;
 
 /// Main Dependency Injection container
 /// Coordinates feature-specific dependency injection modules
@@ -25,7 +23,11 @@ class Dependencies {
   /// This method:
   /// 1. Registers core infrastructure dependencies (HTTP client, storage, connectivity)
   /// 2. Delegates feature-specific dependencies to their respective injection modules
-  static Future<void> init() async {
+  ///
+  /// [mockMode] If true, all API calls and data sources are mocked
+  static Future<void> init({bool mockMode = false}) async {
+    SdkConfig.mockMode = mockMode;
+
     // Initialize core infrastructure dependencies
     await _initCore();
 
@@ -51,8 +53,8 @@ class Dependencies {
       () => ConnectivityService(connectivity: sl<Connectivity>()),
     );
 
-    // Register API Client (mock or real based on configuration)
-    if (useMockApi) {
+    // Register API Client (mock or real based on SdkConfig.mockMode)
+    if (SdkConfig.mockMode) {
       sl.registerLazySingleton<ApiClient>(
         () => MockApiClientAdapter(
           mockClient: MockApiClient(
@@ -91,5 +93,8 @@ class Dependencies {
 
     // Reset all registrations
     await sl.reset();
+
+    // Reset SDK configuration
+    SdkConfig.reset();
   }
 }

@@ -1,7 +1,6 @@
 import 'dart:developer';
 
 import 'package:welloo_sdk/src/features/authentication/data/auth_token_service.dart';
-import 'package:welloo_sdk/src/features/authentication/data/authentication_remote_data_source.dart';
 import 'package:welloo_sdk/src/features/authentication/data/client_local_storage_service.dart';
 import 'package:welloo_sdk/src/shared/entities/client.dart';
 import 'package:welloo_sdk/src/shared/entities/wallet.dart';
@@ -11,12 +10,12 @@ import 'package:welloo_sdk/src/shared/errors/user_exceptions.dart';
 /// Centralizes all authentication-related business logic
 class AuthRepository {
   final ClientLocalStorageService _clientStorage;
-  final AuthenticationRemoteDataSource _remoteDataSource;
+  final dynamic _remoteDataSource;
   final AuthTokenService _tokenService;
 
   AuthRepository({
     required ClientLocalStorageService clientStorage,
-    required AuthenticationRemoteDataSource remoteDataSource,
+    required dynamic remoteDataSource,
     required AuthTokenService tokenService,
   }) : _clientStorage = clientStorage,
        _remoteDataSource = remoteDataSource,
