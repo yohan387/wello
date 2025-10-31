@@ -23,7 +23,7 @@ class MultiTransferProcessingStep extends StatelessWidget {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: AppColors.lightBlue,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(24),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -45,31 +45,32 @@ class MultiTransferProcessingStep extends StatelessWidget {
       listenable: controller,
       builder: (context, _) {
         final total = controller.recipients.length;
-        final completed = controller.recipients.where((r) =>
-          r.status == TransferStatus.success || r.status == TransferStatus.failed
-        ).length;
-        final successful = controller.recipients.where((r) =>
-          r.status == TransferStatus.success
-        ).length;
-        final failed = controller.recipients.where((r) =>
-          r.status == TransferStatus.failed
-        ).length;
+        final completed = controller.recipients
+            .where(
+              (r) =>
+                  r.status == TransferStatus.success ||
+                  r.status == TransferStatus.failed,
+            )
+            .length;
+        final successful = controller.recipients
+            .where((r) => r.status == TransferStatus.success)
+            .length;
+        final failed = controller.recipients
+            .where((r) => r.status == TransferStatus.failed)
+            .length;
 
         return Column(
           children: [
             Text(
               'Transferts en cours',
-              style: const TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
-              ),
+              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 12),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceAround,
               children: [
                 _buildStatChip('Total', total, AppColors.grey),
-                _buildStatChip('Complétés', completed, AppColors.second),
+                _buildStatChip('Terminés', completed, AppColors.second),
                 _buildStatChip('Réussis', successful, Colors.green),
                 if (failed > 0) _buildStatChip('Échecs', failed, Colors.red),
               ],
@@ -98,13 +99,7 @@ class MultiTransferProcessingStep extends StatelessWidget {
               color: color,
             ),
           ),
-          Text(
-            label,
-            style: TextStyle(
-              fontSize: 10,
-              color: color,
-            ),
-          ),
+          Text(label, style: TextStyle(fontSize: 10, color: color)),
         ],
       ),
     );
@@ -116,11 +111,11 @@ class MultiTransferProcessingStep extends StatelessWidget {
     return ListenableBuilder(
       listenable: controller,
       builder: (context, _) {
-        return ListView.separated(
+        return ListView.builder(
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
           itemCount: controller.recipients.length,
-          separatorBuilder: (_, __) => const SizedBox(height: 12),
+
           itemBuilder: (context, index) {
             return _buildRecipientCard(controller.recipients[index]);
           },
@@ -131,37 +126,51 @@ class MultiTransferProcessingStep extends StatelessWidget {
 
   Widget _buildRecipientCard(TransferRecipient recipient) {
     return Card(
-      elevation: 2,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
-      ),
+      elevation: 0.4,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      color: AppColors.white,
       child: Padding(
         padding: const EdgeInsets.all(12),
-        child: Row(
+        child: Column(
           children: [
-            _buildStatusIcon(recipient.status),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    recipient.displayName,
-                    style: const TextStyle(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 14,
-                    ),
+            Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        recipient.displayName,
+                        style: const TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 14,
+                        ),
+                      ),
+                      Text(
+                        recipient.phoneNumber,
+                        style: TextStyle(fontSize: 12, color: Colors.grey[600]),
+                      ),
+                    ],
                   ),
-                  Text(
-                    recipient.phoneNumber,
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: Colors.grey[600],
-                    ),
+                ),
+
+                Text(
+                  '${recipient.amount / 100} FCFA',
+                  style: const TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 14,
                   ),
-                  if (recipient.status == TransferStatus.failed &&
-                      recipient.errorMessage != null)
-                    Padding(
+                ),
+                const SizedBox(width: 4),
+                _buildStatusIcon(recipient.status),
+              ],
+            ),
+            Row(
+              children: [
+                if (recipient.status == TransferStatus.failed &&
+                    recipient.errorMessage != null)
+                  Expanded(
+                    child: Padding(
                       padding: const EdgeInsets.only(top: 4),
                       child: Text(
                         recipient.errorMessage!,
@@ -173,27 +182,6 @@ class MultiTransferProcessingStep extends StatelessWidget {
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                       ),
-                    ),
-                ],
-              ),
-            ),
-            const SizedBox(width: 12),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                Text(
-                  '${recipient.amount / 100} FCFA',
-                  style: const TextStyle(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 14,
-                  ),
-                ),
-                if (recipient.transactionId != null)
-                  Text(
-                    '#${recipient.transactionId!.substring(0, 8)}...',
-                    style: TextStyle(
-                      fontSize: 10,
-                      color: Colors.grey[600],
                     ),
                   ),
               ],
@@ -209,32 +197,20 @@ class MultiTransferProcessingStep extends StatelessWidget {
   Widget _buildStatusIcon(TransferStatus status) {
     switch (status) {
       case TransferStatus.pending:
-        return const Icon(
-          Icons.schedule,
-          color: AppColors.grey,
-          size: 32,
-        );
+        return const Icon(Icons.schedule, color: AppColors.grey, size: 16);
       case TransferStatus.processing:
         return const SizedBox(
-          width: 32,
-          height: 32,
+          width: 16,
+          height: 16,
           child: CircularProgressIndicator(
             strokeWidth: 3,
             valueColor: AlwaysStoppedAnimation<Color>(AppColors.second),
           ),
         );
       case TransferStatus.success:
-        return const Icon(
-          Icons.check_circle,
-          color: Colors.green,
-          size: 32,
-        );
+        return const Icon(Icons.check_circle, color: Colors.green, size: 16);
       case TransferStatus.failed:
-        return const Icon(
-          Icons.error,
-          color: Colors.red,
-          size: 32,
-        );
+        return const Icon(Icons.error, color: Colors.red, size: 16);
     }
   }
 
@@ -245,24 +221,31 @@ class MultiTransferProcessingStep extends StatelessWidget {
       listenable: controller,
       builder: (context, _) {
         final allCompleted = controller.recipients.every(
-          (r) => r.status == TransferStatus.success || r.status == TransferStatus.failed,
+          (r) =>
+              r.status == TransferStatus.success ||
+              r.status == TransferStatus.failed,
         );
 
         if (!allCompleted) {
           return const SizedBox.shrink();
         }
 
-        final hasFailures = controller.recipients.any((r) => r.status == TransferStatus.failed);
-        final allSuccess = controller.recipients.every((r) => r.status == TransferStatus.success);
+        final hasFailures = controller.recipients.any(
+          (r) => r.status == TransferStatus.failed,
+        );
+        final allSuccess = controller.recipients.every(
+          (r) => r.status == TransferStatus.success,
+        );
 
         if (allSuccess) {
-          return Center(
+          return SizedBox(
+            width: double.infinity,
             child: ElevatedButton(
               onPressed: onComplete,
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.second,
                 foregroundColor: Colors.white,
-                minimumSize: const Size(200, 50),
+                minimumSize: const Size(192, 50),
               ),
               child: const Text('OK'),
             ),
@@ -270,25 +253,32 @@ class MultiTransferProcessingStep extends StatelessWidget {
         }
 
         if (hasFailures) {
-          return Row(
+          return Column(
             mainAxisAlignment: MainAxisAlignment.center,
+            spacing: 8,
             children: [
-              OutlinedButton(
-                onPressed: onCancel,
-                style: OutlinedButton.styleFrom(
-                  minimumSize: const Size(140, 50),
+              SizedBox(
+                width: double.infinity,
+                child: ElevatedButton(
+                  onPressed: onRetryFailed,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.second,
+                    foregroundColor: Colors.white,
+                    minimumSize: const Size(192, 50),
+                  ),
+                  child: const Text('Réessayer échecs'),
                 ),
-                child: const Text('Annuler'),
               ),
-              const SizedBox(width: 16),
-              ElevatedButton(
-                onPressed: onRetryFailed,
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.second,
-                  foregroundColor: Colors.white,
-                  minimumSize: const Size(140, 50),
+              const SizedBox(width: 8),
+              SizedBox(
+                width: double.infinity,
+                child: OutlinedButton(
+                  onPressed: onCancel,
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size(192, 50),
+                  ),
+                  child: const Text('Annuler'),
                 ),
-                child: const Text('Réessayer échecs'),
               ),
             ],
           );

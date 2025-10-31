@@ -1,11 +1,6 @@
 import 'package:equatable/equatable.dart';
 
-enum TransferStatus {
-  pending,
-  processing,
-  success,
-  failed,
-}
+enum TransferStatus { pending, processing, success, failed }
 
 class TransferRecipient extends Equatable {
   final String phoneNumber;
@@ -44,11 +39,11 @@ class TransferRecipient extends Equatable {
 
   @override
   List<Object?> get props => [
-        phoneNumber,
-        displayName,
-        amount,
-        status,
-        transactionId,
-        errorMessage,
-      ];
+    phoneNumber,
+    displayName,
+    amount,
+    status,
+    transactionId,
+    errorMessage,
+  ];
 }
