@@ -10,6 +10,7 @@ class PhoneInput extends StatefulWidget {
   final String? initialValue;
   final ValueChanged<String> onChanged;
   final int maxLength;
+  final String? helperText;
 
   const PhoneInput({
     super.key,
@@ -18,6 +19,7 @@ class PhoneInput extends StatefulWidget {
     this.initialValue,
     required this.onChanged,
     this.maxLength = 14,
+    this.helperText,
   });
 
   @override
@@ -42,7 +44,7 @@ class _PhoneInputState extends State<PhoneInput> {
   @override
   Widget build(BuildContext context) {
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.center,
       children: [
         TextFormField(
           controller: _controller,
@@ -57,6 +59,13 @@ class _PhoneInputState extends State<PhoneInput> {
           ],
           onChanged: widget.onChanged,
         ),
+        if (widget.helperText != null) ...[
+          const SizedBox(height: 8),
+          Text(
+            widget.helperText!,
+            style: TextStyle(fontSize: 12, color: Colors.grey[600]),
+          ),
+        ],
       ],
     );
   }

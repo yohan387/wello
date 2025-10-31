@@ -28,7 +28,7 @@ class ProcessingStep extends StatelessWidget {
             children: [
               CircularProgressIndicator(),
               SizedBox(height: 16),
-              Text('Processing your transaction...'),
+              Text('Traitement de votre transaction...'),
             ],
           );
         }
@@ -36,16 +36,24 @@ class ProcessingStep extends StatelessWidget {
         if (state is TransactionSuccess) {
           final result = state.result;
           return Column(
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               const Icon(Icons.check_circle, color: Colors.green, size: 64),
               const SizedBox(height: 16),
               const Text(
-                'Transaction Successful!',
+                textAlign: TextAlign.center,
+                'Transaction réussie !',
                 style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 8),
-              Text('Transaction ID: ${result.transactionId}'),
-              Text('Status: ${result.status.name}'),
+              Text(
+                'Transaction ID: ${result.transactionId}',
+                textAlign: TextAlign.center,
+              ),
+              Text(
+                'Statut: ${result.status.name}',
+                textAlign: TextAlign.center,
+              ),
               const SizedBox(height: 24),
               ElevatedButton(
                 onPressed: onComplete,
@@ -106,13 +114,7 @@ class ProcessingStep extends StatelessWidget {
           );
         }
 
-        return const Column(
-          children: [
-            Text(
-              'Preparing transaction...',
-            ),
-          ],
-        );
+        return const Column(children: [Text('Preparing transaction...')]);
       },
     );
   }

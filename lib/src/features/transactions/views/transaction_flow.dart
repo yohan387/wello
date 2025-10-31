@@ -12,7 +12,7 @@ import 'package:welloo_sdk/src/features/transactions/views/steps/deposit/deposit
 import 'package:welloo_sdk/src/features/transactions/views/steps/common/phone_input_step.dart';
 import 'package:welloo_sdk/src/features/transactions/views/steps/common/processing_step.dart';
 import 'package:welloo_sdk/src/features/transactions/views/steps/common/provider_selector_step.dart';
-import 'package:welloo_sdk/src/features/transactions/views/steps/common/recipient_input_step.dart';
+import 'package:welloo_sdk/src/features/transactions/views/steps/transfer/recipient_input_step.dart';
 import 'package:welloo_sdk/src/features/transactions/views/steps/transfer/transfer_amount_input_step.dart';
 import 'package:welloo_sdk/src/features/transactions/views/steps/transfer/multi_transfer_processing_step.dart';
 import 'package:welloo_sdk/src/shared/entities/transaction_flow_data.dart';
@@ -60,8 +60,8 @@ class _TransactionFlowState extends State<TransactionFlow> {
   }
 
   bool get _isMultiTransfer =>
-    widget.transactionType == TransactionType.transfer &&
-    _controller.selectedContacts.length > 1;
+      widget.transactionType == TransactionType.transfer &&
+      _controller.selectedContacts.length > 1;
 
   @override
   Widget build(BuildContext context) {
@@ -145,6 +145,7 @@ class _TransactionFlowState extends State<TransactionFlow> {
                       if (_controller.selectedProvider != null &&
                           _currentStep >= 1)
                         Row(
+                          spacing: 4,
                           children: [
                             Image.network(
                               _controller.selectedProvider!.logoUrl,
@@ -197,8 +198,21 @@ class _TransactionFlowState extends State<TransactionFlow> {
                   state: _getStepState(1),
                 ),
                 Step(
-                  title: const Text('Montant'),
-                  subtitle: _getAmountStepSubtitle(),
+                  title: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text('Montant'),
+                      if (_controller.amount != null && _currentStep >= 3)
+                        Text(
+                          _getAmountStepSubtitle() ?? "",
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                    ],
+                  ),
+
                   content: _buildAmountInputStep(),
                   isActive: _currentStep >= 2,
                   state: _getStepState(2),
@@ -256,8 +270,8 @@ class _TransactionFlowState extends State<TransactionFlow> {
     if (widget.transactionType == TransactionType.transfer) {
       return RecipientInputStep(
         controller: _controller,
-        label: 'Numéro du bénéficiaire',
-        hint: 'Entrez le numéro ou sélectionnez parmi vos contacts',
+        label: _getPhoneLabel(),
+        hint: _getPhoneHint(),
       );
     }
 
@@ -296,7 +310,7 @@ class _TransactionFlowState extends State<TransactionFlow> {
     );
   }
 
-  Widget? _getAmountStepSubtitle() {
+  String? _getAmountStepSubtitle() {
     if (_controller.selectedContacts.length > 1) {
       // Multiple recipients - show total if all amounts are set
       if (_controller.allContactsHaveAmounts()) {
@@ -307,11 +321,11 @@ class _TransactionFlowState extends State<TransactionFlow> {
             totalAmount += amount;
           }
         }
-        return Text('${totalAmount / 100} FCFA au total');
+        return '${totalAmount / 100} FCFA au total';
       }
       return null;
     } else if (_controller.amount != null) {
-      return Text('${_controller.amount! / 100} FCFA');
+      return '${_controller.amount! / 100} FCFA';
     }
     return null;
   }
@@ -319,22 +333,22 @@ class _TransactionFlowState extends State<TransactionFlow> {
   String _getPhoneLabel() {
     switch (widget.transactionType) {
       case TransactionType.deposit:
-        return 'Sender Phone Number';
+        return 'Numéro de dépôt';
       case TransactionType.payment:
-        return 'Your Phone Number';
+        return 'Votre numéro de téléphone';
       case TransactionType.transfer:
-        return 'Recipient Phone Number';
+        return 'Numéro du bénéficiaire';
     }
   }
 
   String _getPhoneHint() {
     switch (widget.transactionType) {
       case TransactionType.deposit:
-        return 'Enter the phone number sending money';
+        return 'Entrez le numéro de téléphone de l\'expéditeur';
       case TransactionType.payment:
-        return 'Enter your phone number';
+        return 'Entez le numéro de téléphone';
       case TransactionType.transfer:
-        return 'Enter recipient phone number';
+        return 'Entrez le numéro ou sélectionnez parmi vos contacts';
     }
   }
 
@@ -413,7 +427,9 @@ class _TransactionFlowState extends State<TransactionFlow> {
         if (_isMultiTransfer) {
           if (!_controller.allContactsHaveAmounts()) {
             ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(content: Text('Please enter amount for all recipients')),
+              const SnackBar(
+                content: Text('Please enter amount for all recipients'),
+              ),
             );
             return false;
           }
@@ -551,7 +567,8 @@ class _TransactionFlowState extends State<TransactionFlow> {
     } else if (_lastRequest is PaymentRequest) {
       newRequest = (_lastRequest as PaymentRequest).copyWithNewIdempotencyKey();
     } else if (_lastRequest is TransferRequest) {
-      newRequest = (_lastRequest as TransferRequest).copyWithNewIdempotencyKey();
+      newRequest = (_lastRequest as TransferRequest)
+          .copyWithNewIdempotencyKey();
     } else {
       return;
     }
@@ -567,10 +584,7 @@ class _TransactionFlowState extends State<TransactionFlow> {
 
     final updatedRecipients = allRecipients.map((r) {
       if (r.status == TransferStatus.failed) {
-        return r.copyWith(
-          status: TransferStatus.pending,
-          errorMessage: null,
-        );
+        return r.copyWith(status: TransferStatus.pending, errorMessage: null);
       }
       return r;
     }).toList();
