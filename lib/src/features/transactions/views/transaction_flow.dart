@@ -10,6 +10,7 @@ import 'package:welloo_sdk/src/shared/repo/provider_repo.dart';
 import 'package:welloo_sdk/src/shared/constants/constants.dart';
 import 'package:welloo_sdk/src/shared/entities/wallet.dart';
 import 'package:welloo_sdk/src/shared/extensions/formatting_extensions.dart';
+import 'package:welloo_sdk/src/shared/constants/transaction_limits.dart';
 import 'package:welloo_sdk/src/features/transactions/views/steps/deposit/deposit_amount_input_step.dart';
 import 'package:welloo_sdk/src/features/transactions/views/steps/common/phone_input_step.dart';
 import 'package:welloo_sdk/src/features/transactions/views/steps/common/processing_step.dart';
@@ -116,6 +117,8 @@ class _TransactionFlowState extends State<TransactionFlow> {
                   return const SizedBox.shrink();
                 }
 
+                final canContinue = _canContinueStep();
+
                 return Padding(
                   padding: const EdgeInsets.only(top: 16.0),
                   child: Row(
@@ -131,10 +134,12 @@ class _TransactionFlowState extends State<TransactionFlow> {
                         ),
                       ElevatedButton(
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.mainVariant2,
+                          backgroundColor: canContinue
+                              ? AppColors.mainVariant2
+                              : AppColors.grey,
                           foregroundColor: AppColors.white,
                         ),
-                        onPressed: details.onStepContinue,
+                        onPressed: canContinue ? details.onStepContinue : null,
                         child: const Text('Continuer'),
                       ),
                     ],
@@ -439,48 +444,173 @@ class _TransactionFlowState extends State<TransactionFlow> {
     });
   }
 
+  /// Check if user can continue to next step (used to enable/disable continue button)
+  bool _canContinueStep() {
+    switch (_currentStep) {
+      case 0:
+        // Provider must be selected
+        return _controller.selectedProvider != null;
+
+      case 1:
+        // Phone number validation
+        if (_controller.phoneNumber == null || _controller.phoneNumber!.isEmpty) {
+          return false;
+        }
+
+        // Check phone number length
+        final cleanPhone = _controller.phoneNumber!.replaceAll(RegExp(r'[^\d]'), '');
+        if (cleanPhone.length != PHONE_NUMBER_LENGTH) {
+          return false;
+        }
+
+        // Check provider prefixes
+        if (_controller.selectedProvider != null &&
+            _controller.selectedProvider!.phoneNumberPrefixes.isNotEmpty) {
+          if (!_controller.selectedProvider!.isValidPhoneNumber(cleanPhone)) {
+            return false;
+          }
+        }
+
+        // For multi-transfer, at least one recipient
+        if (widget.transactionType == TransactionType.transfer &&
+            _controller.selectedContacts.isEmpty) {
+          return false;
+        }
+
+        return true;
+
+      case 2:
+        // Amount validation
+        if (_isMultiTransfer) {
+          // All contacts must have amounts
+          if (!_controller.allContactsHaveAmounts()) {
+            return false;
+          }
+
+          // Check balance
+          return _controller.validateMultiTransferBalance();
+        }
+
+        // Single amount validation
+        if (_controller.amount == null || _controller.amount! <= 0) {
+          return false;
+        }
+
+        // Check limit and balance
+        return _controller.validateAmountLimit(_controller.amount!) &&
+            _controller.validateBalance(_controller.amount!);
+
+      default:
+        return true;
+    }
+  }
+
   bool _validateCurrentStep() {
     switch (_currentStep) {
       case 0:
+        // Provider selection
         if (_controller.selectedProvider == null) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Please select a provider')),
+            const SnackBar(content: Text('Veuillez sélectionner un opérateur')),
           );
           return false;
         }
         return true;
 
       case 1:
+        // Phone number / Recipients validation
         if (_controller.phoneNumber == null ||
             _controller.phoneNumber!.isEmpty) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Please enter phone number')),
+            const SnackBar(content: Text('Veuillez saisir un numéro de téléphone')),
           );
           return false;
         }
+
+        // Check phone number length (10 digits)
+        final cleanPhone = _controller.phoneNumber!.replaceAll(RegExp(r'[^\d]'), '');
+        if (cleanPhone.length != PHONE_NUMBER_LENGTH) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('Le numéro doit contenir 10 chiffres')),
+          );
+          return false;
+        }
+
+        // Check if phone number matches provider prefixes
+        if (_controller.selectedProvider != null &&
+            _controller.selectedProvider!.phoneNumberPrefixes.isNotEmpty) {
+          final isValid = _controller.selectedProvider!.isValidPhoneNumber(cleanPhone);
+          if (!isValid) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(
+                  'Ce numéro n\'est pas compatible avec ${_controller.selectedProvider!.displayName}',
+                ),
+              ),
+            );
+            return false;
+          }
+        }
+
+        // For multi-transfer, check if at least one recipient
+        if (widget.transactionType == TransactionType.transfer &&
+            _controller.selectedContacts.isEmpty) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('Veuillez sélectionner au moins un bénéficiaire')),
+          );
+          return false;
+        }
+
         return true;
 
       case 2:
+        // Amount validation
         // Multi-transfer validation
         if (_isMultiTransfer) {
           if (!_controller.allContactsHaveAmounts()) {
             ScaffoldMessenger.of(context).showSnackBar(
               const SnackBar(
-                content: Text('Please enter amount for all recipients'),
+                content: Text('Veuillez saisir le montant pour tous les bénéficiaires'),
               ),
             );
             return false;
           }
+
+          // Check total amount against balance
+          if (!_controller.validateMultiTransferBalance()) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text(_controller.getInsufficientBalanceMessage())),
+            );
+            return false;
+          }
+
           return true;
         }
 
-        // Single transfer validation
+        // Single transfer/deposit/payment validation
         if (_controller.amount == null || _controller.amount! <= 0) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Please enter a valid amount')),
+            const SnackBar(content: Text('Veuillez saisir un montant valide')),
           );
           return false;
         }
+
+        // Check amount limit
+        if (!_controller.validateAmountLimit(_controller.amount!)) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('Le montant maximum est de 1 000 000 F CFA')),
+          );
+          return false;
+        }
+
+        // Check balance for transfers
+        if (!_controller.validateBalance(_controller.amount!)) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(_controller.getInsufficientBalanceMessage())),
+          );
+          return false;
+        }
+
         return true;
 
       default:
