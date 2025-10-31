@@ -59,6 +59,12 @@ class ProviderSelectorStep extends StatelessWidget {
           final provider = providers[index];
           final isSelected = controller.selectedProvider?.code == provider.code;
 
+          Color badgeColor = provider.fees == 0
+              ? Colors.green
+              : Colors.transparent;
+
+          Color textColor = provider.fees == 0 ? Colors.white : Colors.red;
+
           return Card(
             color: isSelected ? Colors.blue.shade50 : AppColors.white,
             child: ListTile(
@@ -67,15 +73,27 @@ class ProviderSelectorStep extends StatelessWidget {
                   : const Icon(Icons.account_balance_wallet),
               title: Text(
                 provider.displayName,
-                style: TextStyle(fontWeight: FontWeight.bold),
+                style: const TextStyle(fontWeight: FontWeight.bold),
               ),
-              subtitle: Text('Frais: ${provider.fees} %'),
-              trailing: isSelected
-                  ? const Icon(Icons.check_circle, color: Colors.blue)
-                  : null,
+              trailing: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 6,
+                ),
+                decoration: BoxDecoration(
+                  color: badgeColor,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Text(
+                  provider.providerFeesLabel,
+                  style: TextStyle(
+                    color: textColor,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
               onTap: () {
                 controller.selectProvider(provider);
-                // Automatically move to next step after selection
                 if (onProviderSelected != null) {
                   onProviderSelected!();
                 }

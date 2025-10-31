@@ -22,9 +22,50 @@ class _TransferAmountInputStepState extends State<TransferAmountInputStep> {
   // GlobalKey for AnimatedList
   final GlobalKey<AnimatedListState> _listKey = GlobalKey<AnimatedListState>();
 
+  // FocusNodes for amount fields (for keyboard navigation)
+  final List<FocusNode> _focusNodes = [];
+
+  @override
+  void initState() {
+    super.initState();
+    _initializeFocusNodes();
+  }
+
+  @override
+  void dispose() {
+    _disposeFocusNodes();
+    super.dispose();
+  }
+
+  void _initializeFocusNodes() {
+    _disposeFocusNodes(); // Clean up existing nodes
+    _focusNodes.clear();
+    for (int i = 0; i < widget.controller.selectedContacts.length; i++) {
+      _focusNodes.add(FocusNode());
+    }
+  }
+
+  void _disposeFocusNodes() {
+    for (final node in _focusNodes) {
+      node.dispose();
+    }
+  }
+
+  void _ensureFocusNodesCount() {
+    final contactsCount = widget.controller.selectedContacts.length;
+    if (_focusNodes.length != contactsCount) {
+      _initializeFocusNodes();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final hasMultipleContacts = widget.controller.selectedContacts.length > 1;
+
+    // Ensure we have the right number of focus nodes
+    if (!_sameAmountForAll) {
+      _ensureFocusNodesCount();
+    }
 
     return Container(
       padding: EdgeInsets.all(12),
@@ -287,6 +328,9 @@ class _TransferAmountInputStepState extends State<TransferAmountInputStep> {
   }
 
   Widget _buildContactAmountCard(Contact contact, int index) {
+    final isLastContact = index == widget.controller.selectedContacts.length - 1;
+    final focusNode = index < _focusNodes.length ? _focusNodes[index] : null;
+
     return Padding(
       padding: const EdgeInsets.only(bottom: 4, top: 8),
       child: Stack(
@@ -330,7 +374,18 @@ class _TransferAmountInputStepState extends State<TransferAmountInputStep> {
                       Flexible(
                         child: AmountInput(
                           label: 'Montant',
-
+                          focusNode: focusNode,
+                          textInputAction: isLastContact
+                              ? TextInputAction.done
+                              : TextInputAction.next,
+                          onFieldSubmitted: isLastContact
+                              ? null
+                              : () {
+                                  // Move focus to next field
+                                  if (index + 1 < _focusNodes.length) {
+                                    _focusNodes[index + 1].requestFocus();
+                                  }
+                                },
                           initialAmount: widget.controller.getContactAmount(
                             contact.phoneNumber,
                           ),

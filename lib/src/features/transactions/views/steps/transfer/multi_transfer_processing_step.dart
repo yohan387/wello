@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:welloo_sdk/src/features/transactions/controllers/multi_transfer_controller.dart';
 import 'package:welloo_sdk/src/features/transactions/domain/entities/transfer_recipient.dart';
 import 'package:welloo_sdk/src/shared/constants/constants.dart';
+import 'package:welloo_sdk/src/shared/extensions/formatting_extensions.dart';
+import 'package:welloo_sdk/src/shared/widgets/currency_text.dart';
 
 class MultiTransferProcessingStep extends StatelessWidget {
   final MultiTransferController controller;
@@ -147,19 +149,17 @@ class MultiTransferProcessingStep extends StatelessWidget {
                         ),
                       ),
                       Text(
-                        recipient.phoneNumber,
+                        recipient.phoneNumber.formatPhoneNumber(),
                         style: TextStyle(fontSize: 12, color: Colors.grey[600]),
                       ),
                     ],
                   ),
                 ),
 
-                Text(
-                  '${recipient.amount / 100} FCFA',
-                  style: const TextStyle(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 14,
-                  ),
+                FormattedAmountText(
+                  formattedAmount: recipient.amount.formatAmount(),
+                  fontSize: 14,
+                  fontWeight: FontWeight.bold,
                 ),
                 const SizedBox(width: 4),
                 _buildStatusIcon(recipient.status),
