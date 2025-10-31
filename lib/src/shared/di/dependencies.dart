@@ -8,9 +8,14 @@ import 'package:welloo_sdk/src/features/providers/di/providers_injection.dart';
 import 'package:welloo_sdk/src/features/transactions/di/transactions_injection.dart';
 import 'package:welloo_sdk/src/shared/services/connectivity_service.dart';
 import 'package:welloo_sdk/src/shared/network/api_client.dart';
+import 'package:welloo_sdk/src/shared/network/mock_api_client.dart';
+import 'package:welloo_sdk/src/shared/network/mock_api_client_adapter.dart';
 
 /// Global service locator instance
 final sl = GetIt.instance;
+
+/// Configuration flag to enable/disable mock mode
+const bool useMockApi = true;
 
 /// Main Dependency Injection container
 /// Coordinates feature-specific dependency injection modules
@@ -46,13 +51,27 @@ class Dependencies {
       () => ConnectivityService(connectivity: sl<Connectivity>()),
     );
 
-    // Register API Client
-    sl.registerLazySingleton<ApiClient>(
-      () => ApiClient(
-        httpClient: sl<http.Client>(),
-        connectivityService: sl<IConnectivityService>(),
-      ),
-    );
+    // Register API Client (mock or real based on configuration)
+    if (useMockApi) {
+      sl.registerLazySingleton<ApiClient>(
+        () => MockApiClientAdapter(
+          mockClient: MockApiClient(
+            failureRate: 0.2,
+            minDelaySeconds: 1,
+            maxDelaySeconds: 3,
+          ),
+          httpClient: sl<http.Client>(),
+          connectivityService: sl<IConnectivityService>(),
+        ),
+      );
+    } else {
+      sl.registerLazySingleton<ApiClient>(
+        () => ApiClient(
+          httpClient: sl<http.Client>(),
+          connectivityService: sl<IConnectivityService>(),
+        ),
+      );
+    }
   }
 
   /// Initialize all feature-specific dependencies

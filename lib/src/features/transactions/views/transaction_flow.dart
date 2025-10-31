@@ -3,6 +3,8 @@ import 'package:welloo_sdk/src/features/transactions/views/transaction_controlle
 import 'package:welloo_sdk/src/features/transactions/domain/entities/transaction_request.dart';
 import 'package:welloo_sdk/src/features/transactions/domain/entities/transaction_result.dart';
 import 'package:welloo_sdk/src/features/transactions/domain/entities/transaction_type.dart';
+import 'package:welloo_sdk/src/features/transactions/domain/entities/transfer_recipient.dart';
+import 'package:welloo_sdk/src/features/transactions/controllers/multi_transfer_controller.dart';
 import 'package:welloo_sdk/src/shared/repo/provider_repo.dart';
 import 'package:welloo_sdk/src/shared/constants/constants.dart';
 import 'package:welloo_sdk/src/features/transactions/views/steps/deposit/deposit_amount_input_step.dart';
@@ -11,6 +13,7 @@ import 'package:welloo_sdk/src/features/transactions/views/steps/common/processi
 import 'package:welloo_sdk/src/features/transactions/views/steps/common/provider_selector_step.dart';
 import 'package:welloo_sdk/src/features/transactions/views/steps/common/recipient_input_step.dart';
 import 'package:welloo_sdk/src/features/transactions/views/steps/transfer/transfer_amount_input_step.dart';
+import 'package:welloo_sdk/src/features/transactions/views/steps/transfer/multi_transfer_processing_step.dart';
 import 'package:welloo_sdk/src/shared/entities/transaction_flow_data.dart';
 
 /// Generic transaction flow that works for all transaction types
@@ -18,12 +21,14 @@ class TransactionFlow extends StatefulWidget {
   final TransactionType transactionType;
   final TransactionRequest Function(TransactionFlowData) buildRequest;
   final ProviderRepository providerRepo;
+  final String? senderPhoneNumber;
 
   const TransactionFlow({
     super.key,
     required this.transactionType,
     required this.buildRequest,
     required this.providerRepo,
+    this.senderPhoneNumber,
   });
 
   @override
@@ -32,6 +37,7 @@ class TransactionFlow extends StatefulWidget {
 
 class _TransactionFlowState extends State<TransactionFlow> {
   late TransactionController _controller;
+  MultiTransferController? _multiTransferController;
   int _currentStep = 0;
 
   @override
@@ -47,8 +53,13 @@ class _TransactionFlowState extends State<TransactionFlow> {
   @override
   void dispose() {
     _controller.dispose();
+    _multiTransferController?.dispose();
     super.dispose();
   }
+
+  bool get _isMultiTransfer =>
+    widget.transactionType == TransactionType.transfer &&
+    _controller.selectedContacts.length > 1;
 
   @override
   Widget build(BuildContext context) {
@@ -192,7 +203,7 @@ class _TransactionFlowState extends State<TransactionFlow> {
                 ),
                 Step(
                   title: const Text('Traitement'),
-                  content: ProcessingStep(controller: _controller),
+                  content: _buildProcessingStep(),
                   isActive: _currentStep >= 3,
                   state: _getStepState(3),
                 ),
@@ -264,6 +275,13 @@ class _TransactionFlowState extends State<TransactionFlow> {
 
     // Use DepositAmountInputStep for deposits and payments (single amount)
     return DepositAmountInputStep(controller: _controller);
+  }
+
+  Widget _buildProcessingStep() {
+    if (_isMultiTransfer && _multiTransferController != null) {
+      return MultiTransferProcessingStep(controller: _multiTransferController!);
+    }
+    return ProcessingStep(controller: _controller);
   }
 
   Widget? _getAmountStepSubtitle() {
@@ -385,9 +403,18 @@ class _TransactionFlowState extends State<TransactionFlow> {
     }
   }
 
+  // ========== Transaction Processing ==========
+
   Future<void> _processTransaction() async {
+    if (_isMultiTransfer) {
+      await _processMultiTransfer();
+    } else {
+      await _processSingleTransfer();
+    }
+  }
+
+  Future<void> _processSingleTransfer() async {
     try {
-      // Build request from collected data
       final flowData = TransactionFlowData(
         providerCode: _controller.selectedProvider!.code,
         phoneNumber: _controller.phoneNumber!,
@@ -396,11 +423,8 @@ class _TransactionFlowState extends State<TransactionFlow> {
       );
 
       final request = widget.buildRequest(flowData);
-
-      // Process transaction
       final result = await _controller.process(request);
 
-      // Return result to caller
       if (mounted) {
         Navigator.of(context).pop(result);
       }
@@ -409,6 +433,56 @@ class _TransactionFlowState extends State<TransactionFlow> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Transaction failed: ${e.toString()}'),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
+    }
+  }
+
+  Future<void> _processMultiTransfer() async {
+    try {
+      final recipients = _controller.selectedContacts.map((contact) {
+        final amount = _controller.getContactAmount(contact.phoneNumber) ?? 0;
+        return TransferRecipient(
+          phoneNumber: contact.phoneNumber,
+          displayName: contact.displayName,
+          amount: amount,
+        );
+      }).toList();
+
+      final providerService = widget.providerRepo.findProviderFor(
+        TransferRequest(
+          providerCode: _controller.selectedProvider!.code,
+          amount: 0,
+          senderPhoneNumber: '',
+          recipientPhoneNumber: '',
+        ),
+      );
+
+      if (providerService == null) {
+        throw Exception('No provider service found');
+      }
+
+      _multiTransferController = MultiTransferController(
+        recipients: recipients,
+        providerService: providerService,
+        senderPhoneNumber: widget.senderPhoneNumber ?? '',
+        providerCode: _controller.selectedProvider!.code,
+      );
+
+      setState(() {});
+
+      final result = await _multiTransferController!.processAllTransfers();
+
+      if (mounted) {
+        Navigator.of(context).pop(result);
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Multi-transfer failed: ${e.toString()}'),
             backgroundColor: Colors.red,
           ),
         );

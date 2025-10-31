@@ -45,7 +45,6 @@ class ProvidersInjection {
           sl<WaveProviderService>(),
           sl<MtnProviderService>(),
           sl<WelloProviderService>(),
-          // Add more providers here as needed
         ],
       ),
     );

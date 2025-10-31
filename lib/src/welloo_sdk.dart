@@ -134,10 +134,11 @@ class WellooSdk {
         builder: (_) => TransactionFlow(
           transactionType: TransactionType.transfer,
           providerRepo: _providerRepo,
+          senderPhoneNumber: wallet.telephone,
           buildRequest: (data) => TransferRequest(
             providerCode: data.providerCode,
             amount: data.amount,
-            senderPhoneNumber: wallet.telephone, // From registered wallet
+            senderPhoneNumber: wallet.telephone,
             recipientPhoneNumber: data.phoneNumber,
           ),
         ),
