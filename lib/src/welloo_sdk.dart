@@ -96,7 +96,7 @@ class WellooSdk {
     // Ensure user is registered
     await _authRepo.ensureUserRegistered();
 
-    // Get currente wallet infos
+    // Get current wallet infos
     final wallet = await _authRepo.getCurrentWallet();
     if (wallet == null) {
       throw Exception('Wallet not found');
@@ -110,6 +110,7 @@ class WellooSdk {
         builder: (_) => TransactionFlow(
           transactionType: TransactionType.deposit,
           providerRepo: _providerRepo,
+          senderWallet: wallet,
           buildRequest: (data) => DepositRequest(
             providerCode: data.providerCode,
             amount: data.amount,
@@ -146,6 +147,7 @@ class WellooSdk {
           transactionType: TransactionType.transfer,
           providerRepo: _providerRepo,
           senderPhoneNumber: wallet.telephone,
+          senderWallet: wallet,
           buildRequest: (data) => TransferRequest(
             providerCode: data.providerCode,
             amount: data.amount,
@@ -168,6 +170,12 @@ class WellooSdk {
     // Ensure user is registered
     await _authRepo.ensureUserRegistered();
 
+    // Get current wallet infos
+    final wallet = await _authRepo.getCurrentWallet();
+    if (wallet == null) {
+      throw Exception('Wallet not found');
+    }
+
     if (!context.mounted) {
       return TransactionResult.failed("Context not mounted");
     }
@@ -176,6 +184,7 @@ class WellooSdk {
         builder: (_) => TransactionFlow(
           transactionType: TransactionType.payment,
           providerRepo: _providerRepo,
+          senderWallet: wallet,
           buildRequest: (data) => PaymentRequest(
             providerCode: data.providerCode,
             amount: data.amount,

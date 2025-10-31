@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:welloo_sdk/src/features/transactions/views/transaction_flow.dart';
+import 'package:welloo_sdk/src/shared/constants/transaction_limits.dart';
 
 /// Reusable amount input widget for transactions
 /// Handles amount input in FCFA with automatic conversion to cents
@@ -10,6 +11,9 @@ class AmountInput extends StatefulWidget {
   final int? initialAmount;
   final ValueChanged<int> onChanged;
   final int? maxLength;
+  final FocusNode? focusNode;
+  final TextInputAction? textInputAction;
+  final VoidCallback? onFieldSubmitted;
 
   const AmountInput({
     super.key,
@@ -18,6 +22,9 @@ class AmountInput extends StatefulWidget {
     this.initialAmount,
     required this.onChanged,
     this.maxLength = 10,
+    this.focusNode,
+    this.textInputAction,
+    this.onFieldSubmitted,
   });
 
   @override
@@ -50,12 +57,17 @@ class _AmountInputState extends State<AmountInput> {
       children: [
         TextFormField(
           controller: _controller,
+          focusNode: widget.focusNode,
           decoration: inputOutlineDecoration(
             label: widget.label,
             maxLength: widget.maxLength,
           ),
           keyboardType: TextInputType.number,
-          inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+          textInputAction: widget.textInputAction ?? TextInputAction.done,
+          inputFormatters: [
+            FilteringTextInputFormatter.digitsOnly,
+            _MaxAmountInputFormatter(maxAmount: MAX_TRANSACTION_AMOUNT_FCFA),
+          ],
           onChanged: (value) {
             if (value.isNotEmpty) {
               final amountInCents = int.parse(value) * 100;
@@ -63,6 +75,9 @@ class _AmountInputState extends State<AmountInput> {
             } else {
               widget.onChanged(0);
             }
+          },
+          onFieldSubmitted: (_) {
+            widget.onFieldSubmitted?.call();
           },
         ),
         if (widget.helperText != null) ...[
@@ -74,5 +89,35 @@ class _AmountInputState extends State<AmountInput> {
         ],
       ],
     );
+  }
+}
+
+/// Custom TextInputFormatter to limit amount input to a maximum value
+class _MaxAmountInputFormatter extends TextInputFormatter {
+  final int maxAmount;
+
+  _MaxAmountInputFormatter({required this.maxAmount});
+
+  @override
+  TextEditingValue formatEditUpdate(
+    TextEditingValue oldValue,
+    TextEditingValue newValue,
+  ) {
+    if (newValue.text.isEmpty) {
+      return newValue;
+    }
+
+    final newAmount = int.tryParse(newValue.text);
+
+    if (newAmount == null) {
+      return oldValue;
+    }
+
+    // If new amount exceeds max, keep the old value
+    if (newAmount > maxAmount) {
+      return oldValue;
+    }
+
+    return newValue;
   }
 }

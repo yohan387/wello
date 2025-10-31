@@ -8,6 +8,7 @@ import 'package:welloo_sdk/src/features/transactions/domain/entities/multi_trans
 import 'package:welloo_sdk/src/features/transactions/controllers/multi_transfer_controller.dart';
 import 'package:welloo_sdk/src/shared/repo/provider_repo.dart';
 import 'package:welloo_sdk/src/shared/constants/constants.dart';
+import 'package:welloo_sdk/src/shared/entities/wallet.dart';
 import 'package:welloo_sdk/src/features/transactions/views/steps/deposit/deposit_amount_input_step.dart';
 import 'package:welloo_sdk/src/features/transactions/views/steps/common/phone_input_step.dart';
 import 'package:welloo_sdk/src/features/transactions/views/steps/common/processing_step.dart';
@@ -23,6 +24,7 @@ class TransactionFlow extends StatefulWidget {
   final TransactionRequest Function(TransactionFlowData) buildRequest;
   final ProviderRepository providerRepo;
   final String? senderPhoneNumber;
+  final Wallet? senderWallet;
 
   const TransactionFlow({
     super.key,
@@ -30,6 +32,7 @@ class TransactionFlow extends StatefulWidget {
     required this.buildRequest,
     required this.providerRepo,
     this.senderPhoneNumber,
+    this.senderWallet,
   });
 
   @override
@@ -48,6 +51,7 @@ class _TransactionFlowState extends State<TransactionFlow> {
     _controller = TransactionController(
       providerRepo: widget.providerRepo,
       transactionType: widget.transactionType,
+      senderWallet: widget.senderWallet,
     );
     _controller.loadProviders();
   }
@@ -202,7 +206,7 @@ class _TransactionFlowState extends State<TransactionFlow> {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text('Montant'),
-                      if (_controller.amount != null && _currentStep >= 3)
+                      if (_shouldShowAmountSubtitle() && _currentStep >= 2)
                         Text(
                           _getAmountStepSubtitle() ?? "",
                           style: TextStyle(
@@ -310,20 +314,48 @@ class _TransactionFlowState extends State<TransactionFlow> {
     );
   }
 
+  bool _shouldShowAmountSubtitle() {
+    // For multi-transfer, check if at least one contact has an amount
+    if (_controller.selectedContacts.length > 1) {
+      return _controller.selectedContacts.any((contact) {
+        final amount = _controller.getContactAmount(contact.phoneNumber);
+        return amount != null && amount > 0;
+      });
+    }
+    // For single transfer, check if amount is set
+    return _controller.amount != null;
+  }
+
   String? _getAmountStepSubtitle() {
     if (_controller.selectedContacts.length > 1) {
-      // Multiple recipients - show total if all amounts are set
-      if (_controller.allContactsHaveAmounts()) {
-        int totalAmount = 0;
-        for (final contact in _controller.selectedContacts) {
-          final amount = _controller.getContactAmount(contact.phoneNumber);
-          if (amount != null) {
-            totalAmount += amount;
-          }
+      // Multiple recipients - show total of entered amounts with progress
+      int totalAmount = 0;
+      int contactsWithAmount = 0;
+
+      for (final contact in _controller.selectedContacts) {
+        final amount = _controller.getContactAmount(contact.phoneNumber);
+        if (amount != null && amount > 0) {
+          totalAmount += amount;
+          contactsWithAmount++;
         }
-        return '${totalAmount / 100} FCFA au total';
       }
-      return null;
+
+      // Show nothing if no amounts entered yet
+      if (contactsWithAmount == 0) {
+        return null;
+      }
+
+      // Show total with progress indicator
+      final totalInFcfa = totalAmount / 100;
+      final totalContacts = _controller.selectedContacts.length;
+
+      if (contactsWithAmount == totalContacts) {
+        // All amounts entered
+        return '$totalInFcfa FCFA au total';
+      } else {
+        // Partial amounts entered
+        return '$totalInFcfa FCFA ($contactsWithAmount/$totalContacts contacts)';
+      }
     } else if (_controller.amount != null) {
       return '${_controller.amount! / 100} FCFA';
     }

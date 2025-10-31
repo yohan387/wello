@@ -7,6 +7,8 @@ import 'package:welloo_sdk/src/features/transactions/domain/entities/transaction
 import 'package:welloo_sdk/src/features/transactions/domain/entities/transaction_result.dart';
 import 'package:welloo_sdk/src/features/transactions/domain/entities/transaction_type.dart';
 import 'package:welloo_sdk/src/features/contacts/domain/entities/contact.dart';
+import 'package:welloo_sdk/src/shared/entities/wallet.dart';
+import 'package:welloo_sdk/src/shared/constants/transaction_limits.dart';
 
 /// State for transaction flow
 sealed class TransactionState {
@@ -47,6 +49,7 @@ class TransactionError extends TransactionState {
 class TransactionController extends ChangeNotifier {
   final ProviderRepository _providerRepo;
   final TransactionType _transactionType;
+  final Wallet? _senderWallet;
 
   // Current state
   TransactionState _state = const TransactionInitial();
@@ -70,8 +73,10 @@ class TransactionController extends ChangeNotifier {
   TransactionController({
     required ProviderRepository providerRepo,
     required TransactionType transactionType,
-  }) : _providerRepo = providerRepo,
-       _transactionType = transactionType;
+    Wallet? senderWallet,
+  })  : _providerRepo = providerRepo,
+        _transactionType = transactionType,
+        _senderWallet = senderWallet;
 
   TransactionType get transactionType => _transactionType;
 
@@ -283,6 +288,73 @@ class TransactionController extends ChangeNotifier {
     }
 
     return true;
+  }
+
+  /// Validate amount against maximum limit (1M FCFA)
+  bool validateAmountLimit(int amountInCents) {
+    return amountInCents <= MAX_TRANSACTION_AMOUNT_CENTS;
+  }
+
+  /// Validate single transaction amount against wallet balance
+  /// Returns true if balance is sufficient or wallet is not available
+  bool validateBalance(int amountInCents) {
+    // Skip validation for non-transfer transactions (deposit, payment)
+    if (_transactionType != TransactionType.transfer) {
+      return true;
+    }
+
+    // Skip validation if wallet not provided
+    if (_senderWallet == null) {
+      log('TransactionController: No wallet provided, skipping balance check');
+      return true;
+    }
+
+    // Convert amount to FCFA for comparison
+    final amountInFcfa = amountInCents / 100;
+    final balance = _senderWallet.solde;
+
+    log('TransactionController: Validating balance - Amount: $amountInFcfa FCFA, Balance: $balance FCFA');
+
+    return amountInFcfa <= balance;
+  }
+
+  /// Validate total amount for multi-transfer against wallet balance
+  /// Returns true if total balance is sufficient or wallet is not available
+  bool validateMultiTransferBalance() {
+    // Skip validation for non-transfer transactions
+    if (_transactionType != TransactionType.transfer) {
+      return true;
+    }
+
+    // Skip validation if wallet not provided
+    if (_senderWallet == null) {
+      log('TransactionController: No wallet provided, skipping balance check');
+      return true;
+    }
+
+    // Calculate total amount
+    int totalAmountInCents = 0;
+    for (final contact in _selectedContacts) {
+      final contactAmount = _contactAmounts[contact.phoneNumber];
+      if (contactAmount != null && contactAmount > 0) {
+        totalAmountInCents += contactAmount;
+      }
+    }
+
+    // Convert to FCFA for comparison
+    final totalAmountInFcfa = totalAmountInCents / 100;
+    final balance = _senderWallet.solde;
+
+    log('TransactionController: Validating multi-transfer balance - Total: $totalAmountInFcfa FCFA, Balance: $balance FCFA');
+
+    return totalAmountInFcfa <= balance;
+  }
+
+  /// Get error message for insufficient balance
+  String getInsufficientBalanceMessage() {
+    if (_senderWallet == null) return 'Solde inconnu';
+
+    return 'Solde insuffisant. Solde disponible: ${_senderWallet.solde.toStringAsFixed(0)} F CFA';
   }
 
   void _setState(TransactionState newState) {
