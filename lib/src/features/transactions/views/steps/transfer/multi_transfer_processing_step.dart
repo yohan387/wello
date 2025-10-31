@@ -243,7 +243,7 @@ class MultiTransferProcessingStep extends StatelessWidget {
             child: ElevatedButton(
               onPressed: onComplete,
               style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.second,
+                backgroundColor: AppColors.mainVariant2,
                 foregroundColor: Colors.white,
                 minimumSize: const Size(192, 50),
               ),
@@ -263,7 +263,7 @@ class MultiTransferProcessingStep extends StatelessWidget {
                   onPressed: onRetryFailed,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.second,
-                    foregroundColor: Colors.white,
+                    foregroundColor: AppColors.white,
                     minimumSize: const Size(192, 50),
                   ),
                   child: const Text('Réessayer échecs'),
@@ -276,6 +276,7 @@ class MultiTransferProcessingStep extends StatelessWidget {
                   onPressed: onCancel,
                   style: OutlinedButton.styleFrom(
                     minimumSize: const Size(192, 50),
+                    foregroundColor: AppColors.second,
                   ),
                   child: const Text('Annuler'),
                 ),

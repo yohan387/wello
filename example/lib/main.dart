@@ -15,7 +15,7 @@ class MainApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'Welloo SDK V2 Demo',
-      theme: ThemeData(primarySwatch: Colors.blue),
+      theme: ThemeData(colorSchemeSeed: Colors.blue, useMaterial3: true),
       home: const DemoWello(),
     );
   }
@@ -185,6 +185,7 @@ class _DemoWelloState extends State<DemoWello> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Welloo SDK V2 Demo')),
+      backgroundColor: Colors.white,
       body: Center(
         child: Padding(
           padding: const EdgeInsets.all(20.0),
@@ -251,12 +252,12 @@ class _DemoWelloState extends State<DemoWello> {
               ],
               const SizedBox(height: 40),
               const Text(
-                'Transaction Types: Deposit, Payment, Transfer',
+                'Types de transaction: Dépôt, Paiement, Transfert',
                 style: TextStyle(fontSize: 12, color: Colors.grey),
               ),
               const SizedBox(height: 8),
               const Text(
-                'Providers: Wave, MTN, Orange, Moov',
+                'Opérateurs: Wello, Wave',
                 style: TextStyle(fontSize: 12, color: Colors.grey),
               ),
             ],

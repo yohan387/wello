@@ -58,7 +58,7 @@ class ProcessingStep extends StatelessWidget {
               ElevatedButton(
                 onPressed: onComplete,
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.second,
+                  backgroundColor: AppColors.mainVariant2,
                   foregroundColor: Colors.white,
                   minimumSize: const Size(200, 50),
                 ),
@@ -102,7 +102,7 @@ class ProcessingStep extends StatelessWidget {
                   ElevatedButton(
                     onPressed: onRetry,
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.second,
+                      backgroundColor: AppColors.mainVariant2,
                       foregroundColor: Colors.white,
                       minimumSize: const Size(140, 50),
                     ),

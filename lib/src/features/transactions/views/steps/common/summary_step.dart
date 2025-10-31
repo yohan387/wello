@@ -241,7 +241,7 @@ class SummaryStep extends StatelessWidget {
               'Total à payer',
               '${grandTotal.toStringAsFixed(2)} FCFA',
               isBold: true,
-              valueColor: AppColors.second,
+              valueColor: AppColors.mainVariant2,
             ),
           ],
         ),

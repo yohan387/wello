@@ -20,7 +20,8 @@ class CurrencyText extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final textColor = color ?? Theme.of(context).textTheme.bodyMedium?.color ?? Colors.black;
+    final textColor =
+        color ?? Theme.of(context).textTheme.bodyMedium?.color ?? Colors.black;
 
     return RichText(
       text: TextSpan(
@@ -33,18 +34,12 @@ class CurrencyText extends StatelessWidget {
           // "F" in full size
           TextSpan(
             text: 'F ',
-            style: TextStyle(
-              fontSize: fontSize,
-              fontWeight: fontWeight,
-            ),
+            style: TextStyle(fontSize: fontSize, fontWeight: fontWeight),
           ),
           // "C" in full size
           TextSpan(
             text: 'C',
-            style: TextStyle(
-              fontSize: fontSize,
-              fontWeight: fontWeight,
-            ),
+            style: TextStyle(fontSize: fontSize, fontWeight: fontWeight),
           ),
           // "fa" in half size, positioned at bottom
           WidgetSpan(
@@ -55,7 +50,7 @@ class CurrencyText extends StatelessWidget {
               child: Text(
                 'fa',
                 style: TextStyle(
-                  fontSize: fontSize * 0.5, // Half size
+                  fontSize: fontSize * 0.8, // Half size
                   color: textColor,
                   fontWeight: fontWeight,
                 ),
@@ -84,12 +79,13 @@ class FormattedAmountText extends StatelessWidget {
     required this.formattedAmount,
     this.fontSize = 14,
     this.color,
-    this.fontWeight,
+    this.fontWeight = FontWeight.bold,
   });
 
   @override
   Widget build(BuildContext context) {
-    final textColor = color ?? Theme.of(context).textTheme.bodyMedium?.color ?? Colors.black;
+    final textColor =
+        color ?? Theme.of(context).textTheme.bodyMedium?.color ?? Colors.black;
 
     return Row(
       mainAxisSize: MainAxisSize.min,
@@ -106,7 +102,7 @@ class FormattedAmountText extends StatelessWidget {
         ),
         const SizedBox(width: 4),
         CurrencyText(
-          fontSize: fontSize,
+          fontSize: fontSize / 1.4,
           color: textColor,
           fontWeight: fontWeight,
         ),

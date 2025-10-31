@@ -104,18 +104,24 @@ class ProviderRepository {
       throw StateError('ProviderRepository not initialized');
     }
 
-    return _providers.values
+    final providers = _providers.values
         .where((provider) => provider.metadata.supports(type))
         .where((provider) => provider.metadata.isAvailable)
         .map((provider) => provider.metadata)
-        .toList()
-      ..sort((a, b) {
-        // Sort: available first, then by name
-        if (a.isAvailable == b.isAvailable) {
-          return a.displayName.compareTo(b.displayName);
-        }
-        return a.isAvailable ? -1 : 1;
-      });
+        .toList();
+
+    providers.sort((a, b) {
+      // Always put OP005 at the top
+      if (a.code == 'OP005') return -1;
+      if (b.code == 'OP005') return 1;
+      // Sort: available first, then by name
+      if (a.isAvailable == b.isAvailable) {
+        return a.displayName.compareTo(b.displayName);
+      }
+      return a.isAvailable ? -1 : 1;
+    });
+
+    return providers;
   }
 
   /// Find provider that can handle a specific request

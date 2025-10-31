@@ -20,23 +20,16 @@ class ContactSearchBar extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 16),
       decoration: BoxDecoration(
         color: AppColors.lightBlue,
-        borderRadius: BorderRadius.circular(AppRadius.normal),
+        borderRadius: BorderRadius.circular(AppRadius.large),
       ),
       child: TextField(
         controller: controller,
         onChanged: onChanged,
         decoration: InputDecoration(
           hintText: 'Rechercher un contact...',
-          hintStyle: TextStyle(
-            color: Colors.grey[400],
-            fontSize: 14,
-          ),
+          hintStyle: TextStyle(color: Colors.grey, fontSize: 14),
           border: InputBorder.none,
-          icon: const Icon(
-            Icons.search,
-            color: AppColors.grey,
-            size: 20,
-          ),
+          icon: const Icon(Icons.search, color: AppColors.grey, size: 20),
           suffixIcon: controller.text.isNotEmpty
               ? IconButton(
                   icon: const Icon(

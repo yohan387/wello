@@ -71,14 +71,19 @@ class _ContactSelectionBottomSheetState
   /// Build header with title and close button
   Widget _buildHeader(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(AppPadding.xl),
+      padding: const EdgeInsets.only(
+        left: AppPadding.xl,
+        right: AppPadding.xl,
+        top: AppPadding.xl,
+        bottom: AppPadding.large,
+      ),
       decoration: BoxDecoration(
         border: Border(bottom: BorderSide(color: Colors.grey[200]!, width: 1)),
       ),
       child: Row(
         children: [
           const Text(
-            'Sélectionner des contacts',
+            'Sélectionnez des contacts',
             style: TextStyle(
               fontSize: 18,
               fontWeight: FontWeight.bold,
@@ -317,13 +322,13 @@ class _ContactSelectionBottomSheetState
                 Navigator.pop(context, widget.controller.selectedContacts);
               },
               style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.second,
+                backgroundColor: AppColors.main,
                 foregroundColor: AppColors.white,
                 disabledBackgroundColor: Colors.grey[300],
                 padding: const EdgeInsets.symmetric(vertical: 16),
                 minimumSize: const Size(double.infinity, 50),
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(AppRadius.normal),
+                  borderRadius: BorderRadius.circular(AppRadius.large),
                 ),
               ),
               child: Text(

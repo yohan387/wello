@@ -47,6 +47,14 @@ class ProviderMetadata extends Equatable {
     return capabilities.contains(type);
   }
 
+  String get providerFeesLabel {
+    if (fees == 0) {
+      return 'Gratuit';
+    } else {
+      return 'Frais: $fees %';
+    }
+  }
+
   /// Calculate total cost for a transaction amount
   double calculateTotalCost(int amount) {
     final baseAmount = amount / 100; // Convert from cents

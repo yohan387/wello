@@ -19,13 +19,13 @@ class MockProvidersRemoteDataSource {
         code: ProvidersCode.welloo,
         displayName: 'Wello',
         logoUrl:
-            'https://statictest.lis-moi.com/static/finapay-1750175915591-520691170.png',
+            'https://statictest.lis-moi.com/static/logowelloo-1761928147814-898389023.png',
         capabilities: {TransactionType.transfer},
         fees: 0.0,
         commission: 0.0,
         usePercentageForCommission: false,
         isAvailable: true,
-        phoneNumberPrefixes: [],
+        phoneNumberPrefixes: ['01', '05', '07'],
       ),
       ProviderMetadata(
         code: ProvidersCode.wave,
@@ -33,11 +33,11 @@ class MockProvidersRemoteDataSource {
         logoUrl:
             'https://statictest.lis-moi.com/static/wave-1750175984707-498277623.png',
         capabilities: {TransactionType.deposit, TransactionType.transfer},
-        fees: 100.0,
+        fees: 1,
         commission: 50.0,
         usePercentageForCommission: false,
         isAvailable: true,
-        phoneNumberPrefixes: ['05', '07'],
+        phoneNumberPrefixes: ['01', '05', '07'],
       ),
       ProviderMetadata(
         code: ProvidersCode.mtn,
@@ -45,11 +45,11 @@ class MockProvidersRemoteDataSource {
         logoUrl:
             'https://statictest.lis-moi.com/static/mtn-1750175953271-365821622.png',
         capabilities: {TransactionType.deposit, TransactionType.payment},
-        fees: 150.0,
-        commission: 75.0,
+        fees: 1.0,
+        commission: 0.5,
         usePercentageForCommission: true,
         isAvailable: true,
-        phoneNumberPrefixes: ['05', '06'],
+        phoneNumberPrefixes: ['05'],
       ),
     ];
 

@@ -19,6 +19,7 @@ import 'package:welloo_sdk/src/features/transactions/views/steps/transfer/recipi
 import 'package:welloo_sdk/src/features/transactions/views/steps/transfer/transfer_amount_input_step.dart';
 import 'package:welloo_sdk/src/features/transactions/views/steps/transfer/multi_transfer_processing_step.dart';
 import 'package:welloo_sdk/src/shared/entities/transaction_flow_data.dart';
+import 'package:welloo_sdk/src/shared/widgets/currency_text.dart';
 
 /// Generic transaction flow that works for all transaction types
 class TransactionFlow extends StatefulWidget {
@@ -82,7 +83,11 @@ class _TransactionFlowState extends State<TransactionFlow> {
         appBar: AppBar(
           backgroundColor: AppColors.mainVariant2,
           foregroundColor: AppColors.white,
-          title: Text(widget.transactionType.label),
+          centerTitle: true,
+          title: Text(
+            widget.transactionType.label,
+            style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold),
+          ),
           elevation: 0,
           leading: IconButton(
             icon: const Icon(Icons.arrow_back),
@@ -151,7 +156,13 @@ class _TransactionFlowState extends State<TransactionFlow> {
                   title: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      const Text('Opérateur'),
+                      const Text(
+                        'Opérateur',
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
                       if (_controller.selectedProvider != null &&
                           _currentStep >= 1)
                         Row(
@@ -191,7 +202,13 @@ class _TransactionFlowState extends State<TransactionFlow> {
                   title: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text(_getPhoneStepTitle()),
+                      Text(
+                        _getPhoneStepTitle(),
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
                       if (_controller.phoneNumber != null && _currentStep >= 2)
                         Text(
                           _getPhoneStepSubtitle(),
@@ -211,14 +228,17 @@ class _TransactionFlowState extends State<TransactionFlow> {
                   title: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text('Montant'),
+                      Text(
+                        'Montant',
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
                       if (_shouldShowAmountSubtitle() && _currentStep >= 2)
-                        Text(
-                          _getAmountStepSubtitle() ?? "",
-                          style: TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.bold,
-                          ),
+                        FormattedAmountText(
+                          fontSize: 16,
+                          formattedAmount: _getAmountStepSubtitle() ?? "",
                         ),
                     ],
                   ),
@@ -228,7 +248,10 @@ class _TransactionFlowState extends State<TransactionFlow> {
                   state: _getStepState(2),
                 ),
                 Step(
-                  title: const Text('Traitement'),
+                  title: const Text(
+                    'Traitement',
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                  ),
                   content: _buildProcessingStep(),
                   isActive: _currentStep >= 3,
                   state: _getStepState(3),
@@ -272,7 +295,7 @@ class _TransactionFlowState extends State<TransactionFlow> {
         return '${phoneNumbers.length}';
       }
     }
-    return _controller.phoneNumber!;
+    return _controller.phoneNumber!.formatPhoneNumber();
   }
 
   Widget _buildPhoneInputStep() {
@@ -357,13 +380,13 @@ class _TransactionFlowState extends State<TransactionFlow> {
 
       if (contactsWithAmount == totalContacts) {
         // All amounts entered
-        return '$formattedAmount F CFA au total';
+        return '$formattedAmount au total';
       } else {
         // Partial amounts entered
-        return '$formattedAmount F CFA ($contactsWithAmount/$totalContacts contacts)';
+        return '$formattedAmount ($contactsWithAmount/$totalContacts contacts)';
       }
     } else if (_controller.amount != null) {
-      return '${_controller.amount!.formatAmount()} F CFA';
+      return _controller.amount!.formatAmount();
     }
     return null;
   }
@@ -453,12 +476,16 @@ class _TransactionFlowState extends State<TransactionFlow> {
 
       case 1:
         // Phone number validation
-        if (_controller.phoneNumber == null || _controller.phoneNumber!.isEmpty) {
+        if (_controller.phoneNumber == null ||
+            _controller.phoneNumber!.isEmpty) {
           return false;
         }
 
         // Check phone number length
-        final cleanPhone = _controller.phoneNumber!.replaceAll(RegExp(r'[^\d]'), '');
+        final cleanPhone = _controller.phoneNumber!.replaceAll(
+          RegExp(r'[^\d]'),
+          '',
+        );
         if (cleanPhone.length != PHONE_NUMBER_LENGTH) {
           return false;
         }
@@ -522,16 +549,23 @@ class _TransactionFlowState extends State<TransactionFlow> {
         if (_controller.phoneNumber == null ||
             _controller.phoneNumber!.isEmpty) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Veuillez saisir un numéro de téléphone')),
+            const SnackBar(
+              content: Text('Veuillez saisir un numéro de téléphone'),
+            ),
           );
           return false;
         }
 
         // Check phone number length (10 digits)
-        final cleanPhone = _controller.phoneNumber!.replaceAll(RegExp(r'[^\d]'), '');
+        final cleanPhone = _controller.phoneNumber!.replaceAll(
+          RegExp(r'[^\d]'),
+          '',
+        );
         if (cleanPhone.length != PHONE_NUMBER_LENGTH) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Le numéro doit contenir 10 chiffres')),
+            const SnackBar(
+              content: Text('Le numéro doit contenir 10 chiffres'),
+            ),
           );
           return false;
         }
@@ -539,7 +573,9 @@ class _TransactionFlowState extends State<TransactionFlow> {
         // Check if phone number matches provider prefixes
         if (_controller.selectedProvider != null &&
             _controller.selectedProvider!.phoneNumberPrefixes.isNotEmpty) {
-          final isValid = _controller.selectedProvider!.isValidPhoneNumber(cleanPhone);
+          final isValid = _controller.selectedProvider!.isValidPhoneNumber(
+            cleanPhone,
+          );
           if (!isValid) {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
@@ -556,7 +592,9 @@ class _TransactionFlowState extends State<TransactionFlow> {
         if (widget.transactionType == TransactionType.transfer &&
             _controller.selectedContacts.isEmpty) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Veuillez sélectionner au moins un bénéficiaire')),
+            const SnackBar(
+              content: Text('Veuillez sélectionner au moins un bénéficiaire'),
+            ),
           );
           return false;
         }
@@ -570,7 +608,9 @@ class _TransactionFlowState extends State<TransactionFlow> {
           if (!_controller.allContactsHaveAmounts()) {
             ScaffoldMessenger.of(context).showSnackBar(
               const SnackBar(
-                content: Text('Veuillez saisir le montant pour tous les bénéficiaires'),
+                content: Text(
+                  'Veuillez saisir le montant pour tous les bénéficiaires',
+                ),
               ),
             );
             return false;
@@ -579,7 +619,9 @@ class _TransactionFlowState extends State<TransactionFlow> {
           // Check total amount against balance
           if (!_controller.validateMultiTransferBalance()) {
             ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text(_controller.getInsufficientBalanceMessage())),
+              SnackBar(
+                content: Text(_controller.getInsufficientBalanceMessage()),
+              ),
             );
             return false;
           }
@@ -598,7 +640,9 @@ class _TransactionFlowState extends State<TransactionFlow> {
         // Check amount limit
         if (!_controller.validateAmountLimit(_controller.amount!)) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Le montant maximum est de 1 000 000 F CFA')),
+            const SnackBar(
+              content: Text('Le montant maximum est de 1 000 000 F CFA'),
+            ),
           );
           return false;
         }
@@ -606,7 +650,9 @@ class _TransactionFlowState extends State<TransactionFlow> {
         // Check balance for transfers
         if (!_controller.validateBalance(_controller.amount!)) {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(_controller.getInsufficientBalanceMessage())),
+            SnackBar(
+              content: Text(_controller.getInsufficientBalanceMessage()),
+            ),
           );
           return false;
         }

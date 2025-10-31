@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:welloo_sdk/src/shared/constants/constants.dart';
 import 'package:welloo_sdk/src/features/contacts/domain/entities/contact.dart';
+import 'package:welloo_sdk/src/shared/extensions/formatting_extensions.dart';
 
 /// Widget for displaying a single contact in a list
 class ContactListItem extends StatelessWidget {
@@ -27,7 +28,7 @@ class ContactListItem extends StatelessWidget {
       subtitle: Row(
         children: [
           Text(
-            contact.phoneNumber,
+            contact.phoneNumber.formatPhoneNumber(),
             style: TextStyle(color: Colors.grey[600], fontSize: 14),
           ),
           if (contact.isWelloUser) ...[
@@ -39,7 +40,7 @@ class ContactListItem extends StatelessWidget {
       trailing: Checkbox(
         value: isSelected,
         onChanged: (_) => onTap(),
-        activeColor: AppColors.second,
+        activeColor: AppColors.main,
       ),
     );
   }
