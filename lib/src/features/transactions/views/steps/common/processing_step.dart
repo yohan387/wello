@@ -1,10 +1,20 @@
 import 'package:flutter/material.dart';
 import 'package:welloo_sdk/src/features/transactions/views/transaction_controller.dart';
+import 'package:welloo_sdk/src/shared/constants/constants.dart';
 
 class ProcessingStep extends StatelessWidget {
   final TransactionController controller;
+  final VoidCallback? onRetry;
+  final VoidCallback? onComplete;
+  final VoidCallback? onCancel;
 
-  const ProcessingStep({super.key, required this.controller});
+  const ProcessingStep({
+    super.key,
+    required this.controller,
+    this.onRetry,
+    this.onComplete,
+    this.onCancel,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -36,6 +46,16 @@ class ProcessingStep extends StatelessWidget {
               const SizedBox(height: 8),
               Text('Transaction ID: ${result.transactionId}'),
               Text('Status: ${result.status.name}'),
+              const SizedBox(height: 24),
+              ElevatedButton(
+                onPressed: onComplete,
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.second,
+                  foregroundColor: Colors.white,
+                  minimumSize: const Size(200, 50),
+                ),
+                child: const Text('OK'),
+              ),
             ],
           );
         }
@@ -54,7 +74,34 @@ class ProcessingStep extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 8),
-              Text(state.message, textAlign: TextAlign.center),
+              Text(
+                state.message,
+                textAlign: TextAlign.center,
+                style: const TextStyle(color: Colors.red),
+              ),
+              const SizedBox(height: 24),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  OutlinedButton(
+                    onPressed: onCancel,
+                    style: OutlinedButton.styleFrom(
+                      minimumSize: const Size(140, 50),
+                    ),
+                    child: const Text('Annuler'),
+                  ),
+                  const SizedBox(width: 16),
+                  ElevatedButton(
+                    onPressed: onRetry,
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColors.second,
+                      foregroundColor: Colors.white,
+                      minimumSize: const Size(140, 50),
+                    ),
+                    child: const Text('Réessayer'),
+                  ),
+                ],
+              ),
             ],
           );
         }

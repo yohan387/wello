@@ -49,6 +49,16 @@ class DepositRequest extends TransactionRequest {
       'type': 'deposit',
     };
   }
+
+  DepositRequest copyWithNewIdempotencyKey() {
+    return DepositRequest(
+      providerCode: providerCode,
+      amount: amount,
+      senderPhoneNumber: senderPhoneNumber,
+      receiverPhoneNumber: receiverPhoneNumber,
+      idempotencyKey: 'retry-${DateTime.now().millisecondsSinceEpoch}',
+    );
+  }
 }
 
 /// Request for payment transaction
@@ -85,6 +95,17 @@ class PaymentRequest extends TransactionRequest {
       'type': 'payment',
     };
   }
+
+  PaymentRequest copyWithNewIdempotencyKey() {
+    return PaymentRequest(
+      providerCode: providerCode,
+      amount: amount,
+      payerPhoneNumber: payerPhoneNumber,
+      merchantId: merchantId,
+      reference: reference,
+      idempotencyKey: 'retry-${DateTime.now().millisecondsSinceEpoch}',
+    );
+  }
 }
 
 /// Request for transfer transaction
@@ -120,5 +141,16 @@ class TransferRequest extends TransactionRequest {
       'message': message,
       'type': 'transfer',
     };
+  }
+
+  TransferRequest copyWithNewIdempotencyKey() {
+    return TransferRequest(
+      providerCode: providerCode,
+      amount: amount,
+      senderPhoneNumber: senderPhoneNumber,
+      recipientPhoneNumber: recipientPhoneNumber,
+      message: message,
+      idempotencyKey: 'retry-${DateTime.now().millisecondsSinceEpoch}',
+    );
   }
 }

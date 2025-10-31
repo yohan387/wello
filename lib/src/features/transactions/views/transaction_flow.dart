@@ -4,6 +4,7 @@ import 'package:welloo_sdk/src/features/transactions/domain/entities/transaction
 import 'package:welloo_sdk/src/features/transactions/domain/entities/transaction_result.dart';
 import 'package:welloo_sdk/src/features/transactions/domain/entities/transaction_type.dart';
 import 'package:welloo_sdk/src/features/transactions/domain/entities/transfer_recipient.dart';
+import 'package:welloo_sdk/src/features/transactions/domain/entities/multi_transfer_result.dart';
 import 'package:welloo_sdk/src/features/transactions/controllers/multi_transfer_controller.dart';
 import 'package:welloo_sdk/src/shared/repo/provider_repo.dart';
 import 'package:welloo_sdk/src/shared/constants/constants.dart';
@@ -39,6 +40,7 @@ class _TransactionFlowState extends State<TransactionFlow> {
   late TransactionController _controller;
   MultiTransferController? _multiTransferController;
   int _currentStep = 0;
+  TransactionRequest? _lastRequest;
 
   @override
   void initState() {
@@ -279,9 +281,19 @@ class _TransactionFlowState extends State<TransactionFlow> {
 
   Widget _buildProcessingStep() {
     if (_isMultiTransfer && _multiTransferController != null) {
-      return MultiTransferProcessingStep(controller: _multiTransferController!);
+      return MultiTransferProcessingStep(
+        controller: _multiTransferController!,
+        onRetryFailed: _handleRetryFailedTransfers,
+        onComplete: _handleComplete,
+        onCancel: _handleCancel,
+      );
     }
-    return ProcessingStep(controller: _controller);
+    return ProcessingStep(
+      controller: _controller,
+      onRetry: _handleRetrySingleTransaction,
+      onComplete: _handleComplete,
+      onCancel: _handleCancel,
+    );
   }
 
   Widget? _getAmountStepSubtitle() {
@@ -442,11 +454,9 @@ class _TransactionFlowState extends State<TransactionFlow> {
       );
 
       final request = widget.buildRequest(flowData);
-      final result = await _controller.process(request);
+      _lastRequest = request;
 
-      if (mounted) {
-        Navigator.of(context).pop(result);
-      }
+      await _controller.process(request);
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -492,11 +502,10 @@ class _TransactionFlowState extends State<TransactionFlow> {
 
       setState(() {});
 
-      final result = await _multiTransferController!.processAllTransfers();
+      // Wait for UI to rebuild before starting transfers
+      await Future.delayed(const Duration(milliseconds: 100));
 
-      if (mounted) {
-        Navigator.of(context).pop(result);
-      }
+      await _multiTransferController!.processAllTransfers();
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -507,6 +516,91 @@ class _TransactionFlowState extends State<TransactionFlow> {
         );
       }
     }
+  }
+
+  // ========== Action Handlers ==========
+
+  void _handleComplete() {
+    if (!mounted) return;
+
+    final state = _controller.state;
+    if (state is TransactionSuccess) {
+      Navigator.of(context).pop(state.result);
+    } else if (_multiTransferController != null) {
+      final result = _multiTransferController!.recipients;
+      final multiResult = MultiTransferResult(
+        recipients: result,
+        status: TransactionStatus.succeeded,
+      );
+      Navigator.of(context).pop(multiResult);
+    }
+  }
+
+  void _handleCancel() {
+    if (!mounted) return;
+    Navigator.of(context).pop(TransactionResult.canceled());
+  }
+
+  Future<void> _handleRetrySingleTransaction() async {
+    if (_lastRequest == null) return;
+
+    TransactionRequest newRequest;
+
+    if (_lastRequest is DepositRequest) {
+      newRequest = (_lastRequest as DepositRequest).copyWithNewIdempotencyKey();
+    } else if (_lastRequest is PaymentRequest) {
+      newRequest = (_lastRequest as PaymentRequest).copyWithNewIdempotencyKey();
+    } else if (_lastRequest is TransferRequest) {
+      newRequest = (_lastRequest as TransferRequest).copyWithNewIdempotencyKey();
+    } else {
+      return;
+    }
+
+    _lastRequest = newRequest;
+    await _controller.process(newRequest);
+  }
+
+  Future<void> _handleRetryFailedTransfers() async {
+    if (_multiTransferController == null) return;
+
+    final allRecipients = _multiTransferController!.recipients;
+
+    final updatedRecipients = allRecipients.map((r) {
+      if (r.status == TransferStatus.failed) {
+        return r.copyWith(
+          status: TransferStatus.pending,
+          errorMessage: null,
+        );
+      }
+      return r;
+    }).toList();
+
+    final providerService = widget.providerRepo.findProviderFor(
+      TransferRequest(
+        providerCode: _controller.selectedProvider!.code,
+        amount: 0,
+        senderPhoneNumber: '',
+        recipientPhoneNumber: '',
+      ),
+    );
+
+    if (providerService == null) {
+      throw Exception('No provider service found');
+    }
+
+    _multiTransferController = MultiTransferController(
+      recipients: updatedRecipients,
+      providerService: providerService,
+      senderPhoneNumber: widget.senderPhoneNumber ?? '',
+      providerCode: _controller.selectedProvider!.code,
+    );
+
+    setState(() {});
+
+    // Wait for UI to rebuild before starting transfers
+    await Future.delayed(const Duration(milliseconds: 100));
+
+    await _multiTransferController!.processAllTransfers();
   }
 }
 

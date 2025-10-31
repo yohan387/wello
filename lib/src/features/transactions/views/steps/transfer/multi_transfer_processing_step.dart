@@ -5,10 +5,16 @@ import 'package:welloo_sdk/src/shared/constants/constants.dart';
 
 class MultiTransferProcessingStep extends StatelessWidget {
   final MultiTransferController controller;
+  final VoidCallback? onRetryFailed;
+  final VoidCallback? onComplete;
+  final VoidCallback? onCancel;
 
   const MultiTransferProcessingStep({
     super.key,
     required this.controller,
+    this.onRetryFailed,
+    this.onComplete,
+    this.onCancel,
   });
 
   @override
@@ -25,6 +31,8 @@ class MultiTransferProcessingStep extends StatelessWidget {
           _buildHeader(),
           const SizedBox(height: 24),
           _buildRecipientsList(),
+          const SizedBox(height: 24),
+          _buildActionButtons(),
         ],
       ),
     );
@@ -228,5 +236,66 @@ class MultiTransferProcessingStep extends StatelessWidget {
           size: 32,
         );
     }
+  }
+
+  // ========== Action Buttons ==========
+
+  Widget _buildActionButtons() {
+    return ListenableBuilder(
+      listenable: controller,
+      builder: (context, _) {
+        final allCompleted = controller.recipients.every(
+          (r) => r.status == TransferStatus.success || r.status == TransferStatus.failed,
+        );
+
+        if (!allCompleted) {
+          return const SizedBox.shrink();
+        }
+
+        final hasFailures = controller.recipients.any((r) => r.status == TransferStatus.failed);
+        final allSuccess = controller.recipients.every((r) => r.status == TransferStatus.success);
+
+        if (allSuccess) {
+          return Center(
+            child: ElevatedButton(
+              onPressed: onComplete,
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.second,
+                foregroundColor: Colors.white,
+                minimumSize: const Size(200, 50),
+              ),
+              child: const Text('OK'),
+            ),
+          );
+        }
+
+        if (hasFailures) {
+          return Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              OutlinedButton(
+                onPressed: onCancel,
+                style: OutlinedButton.styleFrom(
+                  minimumSize: const Size(140, 50),
+                ),
+                child: const Text('Annuler'),
+              ),
+              const SizedBox(width: 16),
+              ElevatedButton(
+                onPressed: onRetryFailed,
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.second,
+                  foregroundColor: Colors.white,
+                  minimumSize: const Size(140, 50),
+                ),
+                child: const Text('Réessayer échecs'),
+              ),
+            ],
+          );
+        }
+
+        return const SizedBox.shrink();
+      },
+    );
   }
 }

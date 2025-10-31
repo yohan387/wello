@@ -7,12 +7,12 @@ import 'package:welloo_sdk/src/features/transactions/domain/entities/transaction
 import 'package:welloo_sdk/src/features/providers/services/_provider_service_interface.dart';
 
 class MultiTransferController extends ChangeNotifier {
-  final List<TransferRecipient> _recipients = [];
+  List<TransferRecipient> _recipients = [];
   final IProviderService _providerService;
   final String _senderPhoneNumber;
   final String _providerCode;
 
-  List<TransferRecipient> get recipients => List.unmodifiable(_recipients);
+  List<TransferRecipient> get recipients => _recipients;
 
   MultiTransferController({
     required List<TransferRecipient> recipients,
@@ -30,17 +30,31 @@ class MultiTransferController extends ChangeNotifier {
   Future<MultiTransferResult> processAllTransfers() async {
     log('MultiTransferController: Starting ${_recipients.length} transfers in parallel');
 
+    // Notify initial state to update UI
+    notifyListeners();
+
+    // Capture list snapshot to avoid issues with list mutations during iteration
+    final recipientsSnapshot = List<TransferRecipient>.from(_recipients);
+
     await Future.wait(
-      _recipients.map((recipient) => _processSingleTransfer(recipient)),
+      recipientsSnapshot.map((recipient) => _processSingleTransfer(recipient)),
       eagerError: false,
     );
 
+    log('MultiTransferController: All transfers completed');
     return _buildResult();
   }
 
   // ========== Individual Transfer Processing ==========
 
   Future<void> _processSingleTransfer(TransferRecipient recipient) async {
+    // Skip if already successful but still notify UI
+    if (recipient.status == TransferStatus.success) {
+      log('MultiTransferController: Transfer to ${recipient.phoneNumber} already succeeded, skipping');
+      notifyListeners();
+      return;
+    }
+
     _updateRecipientStatus(recipient, TransferStatus.processing);
 
     try {
@@ -49,6 +63,7 @@ class MultiTransferController extends ChangeNotifier {
         amount: recipient.amount,
         senderPhoneNumber: _senderPhoneNumber,
         recipientPhoneNumber: recipient.phoneNumber,
+        idempotencyKey: 'retry-${DateTime.now().millisecondsSinceEpoch}-${recipient.phoneNumber}',
       );
 
       final result = await _providerService.process(request);
@@ -67,16 +82,21 @@ class MultiTransferController extends ChangeNotifier {
   // ========== Status Updates ==========
 
   void _updateRecipientStatus(TransferRecipient recipient, TransferStatus status) {
-    final index = _recipients.indexOf(recipient);
+    final index = _recipients.indexWhere((r) => r.phoneNumber == recipient.phoneNumber);
     if (index != -1) {
+      // Create a new list to ensure ChangeNotifier detects the change
+      _recipients = List.from(_recipients);
       _recipients[index] = recipient.copyWith(status: status);
       notifyListeners();
+      log('MultiTransferController: Updated ${recipient.phoneNumber} to status: $status');
     }
   }
 
   void _updateRecipientSuccess(TransferRecipient recipient, String transactionId) {
-    final index = _recipients.indexOf(recipient);
+    final index = _recipients.indexWhere((r) => r.phoneNumber == recipient.phoneNumber);
     if (index != -1) {
+      // Create a new list to ensure ChangeNotifier detects the change
+      _recipients = List.from(_recipients);
       _recipients[index] = recipient.copyWith(
         status: TransferStatus.success,
         transactionId: transactionId,
@@ -87,8 +107,10 @@ class MultiTransferController extends ChangeNotifier {
   }
 
   void _updateRecipientFailure(TransferRecipient recipient, String errorMessage) {
-    final index = _recipients.indexOf(recipient);
+    final index = _recipients.indexWhere((r) => r.phoneNumber == recipient.phoneNumber);
     if (index != -1) {
+      // Create a new list to ensure ChangeNotifier detects the change
+      _recipients = List.from(_recipients);
       _recipients[index] = recipient.copyWith(
         status: TransferStatus.failed,
         errorMessage: errorMessage,
