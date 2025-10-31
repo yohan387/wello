@@ -15,7 +15,7 @@ class DepositAmountInputStep extends StatelessWidget {
       padding: EdgeInsets.all(8),
       decoration: BoxDecoration(
         color: AppColors.lightBlue,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(20),
       ),
       child: AmountInput(
         label: 'Montant',

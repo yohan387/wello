@@ -74,39 +74,38 @@ class ProcessingStep extends StatelessWidget {
               const Icon(Icons.error, color: Colors.red, size: 64),
               const SizedBox(height: 16),
               const Text(
-                'Transaction Failed',
-                style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.red,
-                ),
+                'Transaction échouée',
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 8),
-              Text(
-                state.message,
-                textAlign: TextAlign.center,
-                style: const TextStyle(color: Colors.red),
-              ),
+              Text(state.message, textAlign: TextAlign.center),
               const SizedBox(height: 24),
-              Row(
+              Column(
                 mainAxisAlignment: MainAxisAlignment.center,
+                spacing: 12,
                 children: [
-                  OutlinedButton(
-                    onPressed: onCancel,
-                    style: OutlinedButton.styleFrom(
-                      minimumSize: const Size(140, 50),
+                  SizedBox(
+                    width: double.infinity,
+                    child: ElevatedButton(
+                      onPressed: onRetry,
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.second,
+                        foregroundColor: AppColors.white,
+                        minimumSize: const Size(192, 50),
+                      ),
+                      child: const Text('Réessayer'),
                     ),
-                    child: const Text('Annuler'),
                   ),
-                  const SizedBox(width: 16),
-                  ElevatedButton(
-                    onPressed: onRetry,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.mainVariant2,
-                      foregroundColor: Colors.white,
-                      minimumSize: const Size(140, 50),
+                  SizedBox(
+                    width: double.infinity,
+                    child: OutlinedButton(
+                      onPressed: onCancel,
+                      style: OutlinedButton.styleFrom(
+                        minimumSize: const Size(192, 50),
+                        foregroundColor: AppColors.second,
+                      ),
+                      child: const Text('Annuler'),
                     ),
-                    child: const Text('Réessayer'),
                   ),
                 ],
               ),

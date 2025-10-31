@@ -50,8 +50,10 @@ class ProviderMetadata extends Equatable {
   String get providerFeesLabel {
     if (fees == 0) {
       return 'Gratuit';
+    } else if (fees % 1 == 0) {
+      return '${fees.toInt()} %';
     } else {
-      return 'Frais: $fees %';
+      return '$fees %';
     }
   }
 

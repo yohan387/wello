@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:welloo_sdk/src/features/contacts/views/contact_controller.dart';
 import 'package:welloo_sdk/src/features/transactions/views/transaction_controller.dart';
 import 'package:welloo_sdk/src/shared/constants/constants.dart';
 import 'package:welloo_sdk/src/features/contacts/domain/entities/contact.dart';
 import 'package:welloo_sdk/src/features/contacts/views/screens/contact_selection_bottomsheet.dart';
-import 'package:welloo_sdk/src/features/transactions/views/transaction_flow.dart';
 import 'package:welloo_sdk/src/shared/di/dependencies.dart';
+import 'package:welloo_sdk/src/shared/extensions/formatting_extensions.dart';
+import 'package:welloo_sdk/src/shared/widgets/phone_input.dart';
 
 /// Step for selecting recipient(s) for transfer
 /// Supports both manual phone input and contact selection
@@ -51,8 +51,39 @@ class _RecipientInputStepState extends State<RecipientInputStep> {
   }
 
   void _onControllerChanged() {
-    // Don't sync back - we manage the state ourselves
-    // This prevents double counting when we add manual numbers
+    // Sync selected contacts but preserve manual phone numbers
+    // This ensures contacts removed in other steps are reflected here
+    setState(() {
+      // Get contacts from controller
+      final controllerContacts = widget.controller.selectedContacts;
+
+      // Separate manual numbers from real contacts
+      // Manual numbers have firstName == phoneNumber (created in _updateControllerWithAllRecipients)
+      final realContacts = controllerContacts
+          .where((c) => c.firstName != c.phoneNumber)
+          .toSet();
+
+      // Update _selectedContacts with real contacts only
+      _selectedContacts.clear();
+      _selectedContacts.addAll(realContacts);
+
+      // Extract manual numbers from controller's contacts
+      final manualContactsFromController = controllerContacts
+          .where((c) => c.firstName == c.phoneNumber)
+          .toList();
+
+      // If controller has manual numbers we don't know about, add them to _manualPhoneNumbers
+      for (final contact in manualContactsFromController) {
+        if (!_manualPhoneNumbers.contains(contact.phoneNumber)) {
+          _manualPhoneNumbers.add(contact.phoneNumber);
+        }
+      }
+
+      // Remove manual numbers that are no longer in controller
+      _manualPhoneNumbers.removeWhere((phone) {
+        return !manualContactsFromController.any((c) => c.phoneNumber == phone);
+      });
+    });
   }
 
   @override
@@ -63,11 +94,53 @@ class _RecipientInputStepState extends State<RecipientInputStep> {
   }
 
   bool _isPhoneNumberValid(String phone) {
-    return phone.length == 10 && RegExp(r'^\d{10}$').hasMatch(phone);
+    // Remove spaces before validation (PhoneInput adds spaces for formatting)
+    final cleanPhone = phone.replaceAll(' ', '');
+
+    // Check basic length and format
+    if (cleanPhone.length != 10 || !RegExp(r'^\d{10}$').hasMatch(cleanPhone)) {
+      return false;
+    }
+
+    // Check provider-specific prefix validation if provider is selected
+    if (widget.controller.selectedProvider != null &&
+        widget.controller.selectedProvider!.phoneNumberPrefixes.isNotEmpty) {
+      return widget.controller.selectedProvider!.isValidPhoneNumber(cleanPhone);
+    }
+
+    return true;
+  }
+
+  String? _getPhoneValidationMessage(String phone) {
+    // Remove spaces before validation
+    final cleanPhone = phone.replaceAll(' ', '');
+
+    // Empty or too short - no message yet
+    if (cleanPhone.isEmpty || cleanPhone.length < 10) {
+      return null;
+    }
+
+    // Check basic length and format
+    if (cleanPhone.length != 10 || !RegExp(r'^\d{10}$').hasMatch(cleanPhone)) {
+      return 'Le numéro doit contenir exactement 10 chiffres';
+    }
+
+    // Check provider-specific prefix validation
+    if (widget.controller.selectedProvider != null &&
+        widget.controller.selectedProvider!.phoneNumberPrefixes.isNotEmpty) {
+      if (!widget.controller.selectedProvider!.isValidPhoneNumber(cleanPhone)) {
+        final prefixes = widget.controller.selectedProvider!.phoneNumberPrefixes
+            .join(', ');
+        return '${widget.controller.selectedProvider!.displayName} accepte uniquement les numéros commençant par: $prefixes';
+      }
+    }
+
+    return null;
   }
 
   void _addManualPhoneNumber() {
-    final phone = _textController.text.trim();
+    // Remove spaces from formatted phone (PhoneInput adds spaces)
+    final phone = _textController.text.trim().replaceAll(' ', '');
     if (_isPhoneNumberValid(phone) && !_manualPhoneNumbers.contains(phone)) {
       setState(() {
         _manualPhoneNumbers.add(phone);
@@ -158,11 +231,12 @@ class _RecipientInputStepState extends State<RecipientInputStep> {
   Widget build(BuildContext context) {
     final currentPhone = _textController.text.trim();
     final isCurrentPhoneValid = _isPhoneNumberValid(currentPhone);
+    final validationMessage = _getPhoneValidationMessage(currentPhone);
     final totalRecipients =
         _manualPhoneNumbers.length + _selectedContacts.length;
 
     return Container(
-      padding: EdgeInsets.all(8),
+      padding: EdgeInsets.symmetric(horizontal: 8),
       decoration: BoxDecoration(
         color: AppColors.lightBlue,
         borderRadius: BorderRadius.circular(20),
@@ -173,13 +247,19 @@ class _RecipientInputStepState extends State<RecipientInputStep> {
           // Display chips for manually added phone numbers
           if (_manualPhoneNumbers.isNotEmpty) ...[
             Wrap(
-              spacing: 8,
-              runSpacing: 8,
+              spacing: 4,
+              runSpacing: 0,
               children: _manualPhoneNumbers.map((phone) {
                 return Chip(
                   backgroundColor: AppColors.second.withValues(alpha: 0.1),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  side: BorderSide(
+                    color: AppColors.second.withValues(alpha: 0.3),
+                  ),
                   label: Text(
-                    phone,
+                    phone.formatPhoneNumber(),
                     style: TextStyle(
                       color: AppColors.second,
                       fontWeight: FontWeight.w500,
@@ -191,33 +271,22 @@ class _RecipientInputStepState extends State<RecipientInputStep> {
                     color: AppColors.second,
                   ),
                   onDeleted: () => _removeManualPhoneNumber(phone),
-                  side: BorderSide(
-                    color: AppColors.second.withValues(alpha: 0.3),
-                  ),
                 );
               }).toList(),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 8),
           ],
 
           // Manual phone input with add button
           Row(
             children: [
               Expanded(
-                child: TextFormField(
-                  autofocus: totalRecipients == 0,
+                child: PhoneInput(
                   controller: _textController,
-                  decoration: inputOutlineDecoration(
-                    label: _manualPhoneNumbers.isEmpty
-                        ? widget.label
-                        : 'Ajouter un autre numéro',
-                    maxLength: 14,
-                  ).copyWith(focusColor: AppColors.white),
-                  keyboardType: TextInputType.phone,
-                  inputFormatters: [
-                    FilteringTextInputFormatter.digitsOnly,
-                    LengthLimitingTextInputFormatter(10),
-                  ],
+                  autofocus: totalRecipients == 0,
+                  label: _manualPhoneNumbers.isEmpty
+                      ? widget.label
+                      : 'Ajouter un autre numéro',
                   onChanged: (value) {
                     setState(() {}); // Refresh to update button state
                   },
@@ -245,6 +314,30 @@ class _RecipientInputStepState extends State<RecipientInputStep> {
             ],
           ),
 
+          // Validation error message
+          if (validationMessage != null) ...[
+            const SizedBox(height: 8),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 4),
+              child: Row(
+                children: [
+                  Icon(Icons.info_outline, size: 16, color: Colors.orange[700]),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      validationMessage,
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: Colors.orange[700],
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+
           const SizedBox(height: 16),
 
           // Divider with "OU" or "ET"
@@ -254,7 +347,9 @@ class _RecipientInputStepState extends State<RecipientInputStep> {
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 child: Text(
-                  _manualPhoneNumbers.isEmpty ? 'OU' : 'ET',
+                  _manualPhoneNumbers.isNotEmpty && _selectedContacts.isNotEmpty
+                      ? 'ET'
+                      : 'OU',
                   style: TextStyle(
                     color: Colors.grey[600],
                     fontWeight: FontWeight.bold,
@@ -285,28 +380,30 @@ class _RecipientInputStepState extends State<RecipientInputStep> {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Padding(
-                    padding: const EdgeInsets.all(8.0),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          '${_selectedContacts.length} contact${_selectedContacts.length > 1 ? 's' : ''} sélectionné${_selectedContacts.length > 1 ? 's' : ''}',
-                          style: const TextStyle(
-                            fontWeight: FontWeight.bold,
-                            fontSize: 14,
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.all(8.0),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            '${_selectedContacts.length} contact${_selectedContacts.length > 1 ? 's' : ''} sélectionné${_selectedContacts.length > 1 ? 's' : ''}',
+                            style: const TextStyle(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 14,
+                            ),
                           ),
-                        ),
-                        Text(
-                          'Montant(s) à indiquer à l\'étape suivante',
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: Colors.grey[600],
-                            fontStyle: FontStyle.italic,
+                          Text(
+                            'Montant(s) à indiquer à l\'étape suivante',
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: Colors.grey[600],
+                              fontStyle: FontStyle.italic,
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
                   Icon(Icons.edit, color: AppColors.second),

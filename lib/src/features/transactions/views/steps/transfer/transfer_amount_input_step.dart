@@ -71,7 +71,7 @@ class _TransferAmountInputStepState extends State<TransferAmountInputStep> {
       padding: EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: AppColors.lightBlue,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(20),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.center,
@@ -284,10 +284,17 @@ class _TransferAmountInputStepState extends State<TransferAmountInputStep> {
           ),
 
           Wrap(
-            spacing: 2,
+            spacing: 4,
             runSpacing: 0,
             children: widget.controller.selectedContacts.map((contact) {
               return Chip(
+                backgroundColor: AppColors.second.withValues(alpha: 0.1),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                side: BorderSide(
+                  color: AppColors.second.withValues(alpha: 0.3),
+                ),
                 padding: EdgeInsets.all(0),
                 label: Text(
                   contact.displayName,
@@ -299,7 +306,6 @@ class _TransferAmountInputStepState extends State<TransferAmountInputStep> {
                     widget.controller.removeContact(contact);
                   });
                 },
-                backgroundColor: AppColors.lightBlue,
               );
             }).toList(),
           ),
@@ -328,7 +334,8 @@ class _TransferAmountInputStepState extends State<TransferAmountInputStep> {
   }
 
   Widget _buildContactAmountCard(Contact contact, int index) {
-    final isLastContact = index == widget.controller.selectedContacts.length - 1;
+    final isLastContact =
+        index == widget.controller.selectedContacts.length - 1;
     final focusNode = index < _focusNodes.length ? _focusNodes[index] : null;
 
     return Padding(
@@ -349,6 +356,7 @@ class _TransferAmountInputStepState extends State<TransferAmountInputStep> {
                 children: [
                   Row(
                     children: [
+                      SizedBox(width: 8),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,

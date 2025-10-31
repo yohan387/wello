@@ -10,8 +10,11 @@ class PhoneInput extends StatefulWidget {
   final String? hint;
   final String? initialValue;
   final ValueChanged<String> onChanged;
+  final ValueChanged<String>? onFieldSubmitted;
   final int maxLength;
   final String? helperText;
+  final bool autofocus;
+  final TextEditingController? controller;
 
   const PhoneInput({
     super.key,
@@ -19,8 +22,11 @@ class PhoneInput extends StatefulWidget {
     this.hint,
     this.initialValue,
     required this.onChanged,
+    this.onFieldSubmitted,
     this.maxLength = 14,
     this.helperText,
+    this.autofocus = false,
+    this.controller,
   });
 
   @override
@@ -29,18 +35,26 @@ class PhoneInput extends StatefulWidget {
 
 class _PhoneInputState extends State<PhoneInput> {
   late TextEditingController _controller;
+  late bool _isInternalController;
 
   @override
   void initState() {
     super.initState();
 
-    // Format initial phone number with spaces if provided
-    String initialText = '';
-    if (widget.initialValue != null && widget.initialValue!.isNotEmpty) {
-      initialText = _formatPhoneForDisplay(widget.initialValue!);
-    }
+    // Use external controller if provided, otherwise create internal one
+    if (widget.controller != null) {
+      _controller = widget.controller!;
+      _isInternalController = false;
+    } else {
+      // Format initial phone number with spaces if provided
+      String initialText = '';
+      if (widget.initialValue != null && widget.initialValue!.isNotEmpty) {
+        initialText = _formatPhoneForDisplay(widget.initialValue!);
+      }
 
-    _controller = TextEditingController(text: initialText);
+      _controller = TextEditingController(text: initialText);
+      _isInternalController = true;
+    }
   }
 
   /// Format phone number for display with spaces (e.g., 7712345678 -> "77 12 34 56 78")
@@ -61,7 +75,10 @@ class _PhoneInputState extends State<PhoneInput> {
 
   @override
   void dispose() {
-    _controller.dispose();
+    // Only dispose if we created the controller internally
+    if (_isInternalController) {
+      _controller.dispose();
+    }
     super.dispose();
   }
 
@@ -72,6 +89,7 @@ class _PhoneInputState extends State<PhoneInput> {
       children: [
         TextFormField(
           controller: _controller,
+          autofocus: widget.autofocus,
           decoration: inputOutlineDecoration(
             label: widget.label,
             maxLength: widget.maxLength,
@@ -89,6 +107,13 @@ class _PhoneInputState extends State<PhoneInput> {
               widget.onChanged('');
             }
           },
+          onFieldSubmitted: widget.onFieldSubmitted != null
+              ? (value) {
+                  // Remove spaces before passing to callback
+                  final cleanValue = value.replaceAll(' ', '');
+                  widget.onFieldSubmitted!(cleanValue);
+                }
+              : null,
           style: const TextStyle(fontSize: 16),
         ),
         if (widget.helperText != null) ...[

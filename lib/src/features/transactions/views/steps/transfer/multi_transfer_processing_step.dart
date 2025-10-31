@@ -255,7 +255,7 @@ class MultiTransferProcessingStep extends StatelessWidget {
         if (hasFailures) {
           return Column(
             mainAxisAlignment: MainAxisAlignment.center,
-            spacing: 8,
+            spacing: 12,
             children: [
               SizedBox(
                 width: double.infinity,
@@ -269,7 +269,7 @@ class MultiTransferProcessingStep extends StatelessWidget {
                   child: const Text('Réessayer échecs'),
                 ),
               ),
-              const SizedBox(width: 8),
+
               SizedBox(
                 width: double.infinity,
                 child: OutlinedButton(
