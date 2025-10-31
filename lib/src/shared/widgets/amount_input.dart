@@ -37,11 +37,31 @@ class _AmountInputState extends State<AmountInput> {
   @override
   void initState() {
     super.initState();
-    _controller = TextEditingController(
-      text: widget.initialAmount != null
-          ? (widget.initialAmount! / 100).toString()
-          : '',
-    );
+
+    // Format initial amount with spaces if provided
+    String initialText = '';
+    if (widget.initialAmount != null) {
+      final amountInFcfa = widget.initialAmount! ~/ 100;
+      initialText = _formatAmountForDisplay(amountInFcfa);
+    }
+
+    _controller = TextEditingController(text: initialText);
+  }
+
+  /// Format amount for display with spaces (e.g., 1000000 -> "1 000 000")
+  String _formatAmountForDisplay(int amount) {
+    final amountStr = amount.toString();
+    final buffer = StringBuffer();
+    final length = amountStr.length;
+
+    for (int i = 0; i < length; i++) {
+      if (i > 0 && (length - i) % 3 == 0) {
+        buffer.write(' ');
+      }
+      buffer.write(amountStr[i]);
+    }
+
+    return buffer.toString();
   }
 
   @override
@@ -65,13 +85,18 @@ class _AmountInputState extends State<AmountInput> {
           keyboardType: TextInputType.number,
           textInputAction: widget.textInputAction ?? TextInputAction.done,
           inputFormatters: [
-            FilteringTextInputFormatter.digitsOnly,
-            _MaxAmountInputFormatter(maxAmount: MAX_TRANSACTION_AMOUNT_FCFA),
+            _AmountInputFormatter(maxAmount: MAX_TRANSACTION_AMOUNT_FCFA),
           ],
           onChanged: (value) {
             if (value.isNotEmpty) {
-              final amountInCents = int.parse(value) * 100;
-              widget.onChanged(amountInCents);
+              // Remove spaces before converting to number
+              final cleanValue = value.replaceAll(' ', '');
+              if (cleanValue.isNotEmpty) {
+                final amountInCents = int.parse(cleanValue) * 100;
+                widget.onChanged(amountInCents);
+              } else {
+                widget.onChanged(0);
+              }
             } else {
               widget.onChanged(0);
             }
@@ -79,6 +104,7 @@ class _AmountInputState extends State<AmountInput> {
           onFieldSubmitted: (_) {
             widget.onFieldSubmitted?.call();
           },
+          style: const TextStyle(fontSize: 16),
         ),
         if (widget.helperText != null) ...[
           const SizedBox(height: 8),
@@ -92,32 +118,68 @@ class _AmountInputState extends State<AmountInput> {
   }
 }
 
-/// Custom TextInputFormatter to limit amount input to a maximum value
-class _MaxAmountInputFormatter extends TextInputFormatter {
+/// Custom TextInputFormatter to format amount with spaces and limit to max
+class _AmountInputFormatter extends TextInputFormatter {
   final int maxAmount;
 
-  _MaxAmountInputFormatter({required this.maxAmount});
+  _AmountInputFormatter({required this.maxAmount});
 
   @override
   TextEditingValue formatEditUpdate(
     TextEditingValue oldValue,
     TextEditingValue newValue,
   ) {
+    // Allow empty field
     if (newValue.text.isEmpty) {
       return newValue;
     }
 
-    final newAmount = int.tryParse(newValue.text);
+    // Remove all non-digit characters
+    final digitsOnly = newValue.text.replaceAll(RegExp(r'[^\d]'), '');
 
-    if (newAmount == null) {
+    if (digitsOnly.isEmpty) {
+      return const TextEditingValue();
+    }
+
+    // Parse and check against max
+    final amount = int.tryParse(digitsOnly);
+    if (amount == null || amount > maxAmount) {
       return oldValue;
     }
 
-    // If new amount exceeds max, keep the old value
-    if (newAmount > maxAmount) {
-      return oldValue;
+    // Format with spaces: 1000000 -> 1 000 000
+    final formatted = _formatWithSpaces(digitsOnly);
+
+    // Calculate new cursor position
+    final oldSpaceCount = oldValue.text.split('').where((c) => c == ' ').length;
+    final newSpaceCount = formatted.split('').where((c) => c == ' ').length;
+
+    // Adjust cursor position based on spaces added/removed
+    var newOffset =
+        newValue.selection.baseOffset + (newSpaceCount - oldSpaceCount);
+
+    // Make sure cursor position is valid
+    if (newOffset < 0) newOffset = 0;
+    if (newOffset > formatted.length) newOffset = formatted.length;
+
+    return TextEditingValue(
+      text: formatted,
+      selection: TextSelection.collapsed(offset: newOffset),
+    );
+  }
+
+  /// Format number string with spaces every 3 digits
+  String _formatWithSpaces(String digits) {
+    final buffer = StringBuffer();
+    final length = digits.length;
+
+    for (int i = 0; i < length; i++) {
+      if (i > 0 && (length - i) % 3 == 0) {
+        buffer.write(' ');
+      }
+      buffer.write(digits[i]);
     }
 
-    return newValue;
+    return buffer.toString();
   }
 }
