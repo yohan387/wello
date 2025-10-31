@@ -29,7 +29,9 @@ class RecipientInputStep extends StatefulWidget {
 class _RecipientInputStepState extends State<RecipientInputStep> {
   late TextEditingController _textController;
   late ContactController _contactController;
-  final Set<Contact> _selectedContacts = {};
+  final Set<Contact> _selectedContacts = {}; // Real contacts from selector only
+  final List<String> _manualPhoneNumbers =
+      []; // List of manually added phone numbers
 
   @override
   void initState() {
@@ -49,11 +51,8 @@ class _RecipientInputStepState extends State<RecipientInputStep> {
   }
 
   void _onControllerChanged() {
-    // Synchronize _selectedContacts with controller's contacts
-    setState(() {
-      _selectedContacts.clear();
-      _selectedContacts.addAll(widget.controller.selectedContacts);
-    });
+    // Don't sync back - we manage the state ourselves
+    // This prevents double counting when we add manual numbers
   }
 
   @override
@@ -61,6 +60,66 @@ class _RecipientInputStepState extends State<RecipientInputStep> {
     widget.controller.removeListener(_onControllerChanged);
     _textController.dispose();
     super.dispose();
+  }
+
+  bool _isPhoneNumberValid(String phone) {
+    return phone.length == 10 && RegExp(r'^\d{10}$').hasMatch(phone);
+  }
+
+  void _addManualPhoneNumber() {
+    final phone = _textController.text.trim();
+    if (_isPhoneNumberValid(phone) && !_manualPhoneNumbers.contains(phone)) {
+      setState(() {
+        _manualPhoneNumbers.add(phone);
+        _textController.clear();
+        _updateControllerWithAllRecipients();
+      });
+    }
+  }
+
+  void _removeManualPhoneNumber(String phone) {
+    setState(() {
+      _manualPhoneNumbers.remove(phone);
+      _updateControllerWithAllRecipients();
+    });
+  }
+
+  void _updateControllerWithAllRecipients() {
+    // Combine manual phone numbers and contacts
+    final allPhoneNumbers = [
+      ..._manualPhoneNumbers,
+      ..._selectedContacts.map((c) => c.phoneNumber),
+    ];
+
+    if (allPhoneNumbers.isEmpty) {
+      widget.controller.setSelectedContacts([]);
+      widget.controller.setPhoneNumber('');
+      widget.controller.setAdditionalData('');
+    } else if (allPhoneNumbers.length == 1) {
+      // Single recipient
+      final phone = allPhoneNumbers.first;
+      final contact = _selectedContacts.firstWhere(
+        (c) => c.phoneNumber == phone,
+        orElse: () =>
+            Contact(phoneNumber: phone, firstName: phone, lastName: ''),
+      );
+      widget.controller.setSelectedContacts([contact]);
+      widget.controller.setPhoneNumber(phone);
+      widget.controller.setAdditionalData('');
+    } else {
+      // Multiple recipients
+      final contacts = allPhoneNumbers.map((phone) {
+        return _selectedContacts.firstWhere(
+          (c) => c.phoneNumber == phone,
+          orElse: () =>
+              Contact(phoneNumber: phone, firstName: phone, lastName: ''),
+        );
+      }).toList();
+
+      widget.controller.setSelectedContacts(contacts);
+      widget.controller.setPhoneNumber(contacts.first.phoneNumber);
+      widget.controller.setAdditionalData(allPhoneNumbers.join(','));
+    }
   }
 
   Future<void> _openContactSelector() async {
@@ -81,35 +140,13 @@ class _RecipientInputStepState extends State<RecipientInputStep> {
         _selectedContacts.clear();
 
         if (selected.isEmpty) {
-          // User deselected all contacts - clear everything
-          _textController.clear();
-          widget.controller.setSelectedContacts([]);
-          widget.controller.setPhoneNumber('');
-          widget.controller.setAdditionalData('');
+          // User deselected all contacts - update with manual numbers only
+          _selectedContacts.clear();
+          _updateControllerWithAllRecipients();
         } else {
           // User selected one or more contacts
           _selectedContacts.addAll(selected);
-
-          // Store contacts in controller
-          widget.controller.setSelectedContacts(selected.toList());
-
-          // If single contact, set it in the text field
-          if (selected.length == 1) {
-            final contact = selected.first;
-            _textController.text = contact.phoneNumber;
-            widget.controller.setPhoneNumber(contact.phoneNumber);
-            widget.controller.setAdditionalData('');
-          } else {
-            // Multiple contacts: clear text field
-            _textController.clear();
-            // Store first contact as main phone number
-            final firstContact = selected.first;
-            widget.controller.setPhoneNumber(firstContact.phoneNumber);
-
-            // Store all contacts as additional data (JSON)
-            final phoneNumbers = selected.map((c) => c.phoneNumber).toList();
-            widget.controller.setAdditionalData(phoneNumbers.join(','));
-          }
+          _updateControllerWithAllRecipients();
         }
       });
     }
@@ -119,6 +156,11 @@ class _RecipientInputStepState extends State<RecipientInputStep> {
 
   @override
   Widget build(BuildContext context) {
+    final currentPhone = _textController.text.trim();
+    final isCurrentPhoneValid = _isPhoneNumberValid(currentPhone);
+    final totalRecipients =
+        _manualPhoneNumbers.length + _selectedContacts.length;
+
     return Container(
       padding: EdgeInsets.all(8),
       decoration: BoxDecoration(
@@ -128,41 +170,91 @@ class _RecipientInputStepState extends State<RecipientInputStep> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Manual phone input
-          TextFormField(
-            autofocus: true,
-            controller: _textController,
-            decoration: inputOutlineDecoration(
-              label: widget.label,
-              maxLength: 14,
-            ).copyWith(focusColor: AppColors.white),
+          // Display chips for manually added phone numbers
+          if (_manualPhoneNumbers.isNotEmpty) ...[
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: _manualPhoneNumbers.map((phone) {
+                return Chip(
+                  backgroundColor: AppColors.second.withValues(alpha: 0.1),
+                  label: Text(
+                    phone,
+                    style: TextStyle(
+                      color: AppColors.second,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                  deleteIcon: Icon(
+                    Icons.close,
+                    size: 18,
+                    color: AppColors.second,
+                  ),
+                  onDeleted: () => _removeManualPhoneNumber(phone),
+                  side: BorderSide(
+                    color: AppColors.second.withValues(alpha: 0.3),
+                  ),
+                );
+              }).toList(),
+            ),
+            const SizedBox(height: 12),
+          ],
 
-            keyboardType: TextInputType.phone,
-            inputFormatters: [
-              FilteringTextInputFormatter.digitsOnly,
-              LengthLimitingTextInputFormatter(10),
+          // Manual phone input with add button
+          Row(
+            children: [
+              Expanded(
+                child: TextFormField(
+                  autofocus: totalRecipients == 0,
+                  controller: _textController,
+                  decoration: inputOutlineDecoration(
+                    label: _manualPhoneNumbers.isEmpty
+                        ? widget.label
+                        : 'Ajouter un autre numéro',
+                    maxLength: 14,
+                  ).copyWith(focusColor: AppColors.white),
+                  keyboardType: TextInputType.phone,
+                  inputFormatters: [
+                    FilteringTextInputFormatter.digitsOnly,
+                    LengthLimitingTextInputFormatter(10),
+                  ],
+                  onChanged: (value) {
+                    setState(() {}); // Refresh to update button state
+                  },
+                  onFieldSubmitted: (_) {
+                    if (isCurrentPhoneValid) {
+                      _addManualPhoneNumber();
+                    }
+                  },
+                ),
+              ),
+              const SizedBox(width: 8),
+              // Add button - only show when phone is valid
+              if (isCurrentPhoneValid)
+                Container(
+                  decoration: BoxDecoration(
+                    color: AppColors.second,
+                    shape: BoxShape.circle,
+                  ),
+                  child: IconButton(
+                    icon: Icon(Icons.add, color: Colors.white),
+                    onPressed: _addManualPhoneNumber,
+                    tooltip: 'Ajouter ce numéro',
+                  ),
+                ),
             ],
-            onChanged: (value) {
-              // Clear selected contacts if user types manually
-              if (_selectedContacts.isNotEmpty) {
-                setState(() {
-                  _selectedContacts.clear();
-                });
-              }
-              widget.controller.setPhoneNumber(value);
-            },
           ),
 
           const SizedBox(height: 16),
 
-          // Divider with "OU"
+          // Divider with "OU" or "ET"
           Row(
             children: [
               const Expanded(child: Divider()),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 child: Text(
-                  'OU',
+                  _manualPhoneNumbers.isEmpty ? 'OU' : 'ET',
                   style: TextStyle(
                     color: Colors.grey[600],
                     fontWeight: FontWeight.bold,
@@ -186,7 +278,7 @@ class _RecipientInputStepState extends State<RecipientInputStep> {
               ),
             ),
 
-          // Display selected contacts count (chips will be shown in amount step)
+          // Display selected contacts count (original presentation)
           if (_selectedContacts.isNotEmpty) ...[
             GestureDetector(
               onTap: _openContactSelector,
@@ -200,13 +292,12 @@ class _RecipientInputStepState extends State<RecipientInputStep> {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Text(
-                          '${_selectedContacts.length} contacts sélectionnés',
+                          '${_selectedContacts.length} contact${_selectedContacts.length > 1 ? 's' : ''} sélectionné${_selectedContacts.length > 1 ? 's' : ''}',
                           style: const TextStyle(
                             fontWeight: FontWeight.bold,
                             fontSize: 14,
                           ),
                         ),
-
                         Text(
                           'Montant(s) à indiquer à l\'étape suivante',
                           style: TextStyle(

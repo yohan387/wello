@@ -27,11 +27,11 @@ abstract class AppColors {
   static const Color white = Colors.white;
   static const Color black = Colors.black;
   static const Color main = Color(0xFF12033A);
-  static const Color mainVariant2 = Color.fromARGB(255, 58, 5, 102);
-  static const Color second = Color.fromARGB(255, 153, 2, 158);
+  static const Color mainVariant2 = Color(0xFF150455);
+  static const Color second = Color(0xFF2460FC);
   static const Color blue = Color.fromARGB(255, 36, 148, 252);
-  static const Color lightBlue = Color.fromARGB(255, 245, 242, 247);
-  static const Color lightBlue2 = Color.fromARGB(255, 249, 241, 250);
+  static const Color lightBlue = Color.fromARGB(255, 242, 244, 247);
+  static const Color lightBlue2 = Color(0xFFF1F3FA);
   static const Color transparent = Colors.transparent;
   static const Color orange = Color.fromARGB(255, 182, 67, 1);
   static const Color yellow = Color.fromARGB(255, 207, 190, 33);

@@ -22,7 +22,9 @@ class ContactListItem extends StatelessWidget {
       onTap: onTap,
       leading: _buildAvatar(),
       title: Text(
-        contact.displayName,
+        contact.displayName.isNotEmpty
+            ? contact.displayName
+            : contact.phoneNumber.formatPhoneNumber(),
         style: const TextStyle(fontWeight: FontWeight.w500, fontSize: 16),
       ),
       subtitle: Row(
