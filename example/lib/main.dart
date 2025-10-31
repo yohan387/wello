@@ -4,7 +4,7 @@ import 'package:welloo_sdk/welloo_sdk.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await WellooSdk.init();
+  await WellooSdk.init(mockMode: true);
   runApp(const MainApp());
 }
 

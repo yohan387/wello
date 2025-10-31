@@ -331,13 +331,20 @@ class _TransactionFlowState extends State<TransactionFlow> {
       return;
     }
 
-    if (_currentStep < 3) {
+    if (_currentStep < 2) {
       setState(() {
         _currentStep++;
       });
-    } else {
-      // Build request and process
-      await _processTransaction();
+    } else if (_currentStep == 2) {
+      // Move to processing step
+      setState(() {
+        _currentStep = 3;
+      });
+
+      // Start processing automatically after the UI updates
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        _processTransaction();
+      });
     }
   }
 
@@ -390,6 +397,18 @@ class _TransactionFlowState extends State<TransactionFlow> {
         return true;
 
       case 2:
+        // Multi-transfer validation
+        if (_isMultiTransfer) {
+          if (!_controller.allContactsHaveAmounts()) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(content: Text('Please enter amount for all recipients')),
+            );
+            return false;
+          }
+          return true;
+        }
+
+        // Single transfer validation
         if (_controller.amount == null || _controller.amount! <= 0) {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(content: Text('Please enter a valid amount')),
