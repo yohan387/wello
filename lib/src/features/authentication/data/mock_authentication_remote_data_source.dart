@@ -1,12 +1,30 @@
-import 'dart:developer';
+import 'dart:developer' as dev;
+import 'dart:math';
+import 'package:welloo_sdk/src/core/errors/app_exceptions.dart';
+import 'package:welloo_sdk/src/features/authentication/data/i_authentication_data_source.dart';
 import 'package:welloo_sdk/src/shared/entities/client.dart';
 import 'package:welloo_sdk/src/shared/entities/wallet.dart';
 
-class MockAuthenticationRemoteDataSource {
+class AuthenticationMockDataSource implements IAuthenticationDataSource {
+  static const double _failureRate = 0.3;
+  final Random _random = Random();
+
+  @override
   Future<Client> getUserInfo(String accessToken) async {
-    log('MockAuthenticationRemoteDataSource: Returning mock user info');
+    dev.log('AuthenticationMockDataSource: Simulating API call');
 
     await Future.delayed(const Duration(milliseconds: 500));
+
+    if (_random.nextDouble() < _failureRate) {
+      dev.log('AuthenticationMockDataSource: Simulating failure (30% chance)');
+      throw ServerException(
+        message: 'Échec simulé de récupération des informations utilisateur',
+        error: 'Mock failure',
+        context: 'AuthenticationMockDataSource.getUserInfo',
+      );
+    }
+
+    dev.log('AuthenticationMockDataSource: Returning mock user info');
 
     final mockWallet = Wallet(
       id: 'mock-wallet-${DateTime.now().millisecondsSinceEpoch}',

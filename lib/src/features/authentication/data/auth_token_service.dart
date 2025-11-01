@@ -1,10 +1,9 @@
 import 'dart:developer';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:welloo_sdk/src/core/errors/app_exceptions.dart';
+import 'package:welloo_sdk/src/features/authentication/data/i_auth_token_service.dart';
 
-/// Service for managing authentication tokens
-/// This is a lower-level service that can be used by multiple repositories
-/// Handles token storage, retrieval, and auto-refresh logic
-class AuthTokenService {
+class AuthTokenService implements IAuthTokenService {
   static const String _keyAccessToken = 'welloo_access_token';
   static const String _keyRefreshToken = 'welloo_refresh_token';
 
@@ -14,9 +13,7 @@ class AuthTokenService {
     required SharedPreferences prefs,
   }) : _prefs = prefs;
 
-  /// Get valid access token
-  /// Returns the access token if valid, or refreshes it if expired
-  /// Returns empty string if no token exists
+  @override
   Future<String> getValidAccessToken() async {
     try {
       final token = _prefs.getString(_keyAccessToken);
@@ -44,35 +41,80 @@ class AuthTokenService {
       // }
 
       return token;
-    } catch (e) {
+    } catch (e, stackTrace) {
       log('AuthTokenService: Error getting access token: $e');
-      return '';
+      throw CacheException(
+        message: 'Erreur lors de la récupération du token',
+        error: e,
+        stackTrace: stackTrace,
+        context: 'AuthTokenService.getValidAccessToken',
+      );
     }
   }
 
-  /// Get refresh token
+  @override
   Future<String?> getRefreshToken() async {
-    return _prefs.getString(_keyRefreshToken);
+    try {
+      return _prefs.getString(_keyRefreshToken);
+    } catch (e, stackTrace) {
+      log('AuthTokenService: Error getting refresh token: $e');
+      throw CacheException(
+        message: 'Erreur lors de la récupération du refresh token',
+        error: e,
+        stackTrace: stackTrace,
+        context: 'AuthTokenService.getRefreshToken',
+      );
+    }
   }
 
-  /// Update access token (after refresh)
+  @override
   Future<void> updateAccessToken(String newAccessToken) async {
-    await _prefs.setString(_keyAccessToken, newAccessToken);
-    log('AuthTokenService: Access token updated');
+    try {
+      await _prefs.setString(_keyAccessToken, newAccessToken);
+      log('AuthTokenService: Access token updated');
+    } catch (e, stackTrace) {
+      log('AuthTokenService: Error updating access token: $e');
+      throw CacheException(
+        message: 'Erreur lors de la mise à jour du token',
+        error: e,
+        stackTrace: stackTrace,
+        context: 'AuthTokenService.updateAccessToken',
+      );
+    }
   }
 
-  /// Save both access and refresh tokens
+  @override
   Future<void> saveTokens(String accessToken, String refreshToken) async {
-    await _prefs.setString(_keyAccessToken, accessToken);
-    await _prefs.setString(_keyRefreshToken, refreshToken);
-    log('AuthTokenService: Tokens saved');
+    try {
+      await _prefs.setString(_keyAccessToken, accessToken);
+      await _prefs.setString(_keyRefreshToken, refreshToken);
+      log('AuthTokenService: Tokens saved');
+    } catch (e, stackTrace) {
+      log('AuthTokenService: Error saving tokens: $e');
+      throw CacheException(
+        message: 'Erreur lors de la sauvegarde des tokens',
+        error: e,
+        stackTrace: stackTrace,
+        context: 'AuthTokenService.saveTokens',
+      );
+    }
   }
 
-  /// Clear all tokens
+  @override
   Future<void> clearTokens() async {
-    await _prefs.remove(_keyAccessToken);
-    await _prefs.remove(_keyRefreshToken);
-    log('AuthTokenService: Tokens cleared');
+    try {
+      await _prefs.remove(_keyAccessToken);
+      await _prefs.remove(_keyRefreshToken);
+      log('AuthTokenService: Tokens cleared');
+    } catch (e, stackTrace) {
+      log('AuthTokenService: Error clearing tokens: $e');
+      throw CacheException(
+        message: 'Erreur lors de la suppression des tokens',
+        error: e,
+        stackTrace: stackTrace,
+        context: 'AuthTokenService.clearTokens',
+      );
+    }
   }
 
   // TODO: Implement token expiration check

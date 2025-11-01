@@ -1,49 +1,49 @@
+import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:get_it/get_it.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:welloo_sdk/src/core/network/i_network_info.dart';
+import 'package:welloo_sdk/src/core/network/network_info.dart';
 import 'package:welloo_sdk/src/features/authentication/data/authentication_remote_data_source.dart';
-import 'package:welloo_sdk/src/features/authentication/data/mock_authentication_remote_data_source.dart';
 import 'package:welloo_sdk/src/features/authentication/data/auth_token_service.dart';
 import 'package:welloo_sdk/src/features/authentication/data/client_local_storage_service.dart';
+import 'package:welloo_sdk/src/features/authentication/data/i_auth_token_service.dart';
+import 'package:welloo_sdk/src/features/authentication/data/i_authentication_data_source.dart';
+import 'package:welloo_sdk/src/features/authentication/data/i_client_local_storage_service.dart';
+import 'package:welloo_sdk/src/features/authentication/data/mock_authentication_remote_data_source.dart';
 import 'package:welloo_sdk/src/features/authentication/domain/auth_repository.dart';
-import 'package:welloo_sdk/src/shared/network/api_client.dart';
 import 'package:welloo_sdk/src/shared/config/sdk_config.dart';
+import 'package:welloo_sdk/src/shared/network/api_client.dart';
 
-/// Authentication feature dependency injection
 class AuthenticationInjection {
   static void init(GetIt sl) {
-    // Token service (handles tokens only)
-    sl.registerSingleton<AuthTokenService>(
+    sl.registerLazySingleton<INetworkInfo>(
+      () => NetworkInfo(Connectivity()),
+    );
+
+    sl.registerSingleton<IAuthTokenService>(
       AuthTokenService(
         prefs: sl<SharedPreferences>(),
       ),
     );
 
-    // Client storage service (handles client/wallet data)
-    sl.registerSingleton<ClientLocalStorageService>(
+    sl.registerSingleton<IClientLocalStorageService>(
       ClientLocalStorageService(
         prefs: sl<SharedPreferences>(),
       ),
     );
 
-    // Remote data sources (mock or real based on SdkConfig.mockMode)
-    if (SdkConfig.mockMode) {
-      sl.registerSingleton(
-        MockAuthenticationRemoteDataSource(),
-      );
-    } else {
-      sl.registerSingleton(
-        AuthenticationRemoteDataSource(apiClient: sl<ApiClient>()),
-      );
-    }
+    sl.registerSingleton<IAuthenticationDataSource>(
+      SdkConfig.mockMode
+          ? AuthenticationMockDataSource()
+          : AuthenticationRemoteDataSource(apiClient: sl<ApiClient>()),
+    );
 
-    // Auth repository
     sl.registerSingleton<AuthRepository>(
       AuthRepository(
-        clientStorage: sl<ClientLocalStorageService>(),
-        remoteDataSource: SdkConfig.mockMode
-            ? sl<MockAuthenticationRemoteDataSource>()
-            : sl<AuthenticationRemoteDataSource>(),
-        tokenService: sl<AuthTokenService>(),
+        clientStorage: sl<IClientLocalStorageService>(),
+        remoteDataSource: sl<IAuthenticationDataSource>(),
+        tokenService: sl<IAuthTokenService>(),
+        networkInfo: sl<INetworkInfo>(),
       ),
     );
   }

@@ -78,3 +78,39 @@ class NetworkFailure extends Failure {
         howToResolveError: exception.howToResolveError,
       );
 }
+
+class ServerFailure extends Failure {
+  const ServerFailure({
+    super.statusCode = AppErrorStatusCode.api,
+    super.message = "Erreur serveur",
+    super.description = "Le serveur a rencontré une erreur",
+    super.howToResolveError = "Veuillez réessayer ultérieurement.",
+  });
+}
+
+class CacheFailure extends Failure {
+  const CacheFailure({
+    super.statusCode = AppErrorStatusCode.localStorage,
+    super.message = "Erreur de stockage",
+    super.description = "Erreur lors de l'accès au stockage local",
+    super.howToResolveError = "Veuillez réessayer ou réinstaller l'application.",
+  });
+}
+
+class AuthFailure extends Failure {
+  const AuthFailure({
+    super.statusCode = AppErrorStatusCode.invalideToken,
+    super.message = "Erreur d'authentification",
+    super.description = "Problème avec vos identifiants",
+    super.howToResolveError = "Veuillez vous reconnecter.",
+  });
+}
+
+class UnknownFailure extends Failure {
+  const UnknownFailure({
+    super.statusCode = AppErrorStatusCode.internal,
+    super.message = "Erreur inconnue",
+    super.description = "Une erreur inattendue s'est produite",
+    super.howToResolveError = "Veuillez réessayer.",
+  });
+}

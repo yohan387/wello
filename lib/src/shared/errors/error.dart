@@ -18,3 +18,20 @@ abstract class AppBaseError extends Equatable {
   @override
   List<Object?> get props => [statusCode, message, description];
 }
+
+abstract class AppException implements Exception {
+  final String message;
+  final dynamic error;
+  final StackTrace? stackTrace;
+  final String context;
+
+  const AppException({
+    required this.message,
+    this.error,
+    this.stackTrace,
+    required this.context,
+  });
+
+  @override
+  String toString() => '$runtimeType: $message (context: $context)';
+}

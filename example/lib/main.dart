@@ -48,23 +48,23 @@ class _DemoWelloState extends State<DemoWello> {
   }
 
   Future<void> _checkRegistration() async {
-    final registered = await _sdk.isUserRegistered();
-    final wallet = await _sdk.getCurrentWallet();
+    final registeredResult = await _sdk.isUserRegistered();
+    final walletResult = await _sdk.getCurrentWallet();
     setState(() {
-      _isRegistered = registered;
-      _wallet = wallet;
+      _isRegistered = registeredResult.success ? (registeredResult.data ?? false) : false;
+      _wallet = walletResult.success ? walletResult.data : null;
     });
   }
 
   Future<void> _handleRegister() async {
     try {
       log("Registering client...");
-      final success = await _sdk.registerClient(
+      final result = await _sdk.registerClient(
         accessToken: _accessToken,
         refreshToken: _refreshToken,
       );
 
-      if (success) {
+      if (result.success) {
         await _checkRegistration();
         if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
@@ -72,9 +72,9 @@ class _DemoWelloState extends State<DemoWello> {
         );
       } else {
         if (!mounted) return;
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(const SnackBar(content: Text('Registration failed')));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Registration failed: ${result.error}')),
+        );
       }
     } catch (e) {
       log("Error during registration: $e");

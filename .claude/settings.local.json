@@ -9,7 +9,12 @@
       "Bash(git commit:*)",
       "Bash(git rm:*)",
       "Bash(mkdir:*)",
-      "Bash(git mv:*)"
+      "Bash(git mv:*)",
+      "Bash(dir:*)",
+      "Bash(nul)",
+      "Bash(tree:*)",
+      "Bash(flutter pub add:*)",
+      "Bash(flutter build:*)"
     ],
     "deny": [],
     "ask": []
