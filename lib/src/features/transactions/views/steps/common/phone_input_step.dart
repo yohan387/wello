@@ -18,17 +18,22 @@ class PhoneInputStep extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: EdgeInsets.all(8),
+      padding: const EdgeInsets.all(8),
       decoration: BoxDecoration(
         color: AppColors.lightBlue,
         borderRadius: BorderRadius.circular(20),
       ),
-      child: PhoneInput(
-        label: label,
-        hint: hint,
-        helperText: hint,
-        initialValue: controller.phoneNumber,
-        onChanged: (value) => controller.setPhoneNumber(value),
+      child: ListenableBuilder(
+        listenable: controller,
+        builder: (context, _) {
+          return PhoneInput(
+            label: label,
+            hint: hint,
+            helperText: hint,
+            initialValue: controller.phoneNumber,
+            onChanged: (value) => controller.setPhoneNumber(value),
+          );
+        },
       ),
     );
   }

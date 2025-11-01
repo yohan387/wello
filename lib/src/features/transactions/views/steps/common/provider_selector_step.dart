@@ -14,13 +14,16 @@ class ProviderSelectorStep extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final state = controller.state;
+    return ListenableBuilder(
+      listenable: controller,
+      builder: (context, _) {
+        final state = controller.state;
 
-    if (state is TransactionLoading) {
-      return const Center(child: CircularProgressIndicator());
-    }
+        if (state is TransactionLoading) {
+          return const Center(child: CircularProgressIndicator());
+        }
 
-    if (state is TransactionError) {
+        if (state is TransactionError) {
       return Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -118,6 +121,8 @@ class ProviderSelectorStep extends StatelessWidget {
       );
     }
 
-    return const SizedBox.shrink();
+        return const SizedBox.shrink();
+      },
+    );
   }
 }

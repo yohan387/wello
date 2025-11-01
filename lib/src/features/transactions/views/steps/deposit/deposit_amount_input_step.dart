@@ -12,16 +12,21 @@ class DepositAmountInputStep extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: EdgeInsets.all(8),
+      padding: const EdgeInsets.all(8),
       decoration: BoxDecoration(
         color: AppColors.lightBlue,
         borderRadius: BorderRadius.circular(20),
       ),
-      child: AmountInput(
-        label: 'Montant',
-        helperText: 'Saisissez le montant en FCFA',
-        initialAmount: controller.amount,
-        onChanged: (amountInCents) => controller.setAmount(amountInCents),
+      child: ListenableBuilder(
+        listenable: controller,
+        builder: (context, _) {
+          return AmountInput(
+            label: 'Montant',
+            helperText: 'Saisissez le montant en FCFA',
+            initialAmount: controller.amount,
+            onChanged: (amountInCents) => controller.setAmount(amountInCents),
+          );
+        },
       ),
     );
   }

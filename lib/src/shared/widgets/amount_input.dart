@@ -49,6 +49,25 @@ class _AmountInputState extends State<AmountInput> {
     _controller = TextEditingController(text: initialText);
   }
 
+  @override
+  void didUpdateWidget(AmountInput oldWidget) {
+    super.didUpdateWidget(oldWidget);
+
+    // Update text controller if initialAmount changed from outside
+    if (widget.initialAmount != oldWidget.initialAmount) {
+      String newText = '';
+      if (widget.initialAmount != null) {
+        final amountInFcfa = widget.initialAmount! ~/ 100;
+        newText = _formatAmountForDisplay(amountInFcfa);
+      }
+
+      // Only update if text actually changed to avoid cursor jumping
+      if (_controller.text != newText) {
+        _controller.text = newText;
+      }
+    }
+  }
+
   /// Format amount for display with spaces (e.g., 1000000 -> "1 000 000")
   String _formatAmountForDisplay(int amount) {
     final amountStr = amount.toString();
