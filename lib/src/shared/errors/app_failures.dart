@@ -1,5 +1,5 @@
 import 'package:equatable/equatable.dart';
-import 'package:welloo_sdk/src/core/errors/app_exceptions.dart';
+import 'package:welloo_sdk/src/shared/errors/app_exceptions.dart';
 
 abstract class Failure extends Equatable {
   final String userMessage;
@@ -64,7 +64,8 @@ class AuthFailure extends Failure {
 
 class ValidationFailure extends Failure {
   const ValidationFailure([
-    super.userMessage = "Données invalides. Veuillez vérifier vos informations.",
+    super.userMessage =
+        "Données invalides. Veuillez vérifier vos informations.",
   ]);
 
   factory ValidationFailure.fromException(ValidationException exception) {

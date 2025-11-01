@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:developer';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:welloo_sdk/src/core/errors/app_exceptions.dart';
+import 'package:welloo_sdk/src/shared/errors/app_exceptions.dart';
 import 'package:welloo_sdk/src/features/authentication/data/i_client_local_storage_service.dart';
 import 'package:welloo_sdk/src/shared/entities/client.dart';
 import 'package:welloo_sdk/src/shared/entities/wallet.dart';
@@ -12,7 +12,7 @@ class ClientLocalStorageService implements IClientLocalStorageService {
   final SharedPreferences _prefs;
 
   ClientLocalStorageService({required SharedPreferences prefs})
-      : _prefs = prefs;
+    : _prefs = prefs;
 
   @override
   Future<void> saveClient(Client client) async {

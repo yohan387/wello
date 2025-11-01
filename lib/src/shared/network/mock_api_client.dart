@@ -1,7 +1,7 @@
 import 'dart:developer';
 import 'dart:math' as math;
 import 'package:welloo_sdk/src/shared/network/api_response.dart';
-import 'package:welloo_sdk/src/shared/errors/error.dart';
+import 'package:welloo_sdk/src/shared/errors/app_exceptions.dart';
 
 class MockApiClient {
   final math.Random _random = math.Random();
@@ -13,9 +13,9 @@ class MockApiClient {
     double failureRate = 0.2,
     int minDelaySeconds = 1,
     int maxDelaySeconds = 3,
-  })  : _failureRate = failureRate,
-        _minDelaySeconds = minDelaySeconds,
-        _maxDelaySeconds = maxDelaySeconds;
+  }) : _failureRate = failureRate,
+       _minDelaySeconds = minDelaySeconds,
+       _maxDelaySeconds = maxDelaySeconds;
 
   // ========== Mock HTTP Methods ==========
 
@@ -40,11 +40,7 @@ class MockApiClient {
     Duration? timeout,
     String? context,
   }) async {
-    return _simulateApiCall(
-      method: 'GET',
-      url: url,
-      context: context,
-    );
+    return _simulateApiCall(method: 'GET', url: url, context: context);
   }
 
   Future<ApiResponse> put({
@@ -68,11 +64,7 @@ class MockApiClient {
     Duration? timeout,
     String? context,
   }) async {
-    return _simulateApiCall(
-      method: 'DELETE',
-      url: url,
-      context: context,
-    );
+    return _simulateApiCall(method: 'DELETE', url: url, context: context);
   }
 
   // ========== Simulation Logic ==========
@@ -83,7 +75,9 @@ class MockApiClient {
     Map<String, dynamic>? body,
     String? context,
   }) async {
-    final delaySeconds = _minDelaySeconds + _random.nextInt(_maxDelaySeconds - _minDelaySeconds + 1);
+    final delaySeconds =
+        _minDelaySeconds +
+        _random.nextInt(_maxDelaySeconds - _minDelaySeconds + 1);
 
     log('MockApiClient: [$method] $url - Starting (delay: ${delaySeconds}s)');
     if (body != null) {
@@ -96,10 +90,10 @@ class MockApiClient {
 
     if (shouldFail) {
       log('MockApiClient: [$method] $url - FAILED after ${delaySeconds}s');
-      throw ApiException(
+      throw ServerException(
         message: 'Mock API Error',
-        description: 'Simulated failure: Insufficient balance or network error',
-        statusCode: 400,
+        error: 'Simulated failure: Insufficient balance or network error',
+        context: 'MockApiClient._simulateApiCall',
       );
     }
 
@@ -116,7 +110,10 @@ class MockApiClient {
 
   // ========== Mock Response Generation ==========
 
-  Map<String, dynamic> _generateMockResponse(String url, Map<String, dynamic>? body) {
+  Map<String, dynamic> _generateMockResponse(
+    String url,
+    Map<String, dynamic>? body,
+  ) {
     final timestamp = DateTime.now().millisecondsSinceEpoch;
     final transactionId = 'mock-tx-$timestamp-${_random.nextInt(9999)}';
 

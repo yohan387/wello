@@ -1,11 +1,11 @@
 import 'dart:convert';
 import 'package:http/http.dart' as http;
-import 'package:welloo_sdk/src/shared/errors/error.dart';
+import 'package:welloo_sdk/src/shared/errors/app_exceptions.dart';
 
-/// Mappe les erreurs HTTP en ApiException
+/// Mappe les erreurs HTTP en ServerException
 class HttpErrorMapper {
-  /// Mappe une réponse HTTP d'erreur en ApiException
-  static ApiException mapHttpError(
+  /// Mappe une réponse HTTP d'erreur en ServerException
+  static ServerException mapHttpError(
     http.Response response, {
     String? context,
   }) {
@@ -14,113 +14,110 @@ class HttpErrorMapper {
 
     switch (response.statusCode) {
       case 400:
-        return ApiException(
+        return ServerException(
           message: '${contextPrefix}Requête invalide',
-          description:
-              errorMessage ?? 'Les paramètres de la requête sont invalides',
-          statusCode: 400,
+          error: errorMessage ?? 'Les paramètres de la requête sont invalides',
+          context: 'Problème de requête dans ApiClient',
         );
 
       case 401:
-        return ApiException(
+        return ServerException(
           message: '${contextPrefix}Non autorisé',
-          description:
+          error:
               errorMessage ?? 'Authentification requise pour accéder à l\'API',
-          statusCode: 401,
+          context: 'Problème d\'authentification dans ApiClient',
         );
 
       case 403:
-        return ApiException(
+        return ServerException(
           message: '${contextPrefix}Accès interdit',
-          description: errorMessage ?? 'Vous n\'avez pas accès à cette ressource',
-          statusCode: 403,
+          error: errorMessage ?? 'Vous n\'avez pas accès à cette ressource',
+          context: 'Problème d\'accès dans ApiClient',
         );
 
       case 404:
-        return ApiException(
+        return ServerException(
           message: '${contextPrefix}Ressource introuvable',
-          description: errorMessage ?? 'La ressource demandée n\'existe pas',
-          statusCode: 404,
+          error: errorMessage ?? 'La ressource demandée n\'existe pas',
+          context: 'Problème de requête dans ApiClient',
         );
 
       case 408:
-        return ApiException(
+        return ServerException(
           message: '${contextPrefix}Délai d\'attente dépassé',
-          description: errorMessage ?? 'La requête a pris trop de temps',
-          statusCode: 408,
+          error: errorMessage ?? 'La requête a pris trop de temps',
+          context: 'Problème de timeout dans ApiClient',
         );
 
       case 409:
-        return ApiException(
+        return ServerException(
           message: '${contextPrefix}Conflit',
-          description: errorMessage ?? 'Un conflit est survenu lors du traitement',
-          statusCode: 409,
+          error: errorMessage ?? 'Un conflit est survenu lors du traitement',
+          context: 'Problème de conflit dans ApiClient',
         );
 
       case 422:
-        return ApiException(
+        return ServerException(
           message: '${contextPrefix}Entité non traitable',
-          description: errorMessage ?? 'Les données fournies sont invalides',
-          statusCode: 422,
+          error: errorMessage ?? 'Les données fournies sont invalides',
+          context: 'Problème de validation dans ApiClient',
         );
 
       case 429:
-        return ApiException(
+        return ServerException(
           message: '${contextPrefix}Trop de requêtes',
-          description:
-              errorMessage ?? 'Limite de requêtes atteinte, veuillez réessayer plus tard',
-          statusCode: 429,
+          error:
+              errorMessage ??
+              'Limite de requêtes atteinte, veuillez réessayer plus tard',
+          context: 'Problème de limitation dans ApiClient',
         );
 
       case 500:
-        return ApiException(
+        return ServerException(
           message: '${contextPrefix}Erreur serveur',
-          description: errorMessage ?? 'Le serveur rencontre des problèmes',
-          statusCode: 500,
+          error: errorMessage ?? 'Le serveur rencontre des problèmes',
+          context: 'Problème de serveur dans ApiClient',
         );
 
       case 502:
-        return ApiException(
+        return ServerException(
           message: '${contextPrefix}Passerelle incorrecte',
-          description: errorMessage ?? 'Le serveur a reçu une réponse invalide',
-          statusCode: 502,
+          error: errorMessage ?? 'Le serveur a reçu une réponse invalide',
+          context: context ?? 'HttpErrorMapper.mapHttpError',
         );
 
       case 503:
-        return ApiException(
+        return ServerException(
           message: '${contextPrefix}Service indisponible',
-          description:
-              errorMessage ?? 'Le service est temporairement indisponible',
-          statusCode: 503,
+          error: errorMessage ?? 'Le service est temporairement indisponible',
+          context: context ?? 'HttpErrorMapper.mapHttpError',
         );
 
       case 504:
-        return ApiException(
+        return ServerException(
           message: '${contextPrefix}Délai d\'attente de la passerelle',
-          description: errorMessage ?? 'La passerelle n\'a pas répondu à temps',
-          statusCode: 504,
+          error: errorMessage ?? 'La passerelle n\'a pas répondu à temps',
+          context: context ?? 'HttpErrorMapper.mapHttpError',
         );
 
       default:
         if (response.statusCode >= 500) {
-          return ApiException(
+          return ServerException(
             message: '${contextPrefix}Erreur serveur',
-            description:
-                errorMessage ?? 'Le serveur rencontre des problèmes (${response.statusCode})',
-            statusCode: response.statusCode,
+            error: errorMessage ?? 'Le serveur rencontre des problèmes (${response.statusCode})',
+            context: context ?? 'HttpErrorMapper.mapHttpError',
           );
         } else if (response.statusCode >= 400) {
-          return ApiException(
+          return ServerException(
             message: '${contextPrefix}Erreur client',
-            description:
-                errorMessage ?? 'Erreur lors de la requête (${response.statusCode})',
-            statusCode: response.statusCode,
+            error: errorMessage ?? 'Erreur lors de la requête (${response.statusCode})',
+            context: context ?? 'HttpErrorMapper.mapHttpError',
           );
         } else {
-          return ApiException(
+          return ServerException(
             message: '${contextPrefix}Erreur inconnue',
-            description: errorMessage ?? 'Code HTTP: ${response.statusCode}',
-            statusCode: response.statusCode,
+            error: errorMessage ?? 'Code HTTP: ${response.statusCode}',
+            context: context ?? 'HttpErrorMapper.mapHttpError',
           );
         }
     }

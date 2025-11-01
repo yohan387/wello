@@ -1,6 +1,6 @@
 import 'dart:developer' as dev;
 import 'dart:math';
-import 'package:welloo_sdk/src/core/errors/app_exceptions.dart';
+import 'package:welloo_sdk/src/shared/errors/app_exceptions.dart';
 import 'package:welloo_sdk/src/features/authentication/data/i_authentication_data_source.dart';
 import 'package:welloo_sdk/src/shared/entities/client.dart';
 import 'package:welloo_sdk/src/shared/entities/wallet.dart';

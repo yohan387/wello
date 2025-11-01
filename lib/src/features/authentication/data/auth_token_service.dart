@@ -1,6 +1,6 @@
 import 'dart:developer';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:welloo_sdk/src/core/errors/app_exceptions.dart';
+import 'package:welloo_sdk/src/shared/errors/app_exceptions.dart';
 import 'package:welloo_sdk/src/features/authentication/data/i_auth_token_service.dart';
 
 class AuthTokenService implements IAuthTokenService {
@@ -9,9 +9,7 @@ class AuthTokenService implements IAuthTokenService {
 
   final SharedPreferences _prefs;
 
-  AuthTokenService({
-    required SharedPreferences prefs,
-  }) : _prefs = prefs;
+  AuthTokenService({required SharedPreferences prefs}) : _prefs = prefs;
 
   @override
   Future<String> getValidAccessToken() async {

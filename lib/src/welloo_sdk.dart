@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:welloo_sdk/src/core/utils/result.dart';
+import 'package:welloo_sdk/src/shared/entities/result.dart';
 import 'package:welloo_sdk/src/features/authentication/domain/auth_repository.dart';
 import 'package:welloo_sdk/src/features/transactions/domain/entities/transaction_request.dart';
 import 'package:welloo_sdk/src/features/transactions/domain/entities/transaction_result.dart';
@@ -55,7 +55,7 @@ class WellooSdk {
     );
 
     return result.fold(
-      (failure) => Result.failure(failure.howToResolveError),
+      (failure) => Result.failure(failure.userMessage),
       (client) => Result.success(client),
     );
   }
@@ -64,7 +64,7 @@ class WellooSdk {
     final result = await _authRepo.logout();
 
     return result.fold(
-      (failure) => Result.failure(failure.howToResolveError),
+      (failure) => Result.failure(failure.userMessage),
       (_) => Result.success(null),
     );
   }
@@ -73,7 +73,7 @@ class WellooSdk {
     final result = await _authRepo.isUserRegistered();
 
     return result.fold(
-      (failure) => Result.failure(failure.howToResolveError),
+      (failure) => Result.failure(failure.userMessage),
       (isRegistered) => Result.success(isRegistered),
     );
   }
@@ -82,7 +82,7 @@ class WellooSdk {
     final result = await _authRepo.getCurrentClient();
 
     return result.fold(
-      (failure) => Result.failure(failure.howToResolveError),
+      (failure) => Result.failure(failure.userMessage),
       (client) => Result.success(client),
     );
   }
@@ -91,7 +91,7 @@ class WellooSdk {
     final result = await _authRepo.getCurrentWallet();
 
     return result.fold(
-      (failure) => Result.failure(failure.howToResolveError),
+      (failure) => Result.failure(failure.userMessage),
       (wallet) => Result.success(wallet),
     );
   }
@@ -100,7 +100,7 @@ class WellooSdk {
     final walletResult = await _authRepo.getCurrentWallet();
 
     return walletResult.fold(
-      (failure) => TransactionResult.failed(failure.howToResolveError),
+      (failure) => TransactionResult.failed(failure.userMessage),
       (wallet) async {
         if (!context.mounted) {
           return TransactionResult.failed("Context not mounted");
@@ -133,7 +133,7 @@ class WellooSdk {
     final walletResult = await _authRepo.getCurrentWallet();
 
     return walletResult.fold(
-      (failure) => TransactionResult.failed(failure.howToResolveError),
+      (failure) => TransactionResult.failed(failure.userMessage),
       (wallet) async {
         if (!context.mounted) {
           return TransactionResult.failed("Context not mounted");
@@ -168,7 +168,7 @@ class WellooSdk {
     final walletResult = await _authRepo.getCurrentWallet();
 
     return walletResult.fold(
-      (failure) => TransactionResult.failed(failure.howToResolveError),
+      (failure) => TransactionResult.failed(failure.userMessage),
       (wallet) async {
         if (!context.mounted) {
           return TransactionResult.failed("Context not mounted");

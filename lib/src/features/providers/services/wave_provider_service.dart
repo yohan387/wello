@@ -6,7 +6,7 @@ import 'package:welloo_sdk/src/features/transactions/domain/entities/transaction
 import 'package:welloo_sdk/src/features/transactions/domain/entities/transaction_type.dart';
 import 'package:welloo_sdk/src/features/providers/services/_provider_service_interface.dart';
 import 'package:welloo_sdk/src/shared/constants/constants.dart';
-import 'package:welloo_sdk/src/shared/errors/error.dart';
+import 'package:welloo_sdk/src/shared/errors/app_exceptions.dart';
 import 'package:welloo_sdk/src/shared/network/api_client.dart';
 import 'package:welloo_sdk/src/shared/network/api_response.dart';
 
@@ -78,11 +78,11 @@ class WaveProviderService extends BaseProviderService {
     final launchUrl = response.data['payload']?['launch_url'] as String?;
 
     if (transactionId == null || launchUrl == null) {
-      throw ApiException(
-        message: 'Réponse invalide',
-        description:
+      throw ServerException(
+        message: 'Serveur indisponible',
+        error:
             'La réponse de l\'API Wave ne contient pas les données requises (reference ou launch_url)',
-        statusCode: 500,
+        context: '_parseDepositResponse dans WaveProviderService',
       );
     }
 
@@ -102,10 +102,11 @@ class WaveProviderService extends BaseProviderService {
     final statusStr = response.get<String>("status");
 
     if (transactionId == null) {
-      throw ApiException(
-        message: "Impossible d'initier le transfert",
-        description: "Erreur de l'API Wave : Pas de référence de transaction",
-        statusCode: 500,
+      throw ServerException(
+        message: 'Serveur indisponible',
+        error:
+            'La réponse de l\'API Wave ne contient pas l\'identifiant de transaction (reference) ou le statut',
+        context: '_parseTransferResponse dans WaveProviderService',
       );
     }
 

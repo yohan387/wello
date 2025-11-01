@@ -1,14 +1,14 @@
 import 'dart:developer';
 import 'package:dartz/dartz.dart';
-import 'package:welloo_sdk/src/core/errors/app_exceptions.dart';
-import 'package:welloo_sdk/src/core/network/i_network_info.dart';
-import 'package:welloo_sdk/src/core/typedefs/result_types.dart';
+import 'package:welloo_sdk/src/shared/errors/app_exceptions.dart';
+import 'package:welloo_sdk/src/shared/network/network_info.dart';
+import 'package:welloo_sdk/src/shared/typedefs/result_types.dart';
 import 'package:welloo_sdk/src/features/authentication/data/i_auth_token_service.dart';
 import 'package:welloo_sdk/src/features/authentication/data/i_authentication_data_source.dart';
 import 'package:welloo_sdk/src/features/authentication/data/i_client_local_storage_service.dart';
 import 'package:welloo_sdk/src/shared/entities/client.dart';
 import 'package:welloo_sdk/src/shared/entities/wallet.dart';
-import 'package:welloo_sdk/src/shared/errors/error.dart';
+import 'package:welloo_sdk/src/shared/errors/app_failures.dart';
 
 class AuthRepository {
   final IClientLocalStorageService _clientStorage;
@@ -21,10 +21,10 @@ class AuthRepository {
     required IAuthenticationDataSource remoteDataSource,
     required IAuthTokenService tokenService,
     required INetworkInfo networkInfo,
-  })  : _clientStorage = clientStorage,
-        _remoteDataSource = remoteDataSource,
-        _tokenService = tokenService,
-        _networkInfo = networkInfo;
+  }) : _clientStorage = clientStorage,
+       _remoteDataSource = remoteDataSource,
+       _tokenService = tokenService,
+       _networkInfo = networkInfo;
 
   ResultFuture<Client> registerClient({
     required String accessToken,
@@ -42,7 +42,9 @@ class AuthRepository {
       await _tokenService.saveTokens(accessToken, refreshToken);
       await _clientStorage.saveClient(client);
 
-      log('AuthRepository: Client registered successfully (${client.fullName})');
+      log(
+        'AuthRepository: Client registered successfully (${client.fullName})',
+      );
       return Right(client);
     } on ServerException catch (e) {
       log('AuthRepository: Server error: $e');

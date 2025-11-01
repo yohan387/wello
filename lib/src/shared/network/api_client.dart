@@ -4,7 +4,7 @@ import 'dart:developer';
 import 'dart:io';
 
 import 'package:http/http.dart' as http;
-import 'package:welloo_sdk/src/shared/errors/error.dart';
+import 'package:welloo_sdk/src/shared/errors/app_exceptions.dart';
 import 'package:welloo_sdk/src/shared/network/api_response.dart';
 import 'package:welloo_sdk/src/shared/network/http_error_mapper.dart';
 import 'package:welloo_sdk/src/shared/services/connectivity_service.dart';
@@ -29,8 +29,8 @@ class ApiClient {
     required IConnectivityService connectivityService,
     this.defaultTimeout = const Duration(minutes: 2),
     this.enableLogging = true,
-  })  : _httpClient = httpClient,
-        _connectivityService = connectivityService;
+  }) : _httpClient = httpClient,
+       _connectivityService = connectivityService;
 
   /// Effectue une requête POST avec gestion automatique des erreurs
   ///
@@ -41,7 +41,7 @@ class ApiClient {
   /// [context] : Contexte pour les messages d'erreur (ex: "deposit", "transfer")
   ///
   /// Returns [ApiResponse] en cas de succès (2xx)
-  /// Throws [ApiException] en cas d'erreur
+  /// Throws [ServerException] en cas d'erreur
   Future<ApiResponse> post({
     required String url,
     required Map<String, String> headers,
@@ -139,22 +139,23 @@ class ApiClient {
       await _ensureConnected(context);
 
       // Exécute la requête HTTP
-      final response = await _performRequest(
-        method: method,
-        uri: uri,
-        headers: effectiveHeaders,
-        body: body,
-      ).timeout(
-        effectiveTimeout,
-        onTimeout: () {
-          throw ApiException(
-            message: 'Délai d\'attente dépassé',
-            description:
-                'La requête ${context ?? method} a pris trop de temps (>${effectiveTimeout.inSeconds}s)',
-            statusCode: 408,
+      final response =
+          await _performRequest(
+            method: method,
+            uri: uri,
+            headers: effectiveHeaders,
+            body: body,
+          ).timeout(
+            effectiveTimeout,
+            onTimeout: () {
+              throw ServerException(
+                message: 'Délai d\'attente dépassé',
+                error:
+                    'La requête ${context ?? method} a pris trop de temps (>${effectiveTimeout.inSeconds}s)',
+                context: 'Problème de timeout dans ApiClient',
+              );
+            },
           );
-        },
-      );
 
       if (enableLogging) {
         log('ApiClient [Response] ${response.statusCode}');
@@ -162,17 +163,17 @@ class ApiClient {
 
       // Gère la réponse
       return _handleResponse(response, context: context);
-    } on ApiException {
-      // Re-throw les ApiException déjà formattées
+    } on ServerException {
+      // Re-throw les ServerException déjà formattées
       rethrow;
     } on TimeoutException catch (e) {
       if (enableLogging) {
         log('ApiClient [Timeout] $e');
       }
-      throw ApiException(
+      throw ServerException(
         message: 'Délai d\'attente dépassé',
-        description: 'La requête ${context ?? method} a expiré',
-        statusCode: 408,
+        error: 'La requête ${context ?? method} a expiré',
+        context: 'Problème de timeout dans ApiClient',
       );
     } on SocketException catch (e) {
       if (enableLogging) {
@@ -188,28 +189,28 @@ class ApiClient {
           e.message.contains('No address associated')) {
         throw NoConnectionException();
       }
-      throw ApiException(
+      throw ServerException(
         message: 'Erreur de connexion',
-        description: 'Impossible de se connecter au serveur: ${e.message}',
-        statusCode: 0,
+        error: 'Impossible de se connecter au serveur: ${e.message}',
+        context: 'Problème de connexion dans ApiClient',
       );
     } on FormatException catch (e) {
       if (enableLogging) {
         log('ApiClient [FormatException] $e');
       }
-      throw ApiException(
+      throw ServerException(
         message: 'Réponse invalide du serveur',
-        description: 'Impossible de décoder la réponse JSON: ${e.message}',
-        statusCode: 500,
+        error: 'Impossible de décoder la réponse JSON: ${e.message}',
+        context: 'Problème de format dans ApiClient',
       );
     } catch (e) {
       if (enableLogging) {
         log('ApiClient [UnexpectedException] $e');
       }
-      throw ApiException(
+      throw ServerException(
         message: 'Erreur inattendue',
-        description: e.toString(),
-        statusCode: 500,
+        error: e.toString(),
+        context: 'Problème inattendu dans ApiClient',
       );
     }
   }
@@ -237,7 +238,7 @@ class ApiClient {
     }
   }
 
-  /// Gère la réponse HTTP et la transforme en ApiResponse ou ApiException
+  /// Gère la réponse HTTP et la transforme en ApiResponse ou ServerException
   ApiResponse _handleResponse(http.Response response, {String? context}) {
     // Succès (2xx)
     if (response.statusCode >= 200 && response.statusCode < 300) {
@@ -245,14 +246,15 @@ class ApiClient {
         // Parse le JSON
         final decodedData = response.body.isEmpty
             ? <String, dynamic>{}
-            : json.decode(utf8.decode(response.bodyBytes)) as Map<String, dynamic>;
+            : json.decode(utf8.decode(response.bodyBytes))
+                  as Map<String, dynamic>;
 
         return ApiResponse.fromHttpResponse(response, decodedData);
       } on FormatException catch (e) {
-        throw ApiException(
+        throw ServerException(
           message: 'Erreur de format',
-          description: 'Impossible de parser la réponse JSON: ${e.message}',
-          statusCode: 500,
+          error: 'Impossible de parser la réponse JSON: ${e.message}',
+          context: 'Problème de format dans ApiClient',
         );
       }
     }
@@ -267,7 +269,9 @@ class ApiClient {
 
     if (!hasConnection) {
       if (enableLogging) {
-        log('ApiClient [NoConnection] ${context ?? "Request"} aborted - no internet connection');
+        log(
+          'ApiClient [NoConnection] ${context ?? "Request"} aborted - no internet connection',
+        );
       }
       throw NoConnectionException(context: context);
     }
@@ -280,13 +284,13 @@ class ApiClient {
 }
 
 /// Exception lancée quand il n'y a pas de connexion Internet
-class NoConnectionException extends ApiException {
+class NoConnectionException extends ServerException {
   const NoConnectionException({String? context})
-      : super(
-          message: 'Pas de connexion Internet',
-          description: context != null
-              ? 'Impossible d\'effectuer $context : vérifiez votre connexion Internet'
-              : 'Veuillez vérifier votre connexion Internet et réessayer',
-          statusCode: 0,
-        );
+    : super(
+        message: 'Pas de connexion Internet',
+        error: context != null
+            ? 'Impossible d\'effectuer $context : vérifiez votre connexion Internet'
+            : 'Veuillez vérifier votre connexion Internet et réessayer',
+        context: context ?? 'NoConnectionException',
+      );
 }

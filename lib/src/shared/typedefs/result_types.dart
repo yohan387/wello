@@ -1,5 +1,5 @@
 import 'package:dartz/dartz.dart';
-import 'package:welloo_sdk/src/shared/errors/error.dart';
+import 'package:welloo_sdk/src/shared/errors/app_failures.dart';
 
 typedef ResultFuture<T> = Future<Either<Failure, T>>;
 

@@ -1,5 +1,8 @@
 import 'package:connectivity_plus/connectivity_plus.dart';
-import 'package:welloo_sdk/src/core/network/i_network_info.dart';
+
+abstract class INetworkInfo {
+  Future<bool> get isConnected;
+}
 
 class NetworkInfo implements INetworkInfo {
   final Connectivity _connectivity;

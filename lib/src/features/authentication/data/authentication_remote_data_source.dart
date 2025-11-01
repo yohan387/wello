@@ -1,5 +1,5 @@
 import 'dart:developer';
-import 'package:welloo_sdk/src/core/errors/app_exceptions.dart';
+import 'package:welloo_sdk/src/shared/errors/app_exceptions.dart';
 import 'package:welloo_sdk/src/features/authentication/data/i_authentication_data_source.dart';
 import 'package:welloo_sdk/src/shared/entities/client.dart';
 import 'package:welloo_sdk/src/shared/network/api_client.dart';
@@ -10,7 +10,7 @@ class AuthenticationRemoteDataSource implements IAuthenticationDataSource {
   final ApiClient _apiClient;
 
   AuthenticationRemoteDataSource({required ApiClient apiClient})
-      : _apiClient = apiClient;
+    : _apiClient = apiClient;
 
   @override
   Future<Client> getUserInfo(String accessToken) async {
@@ -25,7 +25,9 @@ class AuthenticationRemoteDataSource implements IAuthenticationDataSource {
       );
 
       final client = Client.fromJson(response.data);
-      log('AuthenticationRemoteDataSource: User info retrieved (${client.fullName})');
+      log(
+        'AuthenticationRemoteDataSource: User info retrieved (${client.fullName})',
+      );
 
       return client;
     } catch (e, stackTrace) {

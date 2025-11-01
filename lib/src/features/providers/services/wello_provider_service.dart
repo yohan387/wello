@@ -6,7 +6,7 @@ import 'package:welloo_sdk/src/features/transactions/domain/entities/transaction
 import 'package:welloo_sdk/src/features/transactions/domain/entities/transaction_type.dart';
 import 'package:welloo_sdk/src/features/providers/services/_provider_service_interface.dart';
 import 'package:welloo_sdk/src/shared/constants/constants.dart';
-import 'package:welloo_sdk/src/shared/errors/error.dart';
+import 'package:welloo_sdk/src/shared/errors/app_exceptions.dart';
 import 'package:welloo_sdk/src/shared/network/api_client.dart';
 import 'package:welloo_sdk/src/shared/network/api_response.dart';
 
@@ -58,10 +58,10 @@ class WelloProviderService extends BaseProviderService {
     final statusStr = response.get<String>("status");
 
     if (transactionReference == null) {
-      throw ApiException(
+      throw ServerException(
         message: "Impossible d'initier le transfert",
-        description: "Erreur de l'API Wello : Pas de référence de transaction",
-        statusCode: 500,
+        error: "Erreur de l'API Wello : Pas de référence de transaction",
+        context: '_parseTransferResponse dans WelloProviderService',
       );
     }
 
