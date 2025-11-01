@@ -1,4 +1,3 @@
-import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:get_it/get_it.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
@@ -7,11 +6,11 @@ import 'package:welloo_sdk/src/features/contacts/di/contacts_injection.dart';
 import 'package:welloo_sdk/src/features/providers/di/providers_injection.dart';
 import 'package:welloo_sdk/src/features/transactions/di/transactions_injection.dart';
 import 'package:welloo_sdk/src/features/wallet/di/wallet_injection.dart';
-import 'package:welloo_sdk/src/shared/services/connectivity_service.dart';
 import 'package:welloo_sdk/src/shared/network/api_client.dart';
 import 'package:welloo_sdk/src/shared/network/mock_api_client.dart';
 import 'package:welloo_sdk/src/shared/network/mock_api_client_adapter.dart';
 import 'package:welloo_sdk/src/shared/config/sdk_config.dart';
+import 'package:welloo_sdk/src/shared/network/network_info.dart';
 
 /// Global service locator instance
 final sl = GetIt.instance;
@@ -41,18 +40,11 @@ class Dependencies {
     // External packages - these are used across multiple features
     final prefs = await SharedPreferences.getInstance();
     final httpClient = http.Client();
-    final connectivity = Connectivity();
 
     // Register external dependencies
     sl
       ..registerSingleton<http.Client>(httpClient)
-      ..registerSingleton<SharedPreferences>(prefs)
-      ..registerSingleton<Connectivity>(connectivity);
-
-    // Register shared services
-    sl.registerLazySingleton<IConnectivityService>(
-      () => ConnectivityService(connectivity: sl<Connectivity>()),
-    );
+      ..registerSingleton<SharedPreferences>(prefs);
 
     // Register API Client (mock or real based on SdkConfig.mockMode)
     if (SdkConfig.mockMode) {
@@ -64,14 +56,14 @@ class Dependencies {
             maxDelaySeconds: 3,
           ),
           httpClient: sl<http.Client>(),
-          connectivityService: sl<IConnectivityService>(),
+          networkInfo: sl<INetworkInfo>(),
         ),
       );
     } else {
       sl.registerLazySingleton<ApiClient>(
         () => ApiClient(
           httpClient: sl<http.Client>(),
-          connectivityService: sl<IConnectivityService>(),
+          networkInfo: sl<INetworkInfo>(),
         ),
       );
     }

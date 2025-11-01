@@ -1,7 +1,7 @@
 import 'dart:developer';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:welloo_sdk/src/shared/errors/app_exceptions.dart';
-import 'package:welloo_sdk/src/features/authentication/data/i_auth_token_service.dart';
+import 'package:welloo_sdk/src/shared/data/i_auth_token_service.dart';
 
 class AuthTokenService implements IAuthTokenService {
   static const String _keyAccessToken = 'welloo_access_token';

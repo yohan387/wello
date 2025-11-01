@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:welloo_sdk/src/features/transactions/views/transaction_flow.dart';
+import 'package:welloo_sdk/src/shared/constants/constants.dart';
 import 'package:welloo_sdk/src/shared/constants/transaction_limits.dart';
 
 /// Reusable amount input widget for transactions
@@ -182,4 +183,28 @@ class _AmountInputFormatter extends TextInputFormatter {
 
     return buffer.toString();
   }
+}
+
+InputDecoration inputOutlineDecoration({
+  required String label,
+  int? maxLength,
+}) {
+  return InputDecoration(
+    labelText: label,
+    labelStyle: const TextStyle(color: AppColors.main, fontSize: 14),
+    fillColor: Colors.white,
+    filled: true,
+    border: const OutlineInputBorder(
+      borderRadius: BorderRadius.all(Radius.circular(16)),
+    ),
+    enabledBorder: const OutlineInputBorder(
+      borderRadius: BorderRadius.all(Radius.circular(16)),
+      borderSide: BorderSide(color: AppColors.transparent),
+    ),
+    focusedBorder: const OutlineInputBorder(
+      borderRadius: BorderRadius.all(Radius.circular(16)),
+      borderSide: BorderSide(color: AppColors.second, width: 2),
+    ),
+    counterText: maxLength != null ? '' : null,
+  );
 }

@@ -2,8 +2,10 @@ import 'dart:developer';
 import 'package:welloo_sdk/src/features/providers/models/provider_metadata.dart';
 import 'package:welloo_sdk/src/features/transactions/domain/entities/transaction_type.dart';
 import 'package:welloo_sdk/src/shared/constants/constants.dart';
+import 'package:welloo_sdk/src/features/providers/datasources/i_providers_data_source.dart';
 
-class MockProvidersRemoteDataSource {
+class MockProvidersRemoteDataSource implements IProvidersDataSource {
+  @override
   Future<List<ProviderMetadata>> getProvidersMetaData({
     required String token,
     required TransactionType transactionType,

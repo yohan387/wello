@@ -1,88 +1,77 @@
 import 'dart:developer';
-import 'package:welloo_sdk/src/features/authentication/data/auth_token_service.dart';
-import 'package:welloo_sdk/src/features/authentication/data/client_local_storage_service.dart';
-import 'package:welloo_sdk/src/features/wallet/data/wallet_remote_datasource.dart';
-import 'package:welloo_sdk/src/features/wallet/data/mock_wallet_remote_datasource.dart';
+import 'package:dartz/dartz.dart';
+import 'package:welloo_sdk/src/shared/errors/app_exceptions.dart';
+import 'package:welloo_sdk/src/shared/typedefs/result_types.dart';
+import 'package:welloo_sdk/src/shared/data/i_client_local_storage_service.dart';
+import 'package:welloo_sdk/src/features/wallet/data/i_wallet_data_source.dart';
 import 'package:welloo_sdk/src/shared/entities/wallet.dart';
-import 'package:welloo_sdk/src/shared/config/sdk_config.dart';
+import 'package:welloo_sdk/src/shared/errors/app_failures.dart';
 
-/// Repository for managing wallet operations
-///
-/// Handles fetching balance and updating local wallet data
 class WalletRepository {
-  final WalletRemoteDataSource _remoteDataSource;
-  final MockWalletRemoteDataSource _mockDataSource;
-  final ClientLocalStorageService _clientStorage;
-  final AuthTokenService _tokenService;
+  final IWalletDataSource _dataSource;
+  final IClientLocalStorageService _clientStorage;
 
   WalletRepository({
-    required WalletRemoteDataSource remoteDataSource,
-    required MockWalletRemoteDataSource mockDataSource,
-    required ClientLocalStorageService clientStorage,
-    required AuthTokenService tokenService,
-  })  : _remoteDataSource = remoteDataSource,
-        _mockDataSource = mockDataSource,
-        _clientStorage = clientStorage,
-        _tokenService = tokenService;
+    required IWalletDataSource dataSource,
+    required IClientLocalStorageService clientStorage,
+  }) : _dataSource = dataSource,
+       _clientStorage = clientStorage;
 
-  /// Get current wallet balance and update local storage
-  ///
-  /// Fetches the latest balance from API (or mock) and updates local wallet
-  /// Returns updated Wallet with current balance
-  Future<Wallet> getBalance() async {
+  ResultFuture<Wallet> getBalance() async {
     try {
       log('WalletRepository: Fetching wallet balance...');
 
-      // Get current wallet from local storage
       final currentWallet = await _clientStorage.getWallet();
       if (currentWallet == null) {
-        throw Exception('No wallet found. User must be registered first.');
-      }
-
-      Wallet updatedWallet;
-
-      if (SdkConfig.mockMode) {
-        // Use mock data source
-        log('WalletRepository: Using mock mode');
-        updatedWallet = await _mockDataSource.getBalance(currentWallet.id);
-
-        // Preserve phone number from current wallet
-        updatedWallet = updatedWallet.copyWith(
-          telephone: currentWallet.telephone,
-        );
-      } else {
-        // Use real API
-        log('WalletRepository: Using real API');
-
-        // Get access token
-        final accessToken = await _tokenService.getValidAccessToken();
-        if (accessToken.isEmpty) {
-          throw Exception('No access token found. User must be logged in.');
-        }
-
-        updatedWallet = await _remoteDataSource.getBalance(
-          accessToken,
-          currentWallet.id,
+        return const Left(
+          AuthFailure('Aucun wallet trouvé. Utilisateur non enregistré.'),
         );
       }
 
-      // Update local storage with new balance
+      final updatedWallet = await _dataSource.getBalance(currentWallet.id);
+
+      final preservedWallet = updatedWallet.copyWith(
+        telephone: currentWallet.telephone,
+      );
+
       final currentClient = await _clientStorage.getClient();
       if (currentClient != null) {
-        final updatedClient = currentClient.copyWith(wallet: updatedWallet);
+        final updatedClient = currentClient.copyWith(wallet: preservedWallet);
         await _clientStorage.saveClient(updatedClient);
-        log('WalletRepository: Wallet balance updated: ${updatedWallet.solde} FCFA');
+        log(
+          'WalletRepository: Wallet balance updated: ${preservedWallet.solde} FCFA',
+        );
       }
 
-      return updatedWallet;
+      return Right(preservedWallet);
+    } on ServerException catch (e) {
+      log('WalletRepository: Server error: $e');
+      return const Left(ServerFailure());
+    } on CacheException catch (e) {
+      log('WalletRepository: Cache error: $e');
+      return const Left(CacheFailure());
+    } on AuthenticationException catch (e) {
+      log('WalletRepository: Auth error: $e');
+      return const Left(AuthFailure());
     } catch (e) {
-      log('WalletRepository: Error fetching balance: $e');
-      rethrow;
+      log('WalletRepository: Unknown error: $e');
+      return const Left(UnknownFailure());
     }
   }
 
-  /// Get current wallet from local storage (without refreshing from API)
-  Future<Wallet?> getCurrentWallet() async {
-    return await _clientStorage.getWallet();
+  ResultFuture<Wallet> getCurrentWallet() async {
+    try {
+      final wallet = await _clientStorage.getWallet();
+      if (wallet == null) {
+        return const Left(AuthFailure());
+      }
+      return Right(wallet);
+    } on CacheException catch (e) {
+      log('WalletRepository: Error getting wallet: $e');
+      return const Left(CacheFailure());
+    } catch (e) {
+      log('WalletRepository: Unknown error getting wallet: $e');
+      return const Left(UnknownFailure());
+    }
   }
 }

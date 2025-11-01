@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:welloo_sdk/src/features/transactions/views/transaction_controller.dart';
+import 'package:welloo_sdk/src/features/transactions/controllers/transaction_controller.dart';
 import 'package:welloo_sdk/src/shared/constants/constants.dart';
 import 'package:welloo_sdk/src/shared/widgets/amount_input.dart';
 

@@ -2,7 +2,7 @@ import 'dart:convert';
 import 'dart:developer';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:welloo_sdk/src/shared/errors/app_exceptions.dart';
-import 'package:welloo_sdk/src/features/authentication/data/i_client_local_storage_service.dart';
+import 'package:welloo_sdk/src/shared/data/i_client_local_storage_service.dart';
 import 'package:welloo_sdk/src/shared/entities/client.dart';
 import 'package:welloo_sdk/src/shared/entities/wallet.dart';
 

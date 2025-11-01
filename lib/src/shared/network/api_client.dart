@@ -7,7 +7,7 @@ import 'package:http/http.dart' as http;
 import 'package:welloo_sdk/src/shared/errors/app_exceptions.dart';
 import 'package:welloo_sdk/src/shared/network/api_response.dart';
 import 'package:welloo_sdk/src/shared/network/http_error_mapper.dart';
-import 'package:welloo_sdk/src/shared/services/connectivity_service.dart';
+import 'package:welloo_sdk/src/shared/network/network_info.dart';
 
 /// Client HTTP centralisé avec gestion automatique des erreurs
 ///
@@ -20,17 +20,17 @@ import 'package:welloo_sdk/src/shared/services/connectivity_service.dart';
 /// - Le logging
 class ApiClient {
   final http.Client _httpClient;
-  final IConnectivityService _connectivityService;
+  final INetworkInfo _networkInfo;
   final Duration defaultTimeout;
   final bool enableLogging;
 
   ApiClient({
     required http.Client httpClient,
-    required IConnectivityService connectivityService,
+    required INetworkInfo networkInfo,
     this.defaultTimeout = const Duration(minutes: 2),
     this.enableLogging = true,
   }) : _httpClient = httpClient,
-       _connectivityService = connectivityService;
+       _networkInfo = networkInfo;
 
   /// Effectue une requête POST avec gestion automatique des erreurs
   ///
@@ -265,7 +265,7 @@ class ApiClient {
 
   /// Vérifie qu'il y a une connexion Internet avant de faire l'appel
   Future<void> _ensureConnected(String? context) async {
-    final hasConnection = await _connectivityService.hasConnection();
+    final hasConnection = await _networkInfo.isConnected;
 
     if (!hasConnection) {
       if (enableLogging) {

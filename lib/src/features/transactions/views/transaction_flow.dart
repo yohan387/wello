@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:welloo_sdk/src/features/transactions/views/transaction_controller.dart';
+import 'package:welloo_sdk/src/features/transactions/controllers/transaction_controller.dart';
 import 'package:welloo_sdk/src/features/transactions/domain/entities/transaction_request.dart';
 import 'package:welloo_sdk/src/features/transactions/domain/entities/transaction_result.dart';
 import 'package:welloo_sdk/src/features/transactions/domain/entities/transaction_type.dart';
@@ -830,28 +830,4 @@ class _TransactionFlowState extends State<TransactionFlow> {
 
     await _multiTransferController!.processAllTransfers();
   }
-}
-
-InputDecoration inputOutlineDecoration({
-  required String label,
-  int? maxLength,
-}) {
-  return InputDecoration(
-    labelText: label,
-    labelStyle: const TextStyle(color: AppColors.main, fontSize: 14),
-    fillColor: Colors.white,
-    filled: true,
-    border: const OutlineInputBorder(
-      borderRadius: BorderRadius.all(Radius.circular(16)),
-    ),
-    enabledBorder: const OutlineInputBorder(
-      borderRadius: BorderRadius.all(Radius.circular(16)),
-      borderSide: BorderSide(color: AppColors.transparent),
-    ),
-    focusedBorder: const OutlineInputBorder(
-      borderRadius: BorderRadius.all(Radius.circular(16)),
-      borderSide: BorderSide(color: AppColors.second, width: 2),
-    ),
-    counterText: maxLength != null ? '' : null,
-  );
 }

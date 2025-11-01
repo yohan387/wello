@@ -74,9 +74,9 @@ class TransactionController extends ChangeNotifier {
     required ProviderRepository providerRepo,
     required TransactionType transactionType,
     Wallet? senderWallet,
-  })  : _providerRepo = providerRepo,
-        _transactionType = transactionType,
-        _senderWallet = senderWallet;
+  }) : _providerRepo = providerRepo,
+       _transactionType = transactionType,
+       _senderWallet = senderWallet;
 
   TransactionType get transactionType => _transactionType;
 
@@ -138,7 +138,9 @@ class TransactionController extends ChangeNotifier {
       }
     } catch (e) {
       log('TransactionController: Failed to refresh providers: $e');
-      _setState(TransactionError('Failed to refresh providers: ${e.toString()}'));
+      _setState(
+        TransactionError('Failed to refresh providers: ${e.toString()}'),
+      );
     }
   }
 
@@ -313,7 +315,9 @@ class TransactionController extends ChangeNotifier {
     final amountInFcfa = amountInCents / 100;
     final balance = _senderWallet.solde;
 
-    log('TransactionController: Validating balance - Amount: $amountInFcfa FCFA, Balance: $balance FCFA');
+    log(
+      'TransactionController: Validating balance - Amount: $amountInFcfa FCFA, Balance: $balance FCFA',
+    );
 
     return amountInFcfa <= balance;
   }
@@ -345,7 +349,9 @@ class TransactionController extends ChangeNotifier {
     final totalAmountInFcfa = totalAmountInCents / 100;
     final balance = _senderWallet.solde;
 
-    log('TransactionController: Validating multi-transfer balance - Total: $totalAmountInFcfa FCFA, Balance: $balance FCFA');
+    log(
+      'TransactionController: Validating multi-transfer balance - Total: $totalAmountInFcfa FCFA, Balance: $balance FCFA',
+    );
 
     return totalAmountInFcfa <= balance;
   }

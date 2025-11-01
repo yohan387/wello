@@ -1,28 +1,27 @@
 import 'dart:developer';
 
-import 'package:welloo_sdk/src/features/authentication/data/auth_token_service.dart';
+import 'package:welloo_sdk/src/shared/data/i_auth_token_service.dart';
+import 'package:welloo_sdk/src/features/providers/datasources/i_providers_data_source.dart';
 import 'package:welloo_sdk/src/features/providers/models/provider_metadata.dart';
 import 'package:welloo_sdk/src/features/transactions/domain/entities/transaction_request.dart';
 import 'package:welloo_sdk/src/features/transactions/domain/entities/transaction_result.dart';
 import 'package:welloo_sdk/src/features/transactions/domain/entities/transaction_type.dart';
 import 'package:welloo_sdk/src/features/providers/services/_provider_service_interface.dart';
 
-/// Registry for discovering and managing provider services
 class ProviderRepository {
-  final dynamic _providersRemoteDataSource;
-  final AuthTokenService _tokenService;
+  final IProvidersDataSource _dataSource;
+  final IAuthTokenService _tokenService;
   final List<IProviderService> _availableImplementations;
 
-  // Registered providers (code -> service)
   final Map<String, IProviderService> _providers = {};
 
   bool _initialized = false;
 
   ProviderRepository({
-    required dynamic providersRemoteDataSource,
-    required AuthTokenService tokenService,
+    required IProvidersDataSource dataSource,
+    required IAuthTokenService tokenService,
     required List<IProviderService> availableImplementations,
-  }) : _providersRemoteDataSource = providersRemoteDataSource,
+  }) : _dataSource = dataSource,
        _tokenService = tokenService,
        _availableImplementations = availableImplementations;
 
@@ -152,7 +151,7 @@ class ProviderRepository {
     // Fetch providers for each transaction type
     for (var type in TransactionType.values) {
       try {
-        final providers = await _providersRemoteDataSource.getProvidersMetaData(
+        final providers = await _dataSource.getProvidersMetaData(
           token: token ?? '',
           transactionType: type,
         );

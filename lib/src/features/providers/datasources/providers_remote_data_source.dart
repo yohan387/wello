@@ -4,9 +4,9 @@ import 'dart:developer';
 import 'package:http/http.dart' as http;
 import 'package:welloo_sdk/src/features/providers/models/provider_metadata.dart';
 import 'package:welloo_sdk/src/features/transactions/domain/entities/transaction_type.dart';
+import 'package:welloo_sdk/src/features/providers/datasources/i_providers_data_source.dart';
 
-/// Remote data source for providers-related API calls
-class ProvidersRemoteDataSource {
+class ProvidersRemoteDataSource implements IProvidersDataSource {
   static const String _baseUrl = 'https://api-main-dev.finapay.net';
 
   final http.Client _httpClient;
@@ -14,7 +14,7 @@ class ProvidersRemoteDataSource {
   ProvidersRemoteDataSource({required http.Client httpClient})
     : _httpClient = httpClient;
 
-  /// Get providers metadata for a specific transaction type
+  @override
   Future<List<ProviderMetadata>> getProvidersMetaData({
     required String token,
     required TransactionType transactionType,

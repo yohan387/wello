@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:welloo_sdk/src/features/transactions/views/transaction_flow.dart';
 import 'package:welloo_sdk/src/shared/constants/transaction_limits.dart';
+import 'package:welloo_sdk/src/shared/widgets/amount_input.dart';
 
 /// Reusable phone input widget
 /// Handles phone number input with automatic formatting and validation
