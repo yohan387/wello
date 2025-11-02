@@ -1,5 +1,3 @@
-import 'dart:developer';
-
 import 'package:uuid/uuid.dart';
 import 'package:welloo_sdk/src/features/providers/models/provider_metadata.dart';
 import 'package:welloo_sdk/src/features/transactions/domain/entities/transaction_request.dart';
@@ -37,10 +35,7 @@ class WaveProviderService extends BaseProviderService {
 
   @override
   Future<DepositResult> processDeposit(DepositRequest request) async {
-    log('WaveProviderService: Processing deposit for ${request.amount}');
-
     final idempotencyKey = generateSimpleIdempotencyKey();
-    log('WaveProviderService: Using idempotency key: $idempotencyKey');
 
     final response = await _apiClient.post(
       url: '$_baseUrl/deposit',
@@ -50,8 +45,6 @@ class WaveProviderService extends BaseProviderService {
         'operator': 'wave-ci',
         'restrict_payer_mobile': '+225${request.receiverPhoneNumber}',
         'montant_a_debiter_operateur': request.amount,
-        // 'error_url': '',
-        // 'success_url': '',
       },
       context: 'Wave deposit',
     );
@@ -61,13 +54,8 @@ class WaveProviderService extends BaseProviderService {
 
   @override
   Future<TransactionResult> processTransfer(TransferRequest request) async {
-    log('WaveProviderService: Processing transfer for ${request.amount}');
-
     final response = await _apiClient.post(
       url: '$_baseUrl/withdrawal',
-      // additionalHeaders: {
-      //   'idempotency-key': getIdempotencyKey(request),
-      // },
       body: {
         "operator": "wave-ci",
         "restrict_payer_mobile": "+225${request.recipientPhoneNumber}",
@@ -80,7 +68,6 @@ class WaveProviderService extends BaseProviderService {
     return _parseTransferResponse(response);
   }
 
-  /// Parse la réponse de dépôt
   DepositResult _parseDepositResponse(ApiResponse response) {
     final transactionId = response.get<String>('reference');
     final launchUrl = response.data['payload']?['launch_url'] as String?;
@@ -94,8 +81,6 @@ class WaveProviderService extends BaseProviderService {
       );
     }
 
-    log('WaveProviderService: Deposit successful, transaction: $transactionId');
-
     return WaveDepositResult(
       transactionId: transactionId,
       status: TransactionStatus.inProgress,
@@ -104,7 +89,6 @@ class WaveProviderService extends BaseProviderService {
     );
   }
 
-  /// Parse la réponse de transfert
   TransactionResult _parseTransferResponse(ApiResponse response) {
     final transactionId = response.get<String>("reference");
     final statusStr = response.get<String>("status");
@@ -118,11 +102,6 @@ class WaveProviderService extends BaseProviderService {
       );
     }
 
-    log(
-      'WaveProviderService: Transfer successful, transaction: $transactionId',
-    );
-
-    // Map API status string to TransactionStatus enum
     final status = _mapStatusToEnum(statusStr);
 
     return TransactionResult(
@@ -134,8 +113,6 @@ class WaveProviderService extends BaseProviderService {
 
   @override
   Future<TransactionResult> checkDepositStatus(String transactionId) async {
-    log('WaveProviderService: Checking deposit status for $transactionId');
-
     final response = await _apiClient.get(
       url: '$_baseUrl/transaction/detail/$transactionId',
       context: 'Wave check deposit status',
@@ -154,8 +131,6 @@ class WaveProviderService extends BaseProviderService {
 
     final status = _mapStatusToEnum(statusStr);
 
-    log('WaveProviderService: Deposit status for $transactionId: $status');
-
     return TransactionResult(
       transactionId: transactionId,
       status: status,
@@ -163,62 +138,34 @@ class WaveProviderService extends BaseProviderService {
     );
   }
 
-  /// Check deposit status with polling
-  ///
-  /// Polls the API until the transaction reaches a terminal state
-  /// (succeeded, failed, or canceled) or max retries is reached.
-  ///
-  /// [transactionId] The transaction ID to check
-  /// [maxRetries] Maximum number of polling attempts (default: 10)
-  /// [retryDelay] Delay between polling attempts (default: 2 seconds)
   Future<TransactionResult> checkDepositStatusWithPolling(
     String transactionId, {
     int maxRetries = 10,
     Duration retryDelay = const Duration(seconds: 2),
   }) async {
-    log('WaveProviderService: Starting polling for transaction $transactionId');
-
     for (int i = 0; i < maxRetries; i++) {
-      log('WaveProviderService: Polling attempt ${i + 1}/$maxRetries');
-
       try {
         final result = await checkDepositStatus(transactionId);
 
-        // Check if we've reached a terminal state
         if (result.status == TransactionStatus.succeeded ||
             result.status == TransactionStatus.failed ||
             result.status == TransactionStatus.canceled) {
-          log('WaveProviderService: Terminal state reached: ${result.status}');
           return result;
         }
 
-        // If not terminal and not the last retry, wait before next attempt
         if (i < maxRetries - 1) {
-          log(
-            'WaveProviderService: Transaction still ${result.status}, waiting ${retryDelay.inSeconds}s',
-          );
           await Future.delayed(retryDelay);
         } else {
-          // Last retry and still not terminal
-          log(
-            'WaveProviderService: Max retries reached, returning current status',
-          );
           return result;
         }
       } catch (e) {
-        log('WaveProviderService: Error during polling attempt ${i + 1}: $e');
-
-        // If it's the last retry, rethrow the error
         if (i == maxRetries - 1) {
           rethrow;
         }
-
-        // Otherwise wait and retry
         await Future.delayed(retryDelay);
       }
     }
 
-    // Should never reach here, but just in case
     throw ServerException(
       message: 'Impossible de vérifier le statut du dépôt',
       error: 'Nombre maximum de tentatives atteint',
@@ -226,7 +173,6 @@ class WaveProviderService extends BaseProviderService {
     );
   }
 
-  /// Maps API status string to TransactionStatus enum
   TransactionStatus _mapStatusToEnum(String? statusStr) {
     switch (statusStr?.toLowerCase()) {
       case 'succeeded':

@@ -1,4 +1,3 @@
-import 'dart:developer';
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
 import 'package:welloo_sdk/src/shared/repo/provider_repo.dart';
@@ -19,8 +18,6 @@ class TransactionProcessingCubit extends Cubit<TransactionProcessingState> {
     emit(Processing());
 
     try {
-      log('TransactionProcessingCubit: Processing transaction with ${request.providerCode}');
-
       final provider = _providerRepo.findProviderFor(request);
 
       if (provider == null) {
@@ -31,12 +28,10 @@ class TransactionProcessingCubit extends Cubit<TransactionProcessingState> {
 
       final result = await provider.process(request);
 
-      log('TransactionProcessingCubit: Transaction completed with status ${result.status}');
       emit(ProcessingSuccess(result));
 
       return result;
     } catch (e) {
-      log('TransactionProcessingCubit: Transaction failed: $e');
       emit(ProcessingError('Transaction failed: ${e.toString()}'));
       rethrow;
     }
@@ -44,6 +39,5 @@ class TransactionProcessingCubit extends Cubit<TransactionProcessingState> {
 
   void reset() {
     emit(ProcessingInitial());
-    log('TransactionProcessingCubit: Reset');
   }
 }
