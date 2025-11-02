@@ -6,14 +6,13 @@ import 'package:welloo_sdk/src/features/transactions/domain/entities/transaction
 import 'package:welloo_sdk/src/shared/entities/wallet.dart';
 import 'package:welloo_sdk/src/shared/constants/transaction_limits.dart';
 
-/// État du flow de transaction (simple data holder, pas de states complexes)
 class TransactionFlowState {
   final ProviderMetadata? selectedProvider;
   final String? phoneNumber;
-  final int? amount; // Montant en FCFA
+  final int? amount;
   final String? additionalData;
   final List<Contact> selectedContacts;
-  final Map<String, int> contactAmounts; // phoneNumber -> montant en FCFA
+  final Map<String, int> contactAmounts;
 
   const TransactionFlowState({
     this.selectedProvider,
@@ -43,7 +42,6 @@ class TransactionFlowState {
   }
 }
 
-/// Cubit pour gérer le flow et maintenir les données saisies/sélectionnées
 class TransactionFlowCubit extends Cubit<TransactionFlowState> {
   final TransactionType _transactionType;
   final Wallet? _senderWallet;
@@ -63,37 +61,31 @@ class TransactionFlowCubit extends Cubit<TransactionFlowState> {
   List<Contact> get selectedContacts => state.selectedContacts;
   Map<String, int> get contactAmounts => state.contactAmounts;
 
-  /// Définir le provider sélectionné
   void selectProvider(ProviderMetadata provider) {
     emit(state.copyWith(selectedProvider: provider));
     log('TransactionFlowCubit: Selected provider ${provider.displayName}');
   }
 
-  /// Définir le numéro de téléphone
   void setPhoneNumber(String phone) {
     emit(state.copyWith(phoneNumber: phone));
     log('TransactionFlowCubit: Set phone number');
   }
 
-  /// Définir le montant
   void setAmount(int value) {
     emit(state.copyWith(amount: value));
     log('TransactionFlowCubit: Set amount $value');
   }
 
-  /// Définir des données additionnelles (optionnel)
   void setAdditionalData(String data) {
     emit(state.copyWith(additionalData: data));
     log('TransactionFlowCubit: Set additional data');
   }
 
-  /// Définir les contacts sélectionnés pour transfert multi-destinataires
   void setSelectedContacts(List<Contact> contacts) {
     emit(state.copyWith(selectedContacts: List.from(contacts)));
     log('TransactionFlowCubit: Set ${contacts.length} selected contacts');
   }
 
-  /// Ajouter un contact aux contacts sélectionnés
   void addContact(Contact contact) {
     final updatedContacts = List<Contact>.from(state.selectedContacts);
     if (!updatedContacts.contains(contact)) {
@@ -103,7 +95,6 @@ class TransactionFlowCubit extends Cubit<TransactionFlowState> {
     }
   }
 
-  /// Définir le montant pour un contact spécifique
   void setContactAmount(String phoneNumber, int amount) {
     final updatedAmounts = Map<String, int>.from(state.contactAmounts);
     updatedAmounts[phoneNumber] = amount;
@@ -111,12 +102,10 @@ class TransactionFlowCubit extends Cubit<TransactionFlowState> {
     log('TransactionFlowCubit: Set amount for contact $phoneNumber');
   }
 
-  /// Récupérer le montant pour un contact spécifique
   int? getContactAmount(String phoneNumber) {
     return state.contactAmounts[phoneNumber];
   }
 
-  /// Supprimer un contact des contacts sélectionnés
   void removeContact(Contact contact) {
     final updatedContacts = List<Contact>.from(state.selectedContacts);
     updatedContacts.remove(contact);
@@ -124,7 +113,6 @@ class TransactionFlowCubit extends Cubit<TransactionFlowState> {
     final updatedAmounts = Map<String, int>.from(state.contactAmounts);
     updatedAmounts.remove(contact.phoneNumber);
 
-    // Mettre à jour phoneNumber et additionalData si nécessaire
     String? newPhoneNumber = state.phoneNumber;
     String? newAdditionalData = state.additionalData;
 
@@ -150,7 +138,6 @@ class TransactionFlowCubit extends Cubit<TransactionFlowState> {
     log('TransactionFlowCubit: Removed contact ${contact.phoneNumber}');
   }
 
-  /// Vérifier si tous les contacts ont des montants définis
   bool allContactsHaveAmounts() {
     if (state.selectedContacts.isEmpty) return false;
     for (final contact in state.selectedContacts) {
@@ -162,7 +149,6 @@ class TransactionFlowCubit extends Cubit<TransactionFlowState> {
     return true;
   }
 
-  /// Valider les données collectées
   bool validate() {
     if (state.selectedProvider == null) {
       log('TransactionFlowCubit: Validation failed - No provider selected');
@@ -182,49 +168,36 @@ class TransactionFlowCubit extends Cubit<TransactionFlowState> {
     return true;
   }
 
-  /// Valider le montant par rapport à la limite maximum (1M FCFA)
   bool validateAmountLimit(int amountInFcfa) {
     return amountInFcfa <= MAX_TRANSACTION_AMOUNT_FCFA;
   }
 
-  /// Valider le montant d'une transaction unique par rapport au solde du wallet
-  /// Retourne true si le solde est suffisant ou si le wallet n'est pas disponible
   bool validateBalance(int amountInFcfa) {
-    // Passer la validation pour les transactions non-transfert (dépôt, paiement)
     if (_transactionType != TransactionType.transfer) {
       return true;
     }
 
-    // Passer la validation si wallet non fourni
     if (_senderWallet == null) {
       log('TransactionFlowCubit: No wallet provided, skipping balance check');
       return true;
     }
 
     final balance = _senderWallet.solde;
-
-    log(
-      'TransactionFlowCubit: Validating balance - Amount: $amountInFcfa FCFA, Balance: $balance FCFA',
-    );
+    log('TransactionFlowCubit: Validating balance - Amount: $amountInFcfa FCFA, Balance: $balance FCFA');
 
     return amountInFcfa <= balance;
   }
 
-  /// Valider le montant total pour multi-transfert par rapport au solde du wallet
-  /// Retourne true si le solde total est suffisant ou si le wallet n'est pas disponible
   bool validateMultiTransferBalance() {
-    // Passer la validation pour les transactions non-transfert
     if (_transactionType != TransactionType.transfer) {
       return true;
     }
 
-    // Passer la validation si wallet non fourni
     if (_senderWallet == null) {
       log('TransactionFlowCubit: No wallet provided, skipping balance check');
       return true;
     }
 
-    // Calculer le montant total
     int totalAmountInFcfa = 0;
     for (final contact in state.selectedContacts) {
       final contactAmount = state.contactAmounts[contact.phoneNumber];
@@ -234,22 +207,17 @@ class TransactionFlowCubit extends Cubit<TransactionFlowState> {
     }
 
     final balance = _senderWallet.solde;
-
-    log(
-      'TransactionFlowCubit: Validating multi-transfer balance - Total: $totalAmountInFcfa FCFA, Balance: $balance FCFA',
-    );
+    log('TransactionFlowCubit: Validating multi-transfer balance - Total: $totalAmountInFcfa FCFA, Balance: $balance FCFA');
 
     return totalAmountInFcfa <= balance;
   }
 
-  /// Récupérer le message d'erreur pour solde insuffisant
   String getInsufficientBalanceMessage() {
     if (_senderWallet == null) return 'Solde inconnu';
 
     return 'Solde insuffisant. Solde disponible: ${_senderWallet.solde.toStringAsFixed(0)} F CFA';
   }
 
-  /// Réinitialiser l'état du cubit
   void reset() {
     emit(const TransactionFlowState());
     log('TransactionFlowCubit: Reset');

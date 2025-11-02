@@ -7,7 +7,6 @@ import 'package:welloo_sdk/src/features/transactions/domain/entities/transaction
 
 part 'providers_state.dart';
 
-/// Cubit pour le chargement et la sélection des providers
 class ProvidersCubit extends Cubit<ProvidersState> {
   final ProviderRepository _providerRepo;
   final TransactionType _transactionType;
@@ -21,29 +20,20 @@ class ProvidersCubit extends Cubit<ProvidersState> {
 
   TransactionType get transactionType => _transactionType;
 
-  /// Charge les providers qui supportent ce type de transaction
   Future<void> loadProviders() async {
     emit(ProvidersLoading());
 
     try {
-      log(
-        'ProvidersCubit: Loading providers for ${_transactionType.label}',
-      );
+      log('ProvidersCubit: Loading providers for ${_transactionType.label}');
 
-      // S'assurer que le repo est initialisé
       if (!_providerRepo.isInitialized) {
         await _providerRepo.initialize();
       }
 
-      // Récupérer les providers pour ce type de transaction
       final providers = _providerRepo.getProvidersFor(_transactionType);
 
       if (providers.isEmpty) {
-        emit(
-          ProvidersError(
-            'No providers available for ${_transactionType.label}',
-          ),
-        );
+        emit(ProvidersError('No providers available for ${_transactionType.label}'));
       } else {
         log('ProvidersCubit: Loaded ${providers.length} providers');
         emit(ProvidersLoaded(providers));
@@ -54,34 +44,25 @@ class ProvidersCubit extends Cubit<ProvidersState> {
     }
   }
 
-  /// Rafraîchit les providers depuis le backend (force refresh)
   Future<void> refreshProviders() async {
     emit(ProvidersLoading());
 
     try {
       log('ProvidersCubit: Refreshing providers');
 
-      // Force refresh depuis le backend
       await _providerRepo.refresh();
 
-      // Récupérer les providers pour ce type de transaction
       final providers = _providerRepo.getProvidersFor(_transactionType);
 
       if (providers.isEmpty) {
-        emit(
-          ProvidersError(
-            'No providers available for ${_transactionType.label}',
-          ),
-        );
+        emit(ProvidersError('No providers available for ${_transactionType.label}'));
       } else {
         log('ProvidersCubit: Refreshed ${providers.length} providers');
         emit(ProvidersLoaded(providers));
       }
     } catch (e) {
       log('ProvidersCubit: Failed to refresh providers: $e');
-      emit(
-        ProvidersError('Failed to refresh providers: ${e.toString()}'),
-      );
+      emit(ProvidersError('Failed to refresh providers: ${e.toString()}'));
     }
   }
 }

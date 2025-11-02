@@ -7,7 +7,6 @@ import 'package:welloo_sdk/src/features/transactions/domain/entities/transaction
 
 part 'transaction_processing_state.dart';
 
-/// Cubit pour le traitement des transactions
 class TransactionProcessingCubit extends Cubit<TransactionProcessingState> {
   final ProviderRepository _providerRepo;
 
@@ -16,16 +15,12 @@ class TransactionProcessingCubit extends Cubit<TransactionProcessingState> {
   })  : _providerRepo = providerRepo,
         super(ProcessingInitial());
 
-  /// Traite la transaction avec les données collectées
   Future<TransactionResult> process(TransactionRequest request) async {
     emit(Processing());
 
     try {
-      log(
-        'TransactionProcessingCubit: Processing transaction with ${request.providerCode}',
-      );
+      log('TransactionProcessingCubit: Processing transaction with ${request.providerCode}');
 
-      // Trouver le service provider
       final provider = _providerRepo.findProviderFor(request);
 
       if (provider == null) {
@@ -34,12 +29,9 @@ class TransactionProcessingCubit extends Cubit<TransactionProcessingState> {
         );
       }
 
-      // Traiter la transaction
       final result = await provider.process(request);
 
-      log(
-        'TransactionProcessingCubit: Transaction completed with status ${result.status}',
-      );
+      log('TransactionProcessingCubit: Transaction completed with status ${result.status}');
       emit(ProcessingSuccess(result));
 
       return result;
@@ -50,7 +42,6 @@ class TransactionProcessingCubit extends Cubit<TransactionProcessingState> {
     }
   }
 
-  /// Réinitialiser l'état
   void reset() {
     emit(ProcessingInitial());
     log('TransactionProcessingCubit: Reset');

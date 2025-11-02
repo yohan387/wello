@@ -6,10 +6,6 @@ import 'package:welloo_sdk/src/features/transactions/domain/usecases/process_wav
 import 'package:welloo_sdk/src/shared/constants/constants.dart';
 import 'package:welloo_sdk/src/shared/repo/provider_repo.dart';
 
-/// Cubit spécialisé pour les transactions de dépôt
-///
-/// Étend TransactionProcessingCubit avec une logique spécifique aux dépôts,
-/// particulièrement pour les dépôts Wave qui nécessitent le lancement de l'app et du polling.
 class DepositCubit extends TransactionProcessingCubit {
   final ProcessWaveDepositUseCase _processWaveDepositUseCase;
 
@@ -19,10 +15,6 @@ class DepositCubit extends TransactionProcessingCubit {
   })  : _processWaveDepositUseCase = processWaveDepositUseCase,
         super(providerRepo: providerRepo);
 
-  /// Traite une transaction de dépôt
-  ///
-  /// Cette méthode gère à la fois les dépôts standard et les dépôts Wave
-  /// (qui nécessitent le lancement de l'app et du polling).
   @override
   Future<TransactionResult> process(TransactionRequest request) async {
     if (request is! DepositRequest) {
@@ -31,18 +23,14 @@ class DepositCubit extends TransactionProcessingCubit {
       );
     }
 
-    // Vérifier si c'est un dépôt Wave
     if (request.providerCode == ProvidersCode.wave) {
       return _processWaveDeposit(request);
     }
 
-    // Pour les autres providers, utiliser le flux standard
     return super.process(request);
   }
 
-  /// Traite un dépôt Wave avec lancement de l'app et polling
   Future<TransactionResult> _processWaveDeposit(DepositRequest request) async {
-    // Définir l'état de traitement
     emit(Processing());
 
     log('DepositCubit: Processing Wave deposit for ${request.amount}');
@@ -64,7 +52,6 @@ class DepositCubit extends TransactionProcessingCubit {
       );
     } catch (e) {
       log('DepositCubit: Wave deposit error: $e');
-      // L'état d'erreur est déjà défini dans la branche gauche du fold
       rethrow;
     }
   }
