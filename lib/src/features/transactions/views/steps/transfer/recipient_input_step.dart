@@ -196,9 +196,10 @@ class _RecipientInputStepState extends State<RecipientInputStep> {
   }
 
   Future<void> _openContactSelector() async {
-    // Synchronize ContactController with TransactionController's selected contacts
+    // Synchronize ContactController with local selected contacts state
+    // (which is already synced with TransactionController via _onControllerChanged)
     _contactController.clearSelection();
-    for (final contact in widget.controller.selectedContacts) {
+    for (final contact in _selectedContacts) {
       _contactController.toggleSelection(contact);
     }
 
@@ -274,9 +275,8 @@ class _RecipientInputStepState extends State<RecipientInputStep> {
                 );
               }).toList(),
             ),
-            const SizedBox(height: 8),
           ],
-
+          const SizedBox(height: 8),
           // Manual phone input with add button
           Row(
             children: [
@@ -297,9 +297,10 @@ class _RecipientInputStepState extends State<RecipientInputStep> {
                   },
                 ),
               ),
-              const SizedBox(width: 8),
+
               // Add button - only show when phone is valid
-              if (isCurrentPhoneValid)
+              if (isCurrentPhoneValid) ...[
+                const SizedBox(width: 8),
                 Container(
                   decoration: BoxDecoration(
                     color: AppColors.second,
@@ -311,6 +312,7 @@ class _RecipientInputStepState extends State<RecipientInputStep> {
                     tooltip: 'Ajouter ce numéro',
                   ),
                 ),
+              ],
             ],
           ),
 

@@ -19,9 +19,6 @@ class _TransferAmountInputStepState extends State<TransferAmountInputStep> {
   // Mode selection: true = same amount for all, false = individual amounts
   bool _sameAmountForAll = true;
 
-  // GlobalKey for AnimatedList
-  final GlobalKey<AnimatedListState> _listKey = GlobalKey<AnimatedListState>();
-
   // FocusNodes for amount fields (for keyboard navigation)
   final List<FocusNode> _focusNodes = [];
 
@@ -60,20 +57,23 @@ class _TransferAmountInputStepState extends State<TransferAmountInputStep> {
 
   @override
   Widget build(BuildContext context) {
-    final hasMultipleContacts = widget.controller.selectedContacts.length > 1;
+    return ListenableBuilder(
+      listenable: widget.controller,
+      builder: (context, _) {
+        final hasMultipleContacts = widget.controller.selectedContacts.length > 1;
 
-    // Ensure we have the right number of focus nodes
-    if (!_sameAmountForAll) {
-      _ensureFocusNodesCount();
-    }
+        // Ensure we have the right number of focus nodes
+        if (!_sameAmountForAll) {
+          _ensureFocusNodesCount();
+        }
 
-    return Container(
-      padding: EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: AppColors.lightBlue,
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: Column(
+        return Container(
+          padding: EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            color: AppColors.lightBlue,
+            borderRadius: BorderRadius.circular(20),
+          ),
+          child: Column(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           // Show single amount field if single contact
@@ -184,19 +184,14 @@ class _TransferAmountInputStepState extends State<TransferAmountInputStep> {
                 ),
               ),
               const SizedBox(height: 16),
-              AnimatedList(
-                key: _listKey,
+              ListView.builder(
                 shrinkWrap: true,
                 physics: const NeverScrollableScrollPhysics(),
-                initialItemCount: widget.controller.selectedContacts.length,
-                itemBuilder: (context, index, animation) {
-                  if (index >= widget.controller.selectedContacts.length) {
-                    return const SizedBox.shrink();
-                  }
+                itemCount: widget.controller.selectedContacts.length,
+                itemBuilder: (context, index) {
                   final contact = widget.controller.selectedContacts[index];
-                  return _buildAnimatedContactAmountCard(
+                  return _buildContactAmountCard(
                     contact,
-                    animation,
                     index,
                   );
                 },
@@ -205,6 +200,8 @@ class _TransferAmountInputStepState extends State<TransferAmountInputStep> {
           ],
         ],
       ),
+        );
+      },
     );
   }
 
@@ -310,25 +307,6 @@ class _TransferAmountInputStepState extends State<TransferAmountInputStep> {
             }).toList(),
           ),
         ],
-      ),
-    );
-  }
-
-  Widget _buildAnimatedContactAmountCard(
-    Contact contact,
-    Animation<double> animation,
-    int index,
-  ) {
-    return ScaleTransition(
-      scale: animation.drive(
-        Tween<double>(
-          begin: 0.0, // Start from zero scale
-          end: 1.0, // End at normal size
-        ).chain(CurveTween(curve: Curves.easeOutBack)),
-      ),
-      child: FadeTransition(
-        opacity: animation,
-        child: _buildContactAmountCard(contact, index),
       ),
     );
   }
@@ -440,29 +418,7 @@ class _TransferAmountInputStepState extends State<TransferAmountInputStep> {
   }
 
   void _removeContactWithAnimation(Contact contact, int index) {
-    final removedContact = contact;
-
-    // Remove from AnimatedList with animation
-    _listKey.currentState?.removeItem(
-      index,
-      (context, animation) => SlideTransition(
-        position: animation.drive(
-          Tween<Offset>(
-            begin: Offset.zero,
-            end: const Offset(1, 0), // Slide to right
-          ).chain(CurveTween(curve: Curves.easeIn)),
-        ),
-        child: FadeTransition(
-          opacity: animation,
-          child: _buildContactAmountCard(removedContact, index),
-        ),
-      ),
-      duration: const Duration(milliseconds: 300),
-    );
-
-    // Remove from controller
-    setState(() {
-      widget.controller.removeContact(contact);
-    });
+    // Remove from controller (setState will be called by controller's notifyListeners)
+    widget.controller.removeContact(contact);
   }
 }
