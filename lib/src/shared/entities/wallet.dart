@@ -20,7 +20,7 @@ class Wallet extends Equatable {
     return Wallet(
       id: json['id'] as String,
       telephone: json['telephone'] as String,
-      solde: (json['balance'] as num).toDouble(),
+      solde: (json['balance'] as num).toDouble(), // API returns 'balance'
     );
   }
 

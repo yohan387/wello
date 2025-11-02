@@ -6,6 +6,7 @@ import 'package:welloo_sdk/src/features/transactions/domain/entities/transaction
 import 'package:welloo_sdk/src/features/transactions/domain/entities/transaction_type.dart';
 import 'package:welloo_sdk/src/features/providers/services/_provider_service_interface.dart';
 import 'package:welloo_sdk/src/shared/constants/constants.dart';
+import 'package:welloo_sdk/src/shared/data/i_auth_token_service.dart';
 import 'package:welloo_sdk/src/shared/errors/app_exceptions.dart';
 import 'package:welloo_sdk/src/shared/network/api_client.dart';
 import 'package:welloo_sdk/src/shared/network/api_response.dart';
@@ -16,29 +17,38 @@ class WaveProviderService extends BaseProviderService {
       'https://api-transaction-dev.finapay.net/api/service-transaction/v2';
 
   final ApiClient _apiClient;
+  final IAuthTokenService _tokenService;
 
-  WaveProviderService({required ApiClient apiClient, super.idempotencyService})
-    : _apiClient = apiClient,
-      super(
-        ProviderMetadata(
-          code: ProvidersCode.wave,
-          displayName: 'Wave',
-          logoUrl: '',
-          capabilities: {TransactionType.deposit, TransactionType.transfer},
-          fees: 0.0,
-          commission: 0.0,
-          usePercentageForCommission: true,
-          isAvailable: false,
-        ),
-      );
+  WaveProviderService({
+    required ApiClient apiClient,
+    required IAuthTokenService tokenService,
+    super.idempotencyService,
+  }) : _apiClient = apiClient,
+       _tokenService = tokenService,
+       super(
+         ProviderMetadata(
+           code: ProvidersCode.wave,
+           displayName: 'Wave',
+           logoUrl: '',
+           capabilities: {TransactionType.deposit, TransactionType.transfer},
+           fees: 0.0,
+           commission: 0.0,
+           usePercentageForCommission: true,
+           isAvailable: false,
+         ),
+       );
 
   @override
   Future<DepositResult> processDeposit(DepositRequest request) async {
     log('WaveProviderService: Processing deposit for ${request.amount}');
 
+    final token = await _tokenService.getValidAccessToken();
+
     final response = await _apiClient.post(
       url: '$_baseUrl/deposit',
-      headers: {'idempotency-key': getIdempotencyKey(request)},
+      headers: {
+        'Authorization': 'Bearer $token',
+      },
       body: {
         'wallet': request.senderPhoneNumber,
         'operator': 'wave-ci',
@@ -57,9 +67,14 @@ class WaveProviderService extends BaseProviderService {
   Future<TransactionResult> processTransfer(TransferRequest request) async {
     log('WaveProviderService: Processing transfer for ${request.amount}');
 
+    final token = await _tokenService.getValidAccessToken();
+
     final response = await _apiClient.post(
       url: '$_baseUrl/withdrawal',
-      headers: {'idempotency-key': getIdempotencyKey(request)},
+      headers: {
+        'Authorization': 'Bearer $token',
+        // 'idempotency-key': getIdempotencyKey(request),
+      },
       body: {
         "operator": "wave-ci",
         "restrict_payer_mobile": "+225${request.recipientPhoneNumber}",

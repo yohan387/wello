@@ -3,7 +3,7 @@ import 'package:equatable/equatable.dart';
 /// Base class for all transaction requests
 abstract class TransactionRequest extends Equatable {
   final String providerCode;
-  final int amount; // Amount in cents
+  final int amount; // Amount in FCFA (not cents)
   final String? idempotencyKey; // Clé d'idempotence pour éviter les doubles transactions
 
   const TransactionRequest({

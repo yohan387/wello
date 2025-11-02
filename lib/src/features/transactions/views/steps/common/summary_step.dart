@@ -51,7 +51,7 @@ class SummaryStep extends StatelessWidget {
               if (controller.amount != null)
                 _buildInfoRow(
                   'Montant',
-                  '${controller.amount! / 100} FCFA',
+                  '${controller.amount!} FCFA',
                   isBold: true,
                 ),
             ] else ...[
@@ -101,7 +101,7 @@ class SummaryStep extends StatelessWidget {
                         ),
                       ),
                       Text(
-                        amount != null ? '${amount / 100} FCFA' : '-',
+                        amount != null ? '$amount FCFA' : '-',
                         style: const TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.bold,
@@ -197,7 +197,7 @@ class SummaryStep extends StatelessWidget {
     }
 
     final totalFees = provider.fees * numberOfRecipients;
-    final grandTotal = (totalAmount / 100) + totalFees;
+    final grandTotal = totalAmount + totalFees;
 
     return Card(
       elevation: 2,
@@ -228,7 +228,7 @@ class SummaryStep extends StatelessWidget {
             const SizedBox(height: 16),
             _buildInfoRow(
               'Montant ${hasMultipleContacts ? 'total' : ''}',
-              '${totalAmount / 100} FCFA',
+              '$totalAmount FCFA',
             ),
             _buildInfoRow(
               'Frais${hasMultipleContacts ? ' ($numberOfRecipients × ${provider.fees} FCFA)' : ''}',

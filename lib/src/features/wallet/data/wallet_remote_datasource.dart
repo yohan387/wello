@@ -24,14 +24,20 @@ class WalletRemoteDataSource implements IWalletDataSource {
 
       final accessToken = await _tokenService.getValidAccessToken();
 
-      final url = '$_baseUrl/api/wallet/balance';
+      final url = '$_baseUrl/api/soldeWallet/$walletId';
       final response = await _apiClient.get(
         url: url,
         headers: {'Authorization': 'Bearer $accessToken'},
         context: 'getWalletBalance',
       );
 
-      final wallet = Wallet.fromJson(response.data);
+      // API returns just { "solde": number }, create minimal Wallet
+      final double balance = (response.data['solde'] as num?)?.toDouble() ?? 0.0;
+      final wallet = Wallet(
+        id: walletId,
+        telephone: '', // Not provided by this endpoint
+        solde: balance,
+      );
       log('WalletRemoteDataSource: Balance retrieved: ${wallet.solde} FCFA');
 
       return wallet;

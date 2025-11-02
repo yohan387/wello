@@ -58,14 +58,14 @@ class TransactionController extends ChangeNotifier {
   // Collected data during flow
   ProviderMetadata? selectedProvider;
   String? phoneNumber;
-  int? amount;
+  int? amount; // Amount in FCFA (not cents)
 
   // Additional metadata
   String? additionalData;
 
   // Selected contacts with their amounts (for multi-recipient transfers)
   final List<Contact> _selectedContacts = [];
-  final Map<String, int> _contactAmounts = {}; // phoneNumber -> amount in cents
+  final Map<String, int> _contactAmounts = {}; // phoneNumber -> amount in FCFA
 
   List<Contact> get selectedContacts => List.unmodifiable(_selectedContacts);
   Map<String, int> get contactAmounts => Map.unmodifiable(_contactAmounts);
@@ -293,13 +293,13 @@ class TransactionController extends ChangeNotifier {
   }
 
   /// Validate amount against maximum limit (1M FCFA)
-  bool validateAmountLimit(int amountInCents) {
-    return amountInCents <= MAX_TRANSACTION_AMOUNT_CENTS;
+  bool validateAmountLimit(int amountInFcfa) {
+    return amountInFcfa <= MAX_TRANSACTION_AMOUNT_FCFA;
   }
 
   /// Validate single transaction amount against wallet balance
   /// Returns true if balance is sufficient or wallet is not available
-  bool validateBalance(int amountInCents) {
+  bool validateBalance(int amountInFcfa) {
     // Skip validation for non-transfer transactions (deposit, payment)
     if (_transactionType != TransactionType.transfer) {
       return true;
@@ -311,8 +311,6 @@ class TransactionController extends ChangeNotifier {
       return true;
     }
 
-    // Convert amount to FCFA for comparison
-    final amountInFcfa = amountInCents / 100;
     final balance = _senderWallet.solde;
 
     log(
@@ -337,16 +335,14 @@ class TransactionController extends ChangeNotifier {
     }
 
     // Calculate total amount
-    int totalAmountInCents = 0;
+    int totalAmountInFcfa = 0;
     for (final contact in _selectedContacts) {
       final contactAmount = _contactAmounts[contact.phoneNumber];
       if (contactAmount != null && contactAmount > 0) {
-        totalAmountInCents += contactAmount;
+        totalAmountInFcfa += contactAmount;
       }
     }
 
-    // Convert to FCFA for comparison
-    final totalAmountInFcfa = totalAmountInCents / 100;
     final balance = _senderWallet.solde;
 
     log(

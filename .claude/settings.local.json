@@ -14,7 +14,8 @@
       "Bash(nul)",
       "Bash(tree:*)",
       "Bash(flutter pub add:*)",
-      "Bash(flutter build:*)"
+      "Bash(flutter build:*)",
+      "Bash(find:*)"
     ],
     "deny": [],
     "ask": []

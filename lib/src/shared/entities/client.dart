@@ -29,7 +29,7 @@ class Client extends Equatable {
     return Client(
       nom: clientData['nom'] as String,
       prenoms: clientData['prenoms'] as String,
-      isKycOk: (clientData['kyc_status'] as String) == 'validé',
+      isKycOk: (clientData['statusKyc']?['libelle'] as String?) == 'OK',
       wallet: Wallet.fromJson(walletData),
     );
   }

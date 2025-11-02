@@ -15,7 +15,7 @@ class ContactsInjection {
     );
 
     sl.registerLazySingleton<ContactRemoteDataSource>(
-      () => ContactRemoteDataSource(),
+      () => ContactRemoteDataSource(apiClient: sl()),
     );
 
     // Repository

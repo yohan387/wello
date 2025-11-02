@@ -60,7 +60,7 @@ class ProvidersRemoteDataSource implements IProvidersDataSource {
                 commission:
                     (providerData['commission'] as num?)?.toDouble() ?? 0.0,
                 usePercentageForCommission:
-                    (providerData['type_frais'] as String?) == 'percentage',
+                    (providerData['type_frais'] as String?) == 'pourcentage',
                 isAvailable: providerData['is_available'] as bool? ?? false,
                 phoneNumberPrefixes:
                     (providerData['prefix_tel'] as List?)?.cast<String>() ?? [],

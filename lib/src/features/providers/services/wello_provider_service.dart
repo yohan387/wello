@@ -6,6 +6,7 @@ import 'package:welloo_sdk/src/features/transactions/domain/entities/transaction
 import 'package:welloo_sdk/src/features/transactions/domain/entities/transaction_type.dart';
 import 'package:welloo_sdk/src/features/providers/services/_provider_service_interface.dart';
 import 'package:welloo_sdk/src/shared/constants/constants.dart';
+import 'package:welloo_sdk/src/shared/data/i_auth_token_service.dart';
 import 'package:welloo_sdk/src/shared/errors/app_exceptions.dart';
 import 'package:welloo_sdk/src/shared/network/api_client.dart';
 import 'package:welloo_sdk/src/shared/network/api_response.dart';
@@ -17,29 +18,38 @@ class WelloProviderService extends BaseProviderService {
       'https://api-transaction-dev.finapay.net/api/service-transaction/v2';
 
   final ApiClient _apiClient;
+  final IAuthTokenService _tokenService;
 
-  WelloProviderService({required ApiClient apiClient, super.idempotencyService})
-    : _apiClient = apiClient,
-      super(
-        ProviderMetadata(
-          code: ProvidersCode.welloo,
-          displayName: 'Wello',
-          logoUrl: '',
-          capabilities: {TransactionType.transfer},
-          fees: 0.0,
-          commission: 0.0,
-          usePercentageForCommission: false,
-          isAvailable: true,
-        ),
-      );
+  WelloProviderService({
+    required ApiClient apiClient,
+    required IAuthTokenService tokenService,
+    super.idempotencyService,
+  })  : _apiClient = apiClient,
+        _tokenService = tokenService,
+        super(
+          ProviderMetadata(
+            code: ProvidersCode.welloo,
+            displayName: 'Wello',
+            logoUrl: '',
+            capabilities: {TransactionType.transfer},
+            fees: 0.0,
+            commission: 0.0,
+            usePercentageForCommission: false,
+            isAvailable: true,
+          ),
+        );
 
   @override
   Future<TransactionResult> processTransfer(TransferRequest request) async {
     log('WelloProviderService: Processing transfer for ${request.amount}');
 
+    final token = await _tokenService.getValidAccessToken();
+
     final response = await _apiClient.post(
-      url: '$_baseUrl/transfer',
-      headers: {'idempotency-key': getIdempotencyKey(request)},
+      url: '$_baseUrl/transfert',
+      headers: {
+        'Authorization': 'Bearer $token',
+      },
       body: {
         "montant_a_debiter": request.amount,
         "operator": "finapay-ci",

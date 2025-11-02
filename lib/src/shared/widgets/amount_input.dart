@@ -1,16 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:welloo_sdk/src/features/transactions/views/transaction_flow.dart';
 import 'package:welloo_sdk/src/shared/constants/constants.dart';
 import 'package:welloo_sdk/src/shared/constants/transaction_limits.dart';
 
 /// Reusable amount input widget for transactions
-/// Handles amount input in FCFA with automatic conversion to cents
+/// Handles amount input in FCFA (no conversion, returns FCFA directly)
 class AmountInput extends StatefulWidget {
   final String label;
   final String? helperText;
-  final int? initialAmount;
-  final ValueChanged<int> onChanged;
+  final int? initialAmount; // Amount in FCFA
+  final ValueChanged<int> onChanged; // Returns amount in FCFA
   final int? maxLength;
   final FocusNode? focusNode;
   final TextInputAction? textInputAction;
@@ -42,8 +41,7 @@ class _AmountInputState extends State<AmountInput> {
     // Format initial amount with spaces if provided
     String initialText = '';
     if (widget.initialAmount != null) {
-      final amountInFcfa = widget.initialAmount! ~/ 100;
-      initialText = _formatAmountForDisplay(amountInFcfa);
+      initialText = _formatAmountForDisplay(widget.initialAmount!);
     }
 
     _controller = TextEditingController(text: initialText);
@@ -57,8 +55,7 @@ class _AmountInputState extends State<AmountInput> {
     if (widget.initialAmount != oldWidget.initialAmount) {
       String newText = '';
       if (widget.initialAmount != null) {
-        final amountInFcfa = widget.initialAmount! ~/ 100;
-        newText = _formatAmountForDisplay(amountInFcfa);
+        newText = _formatAmountForDisplay(widget.initialAmount!);
       }
 
       // Only update if text actually changed to avoid cursor jumping
@@ -112,8 +109,8 @@ class _AmountInputState extends State<AmountInput> {
               // Remove spaces before converting to number
               final cleanValue = value.replaceAll(' ', '');
               if (cleanValue.isNotEmpty) {
-                final amountInCents = int.parse(cleanValue) * 100;
-                widget.onChanged(amountInCents);
+                final amountInFcfa = int.parse(cleanValue);
+                widget.onChanged(amountInFcfa); // Return FCFA directly, no conversion
               } else {
                 widget.onChanged(0);
               }

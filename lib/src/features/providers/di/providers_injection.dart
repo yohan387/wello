@@ -19,11 +19,17 @@ class ProvidersInjection {
     );
 
     sl.registerLazySingleton<WaveProviderService>(
-      () => WaveProviderService(apiClient: sl<ApiClient>()),
+      () => WaveProviderService(
+        apiClient: sl<ApiClient>(),
+        tokenService: sl<IAuthTokenService>(),
+      ),
     );
 
     sl.registerLazySingleton<WelloProviderService>(
-      () => WelloProviderService(apiClient: sl<ApiClient>()),
+      () => WelloProviderService(
+        apiClient: sl<ApiClient>(),
+        tokenService: sl<IAuthTokenService>(),
+      ),
     );
 
     sl.registerSingleton<ProviderRepository>(

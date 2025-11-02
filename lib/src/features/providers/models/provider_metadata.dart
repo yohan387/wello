@@ -57,15 +57,14 @@ class ProviderMetadata extends Equatable {
     }
   }
 
-  /// Calculate total cost for a transaction amount
-  double calculateTotalCost(int amount) {
-    final baseAmount = amount / 100; // Convert from cents
+  /// Calculate total cost for a transaction amount (amount in FCFA)
+  double calculateTotalCost(int amountInFcfa) {
     final feeAmount = fees;
     final commissionAmount = usePercentageForCommission
-        ? baseAmount * (commission / 100)
+        ? amountInFcfa * (commission / 100)
         : commission;
 
-    return baseAmount + feeAmount + commissionAmount;
+    return amountInFcfa + feeAmount + commissionAmount;
   }
 
   /// Check if a phone number is valid for this provider
