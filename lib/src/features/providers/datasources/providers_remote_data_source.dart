@@ -1,6 +1,4 @@
 import 'dart:convert';
-import 'dart:developer';
-
 import 'package:http/http.dart' as http;
 import 'package:welloo_sdk/src/features/providers/models/provider_metadata.dart';
 import 'package:welloo_sdk/src/features/transactions/domain/entities/transaction_type.dart';
@@ -20,9 +18,6 @@ class ProvidersRemoteDataSource implements IProvidersDataSource {
     required TransactionType transactionType,
   }) async {
     try {
-      log(
-        'ProvidersRemoteDataSource: Fetching providers for ${transactionType.label}',
-      );
 
       final url = Uri.parse(
         '$_baseUrl/api/operateurs/groupe?type_transaction=${transactionType.apiParam}',
@@ -45,7 +40,6 @@ class ProvidersRemoteDataSource implements IProvidersDataSource {
 
         final List<ProviderMetadata> providers = [];
 
-        // Parse grouped providers
         for (var key in jsonData.keys) {
           final List<dynamic> providersList = jsonData[key] as List<dynamic>;
 
@@ -68,24 +62,20 @@ class ProvidersRemoteDataSource implements IProvidersDataSource {
 
               providers.add(metadata);
             } catch (e) {
-              log('ProvidersRemoteDataSource: Error parsing provider: $e');
             }
           }
         }
 
-        // Sort by availability
         providers.sort((a, b) {
           if (a.isAvailable == b.isAvailable) return 0;
           return a.isAvailable ? -1 : 1;
         });
 
-        log('ProvidersRemoteDataSource: Found ${providers.length} providers');
         return providers;
       } else {
         throw Exception('Failed to load providers: ${response.statusCode}');
       }
     } catch (e) {
-      log('ProvidersRemoteDataSource: Error fetching providers: $e');
       rethrow;
     }
   }

@@ -1,4 +1,3 @@
-import 'dart:developer';
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
 import 'package:welloo_sdk/src/features/providers/models/provider_metadata.dart';
@@ -24,7 +23,6 @@ class ProvidersCubit extends Cubit<ProvidersState> {
     emit(ProvidersLoading());
 
     try {
-      log('ProvidersCubit: Loading providers for ${_transactionType.label}');
 
       if (!_providerRepo.isInitialized) {
         await _providerRepo.initialize();
@@ -35,11 +33,9 @@ class ProvidersCubit extends Cubit<ProvidersState> {
       if (providers.isEmpty) {
         emit(ProvidersError('No providers available for ${_transactionType.label}'));
       } else {
-        log('ProvidersCubit: Loaded ${providers.length} providers');
         emit(ProvidersLoaded(providers));
       }
     } catch (e) {
-      log('ProvidersCubit: Failed to load providers: $e');
       emit(ProvidersError('Failed to load providers: ${e.toString()}'));
     }
   }
@@ -48,7 +44,6 @@ class ProvidersCubit extends Cubit<ProvidersState> {
     emit(ProvidersLoading());
 
     try {
-      log('ProvidersCubit: Refreshing providers');
 
       await _providerRepo.refresh();
 
@@ -57,11 +52,9 @@ class ProvidersCubit extends Cubit<ProvidersState> {
       if (providers.isEmpty) {
         emit(ProvidersError('No providers available for ${_transactionType.label}'));
       } else {
-        log('ProvidersCubit: Refreshed ${providers.length} providers');
         emit(ProvidersLoaded(providers));
       }
     } catch (e) {
-      log('ProvidersCubit: Failed to refresh providers: $e');
       emit(ProvidersError('Failed to refresh providers: ${e.toString()}'));
     }
   }

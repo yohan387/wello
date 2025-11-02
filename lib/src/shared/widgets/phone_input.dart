@@ -41,12 +41,10 @@ class _PhoneInputState extends State<PhoneInput> {
   void initState() {
     super.initState();
 
-    // Use external controller if provided, otherwise create internal one
     if (widget.controller != null) {
       _controller = widget.controller!;
       _isInternalController = false;
     } else {
-      // Format initial phone number with spaces if provided
       String initialText = '';
       if (widget.initialValue != null && widget.initialValue!.isNotEmpty) {
         initialText = _formatPhoneForDisplay(widget.initialValue!);
@@ -75,7 +73,6 @@ class _PhoneInputState extends State<PhoneInput> {
 
   @override
   void dispose() {
-    // Only dispose if we created the controller internally
     if (_isInternalController) {
       _controller.dispose();
     }
@@ -100,7 +97,6 @@ class _PhoneInputState extends State<PhoneInput> {
           ],
           onChanged: (value) {
             if (value.isNotEmpty) {
-              // Remove spaces before passing to callback
               final cleanValue = value.replaceAll(' ', '');
               widget.onChanged(cleanValue);
             } else {
@@ -109,7 +105,6 @@ class _PhoneInputState extends State<PhoneInput> {
           },
           onFieldSubmitted: widget.onFieldSubmitted != null
               ? (value) {
-                  // Remove spaces before passing to callback
                   final cleanValue = value.replaceAll(' ', '');
                   widget.onFieldSubmitted!(cleanValue);
                 }
@@ -139,35 +134,28 @@ class _PhoneNumberInputFormatter extends TextInputFormatter {
     TextEditingValue oldValue,
     TextEditingValue newValue,
   ) {
-    // Allow empty field
     if (newValue.text.isEmpty) {
       return newValue;
     }
 
-    // Remove all non-digit characters
     final digitsOnly = newValue.text.replaceAll(RegExp(r'[^\d]'), '');
 
     if (digitsOnly.isEmpty) {
       return const TextEditingValue();
     }
 
-    // Check against max length
     if (digitsOnly.length > maxLength) {
       return oldValue;
     }
 
-    // Format with spaces: 7712345678 -> 77 12 34 56 78
     final formatted = _formatWithSpaces(digitsOnly);
 
-    // Calculate new cursor position
     final oldSpaceCount = oldValue.text.split('').where((c) => c == ' ').length;
     final newSpaceCount = formatted.split('').where((c) => c == ' ').length;
 
-    // Adjust cursor position based on spaces added/removed
     var newOffset =
         newValue.selection.baseOffset + (newSpaceCount - oldSpaceCount);
 
-    // Make sure cursor position is valid
     if (newOffset < 0) newOffset = 0;
     if (newOffset > formatted.length) newOffset = formatted.length;
 

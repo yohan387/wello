@@ -41,12 +41,10 @@ abstract class BaseProviderService implements IProviderService {
   /// Sinon, une nouvelle clé est générée de manière déterministe
   /// basée sur le contenu de la requête.
   String getIdempotencyKey(TransactionRequest request) {
-    // Si la requête a déjà une clé, l'utiliser
     if (request.idempotencyKey != null && request.idempotencyKey!.isNotEmpty) {
       return request.idempotencyKey!;
     }
 
-    // Sinon, générer une clé déterministe basée sur le contenu
     return _idempotencyService.generateDeterministicKey(
       prefix: metadata.code.toLowerCase(),
       requestData: request.toIdempotencyData(),
@@ -55,12 +53,10 @@ abstract class BaseProviderService implements IProviderService {
 
   @override
   bool canHandle(TransactionRequest request) {
-    // Check if provider code matches
     if (request.providerCode != metadata.code) {
       return false;
     }
 
-    // Check if provider supports the transaction type based on request type
     if (request is DepositRequest) {
       return metadata.supports(TransactionType.deposit);
     } else if (request is PaymentRequest) {
@@ -74,13 +70,11 @@ abstract class BaseProviderService implements IProviderService {
 
   @override
   Future<bool> cancel(String transactionId) async {
-    // Default implementation - providers can override
     return false;
   }
 
   @override
   Future<TransactionResult> checkDepositStatus(String transactionId) async {
-    // Default implementation - providers should override if they support it
     throw UnimplementedError(
       'Deposit status check not supported by ${metadata.displayName}',
     );

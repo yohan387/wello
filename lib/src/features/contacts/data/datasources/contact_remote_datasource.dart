@@ -1,4 +1,3 @@
-import 'dart:developer';
 import 'package:welloo_sdk/src/features/contacts/data/models/contact_model.dart';
 import 'package:welloo_sdk/src/shared/network/api_client.dart';
 
@@ -13,9 +12,6 @@ class ContactRemoteDataSource {
 
   /// Check which contacts are Wello users
   Future<List<String>> checkWelloUsers(List<String> phoneNumbers) async {
-    log(
-      'ContactRemoteDataSource: Checking ${phoneNumbers.length} phone numbers',
-    );
 
     final url = '$_baseUrl/api/check';
     final response = await _apiClient.post(
@@ -25,17 +21,12 @@ class ContactRemoteDataSource {
       context: 'checkWelloUsers',
     );
 
-    // API returns { "welloUsers": [...] }
     final welloUsers = response.data['welloUsers'] as List<dynamic>?;
     if (welloUsers == null) {
-      log('ContactRemoteDataSource: No welloUsers field in response');
       return [];
     }
 
     final welloUserNumbers = welloUsers.cast<String>();
-    log(
-      'ContactRemoteDataSource: Found ${welloUserNumbers.length} Wello users',
-    );
 
     return welloUserNumbers;
   }
@@ -46,13 +37,10 @@ class ContactRemoteDataSource {
       return contacts;
     }
 
-    // Extract phone numbers
     final phoneNumbers = contacts.map((c) => c.phoneNumber).toList();
 
-    // Check which are Wello users
     final welloUserNumbers = await checkWelloUsers(phoneNumbers);
 
-    // Update isWelloUser status
     final syncedContacts = contacts.map((contact) {
       final isWello = welloUserNumbers.contains(contact.phoneNumber);
       return ContactModel(
@@ -64,7 +52,6 @@ class ContactRemoteDataSource {
       );
     }).toList();
 
-    log('ContactRemoteDataSource: Synced ${syncedContacts.length} contacts');
 
     return syncedContacts;
   }

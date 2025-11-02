@@ -41,7 +41,6 @@ class MultiTransferProcessingStep extends StatelessWidget {
     );
   }
 
-  // ========== Header with Summary ==========
 
   Widget _buildHeader() {
     return BlocBuilder<MultiTransferCubit, MultiTransferState>(
@@ -108,7 +107,6 @@ class MultiTransferProcessingStep extends StatelessWidget {
     );
   }
 
-  // ========== Recipients List ==========
 
   Widget _buildRecipientsList() {
     return BlocBuilder<MultiTransferCubit, MultiTransferState>(
@@ -193,7 +191,6 @@ class MultiTransferProcessingStep extends StatelessWidget {
     );
   }
 
-  // ========== Status Icon ==========
 
   Widget _buildStatusIcon(TransferStatus status) {
     switch (status) {
@@ -215,7 +212,6 @@ class MultiTransferProcessingStep extends StatelessWidget {
     }
   }
 
-  // ========== Action Buttons ==========
 
   Widget _buildActionButtons() {
     return BlocBuilder<MultiTransferCubit, MultiTransferState>(

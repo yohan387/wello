@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:developer';
 import 'dart:io';
 
 import 'package:http/http.dart' as http;
@@ -119,21 +118,17 @@ class ApiClient {
     final effectiveTimeout = timeout ?? defaultTimeout;
     final uri = Uri.parse(url);
 
-    // Ajoute Content-Type si absent
     final effectiveHeaders = Map<String, String>.from(headers);
     if (body != null && !effectiveHeaders.containsKey('Content-Type')) {
       effectiveHeaders['Content-Type'] = 'application/json';
     }
 
     if (enableLogging) {
-      log('ApiClient [$method] $url');
       if (body != null) {
-        log('ApiClient [Body] ${json.encode(body)}');
       }
     }
 
     try {
-      // Exécute la requête HTTP
       final response =
           await _performRequest(
             method: method,
@@ -153,17 +148,13 @@ class ApiClient {
           );
 
       if (enableLogging) {
-        log('ApiClient [Response] ${response.statusCode}');
       }
 
-      // Gère la réponse
       return _handleResponse(response, context: context);
     } on ServerException {
-      // Re-throw les ServerException déjà formattées
       rethrow;
     } on TimeoutException catch (e) {
       if (enableLogging) {
-        log('ApiClient [Timeout] $e');
       }
       throw ServerException(
         message: 'Délai d\'attente dépassé',
@@ -172,14 +163,11 @@ class ApiClient {
       );
     } on SocketException catch (e) {
       if (enableLogging) {
-        log('ApiClient [SocketException] $e');
       }
       throw NoConnectionException();
     } on http.ClientException catch (e) {
       if (enableLogging) {
-        log('ApiClient [ClientException] $e');
       }
-      // Vérifier si c'est une erreur de résolution DNS (pas de connexion)
       if (e.message.contains('Failed host lookup') ||
           e.message.contains('No address associated')) {
         throw NoConnectionException();
@@ -191,7 +179,6 @@ class ApiClient {
       );
     } on FormatException catch (e) {
       if (enableLogging) {
-        log('ApiClient [FormatException] $e');
       }
       throw ServerException(
         message: 'Réponse invalide du serveur',
@@ -200,7 +187,6 @@ class ApiClient {
       );
     } catch (e) {
       if (enableLogging) {
-        log('ApiClient [UnexpectedException] $e');
       }
       throw ServerException(
         message: 'Erreur inattendue',
@@ -235,10 +221,8 @@ class ApiClient {
 
   /// Gère la réponse HTTP et la transforme en ApiResponse ou ServerException
   ApiResponse _handleResponse(http.Response response, {String? context}) {
-    // Succès (2xx)
     if (response.statusCode >= 200 && response.statusCode < 300) {
       try {
-        // Parse le JSON
         final decodedData = response.body.isEmpty
             ? <String, dynamic>{}
             : json.decode(utf8.decode(response.bodyBytes))
@@ -254,7 +238,6 @@ class ApiClient {
       }
     }
 
-    // Erreur (4xx, 5xx, etc.)
     throw HttpErrorMapper.mapHttpError(response, context: context);
   }
 

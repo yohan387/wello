@@ -12,7 +12,6 @@ class GetContactsUseCase {
 
   /// Execute: Fetch contacts from cache first, then sync with device and backend
   ResultFuture<List<Contact>> execute({bool forceRefresh = false}) async {
-    // If not forcing refresh, try to get cached contacts first
     if (!forceRefresh) {
       final cachedResult = await _repository.getCachedContacts();
 
@@ -26,7 +25,6 @@ class GetContactsUseCase {
       }
     }
 
-    // Check permission
     final permissionResult = await _repository.hasPermission();
 
     final hasPermission = permissionResult.fold(
@@ -49,23 +47,19 @@ class GetContactsUseCase {
       }
     }
 
-    // Fetch from device
     final contactsResult = await _repository.getContacts();
 
     return contactsResult.fold(
       (failure) => Left(failure),
       (contacts) async {
-        // Sync with backend to check Wello status
         final syncResult = await _repository.syncContactsWithBackend(contacts);
 
         return syncResult.fold(
           (failure) {
-            // If sync fails, cache and return the device contacts
             _repository.cacheContacts(contacts);
             return Right(contacts);
           },
           (syncedContacts) {
-            // Cache the synced contacts
             _repository.cacheContacts(syncedContacts);
             return Right(syncedContacts);
           },

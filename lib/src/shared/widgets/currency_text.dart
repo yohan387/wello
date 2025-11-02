@@ -31,17 +31,14 @@ class CurrencyText extends StatelessWidget {
           fontWeight: fontWeight,
         ),
         children: [
-          // "F" in full size
           TextSpan(
             text: 'F ',
             style: TextStyle(fontSize: fontSize, fontWeight: fontWeight),
           ),
-          // "C" in full size
           TextSpan(
             text: 'C',
             style: TextStyle(fontSize: fontSize, fontWeight: fontWeight),
           ),
-          // "fa" in half size, positioned at bottom
           WidgetSpan(
             alignment: PlaceholderAlignment.bottom,
             baseline: TextBaseline.alphabetic,

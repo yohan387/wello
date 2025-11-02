@@ -32,30 +32,24 @@ class Dependencies {
   static Future<void> init({bool mockMode = false}) async {
     SdkConfig.mockMode = mockMode;
 
-    // Initialize core infrastructure dependencies
     await _initCore();
 
-    // Initialize feature-specific dependencies
     _initFeatures();
   }
 
   /// Initialize core infrastructure dependencies
   static Future<void> _initCore() async {
-    // External packages - these are used across multiple features
     final prefs = await SharedPreferences.getInstance();
     final httpClient = http.Client();
 
-    // Register external dependencies
     sl
       ..registerSingleton<http.Client>(httpClient)
       ..registerSingleton<SharedPreferences>(prefs);
 
-    // Network Info
     sl.registerLazySingleton<INetworkInfo>(
       () => NetworkInfo(Connectivity()),
     );
 
-    // Auth Token Service (needs http.Client for refresh token API call)
     sl.registerLazySingleton<IAuthTokenService>(
       () => AuthTokenService(
         prefs: sl<SharedPreferences>(),
@@ -63,7 +57,6 @@ class Dependencies {
       ),
     );
 
-    // Register API Client (mock or real based on SdkConfig.mockMode)
     if (SdkConfig.mockMode) {
       sl.registerLazySingleton<ApiClient>(
         () => MockApiClientAdapter(
@@ -81,7 +74,6 @@ class Dependencies {
       );
     }
 
-    // AuthenticatedApiClient (with automatic token refresh)
     sl.registerLazySingleton<AuthenticatedApiClient>(
       () => AuthenticatedApiClient(
         apiClient: sl<ApiClient>(),
@@ -92,7 +84,6 @@ class Dependencies {
 
   /// Initialize all feature-specific dependencies
   static void _initFeatures() {
-    // Each feature manages its own dependencies
     AuthenticationInjection.init(sl);
     WalletInjection.init(sl);
     ContactsInjection.init(sl);
@@ -102,14 +93,11 @@ class Dependencies {
 
   /// Dispose resources and reset service locator
   static Future<void> dispose() async {
-    // Clean up HTTP client
     final httpClient = sl<http.Client>();
     httpClient.close();
 
-    // Reset all registrations
     await sl.reset();
 
-    // Reset SDK configuration
     SdkConfig.reset();
   }
 }

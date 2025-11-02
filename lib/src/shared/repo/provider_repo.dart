@@ -1,5 +1,3 @@
-import 'dart:developer';
-
 import 'package:welloo_sdk/src/shared/data/i_auth_token_service.dart';
 import 'package:welloo_sdk/src/features/providers/datasources/i_providers_data_source.dart';
 import 'package:welloo_sdk/src/features/providers/models/provider_metadata.dart';
@@ -38,61 +36,37 @@ class ProviderRepository {
     if (_initialized) return;
 
     try {
-      log('ProviderRepository: Initializing...');
 
-      // Get access token from storage
       final accessToken = await _getAccessToken();
 
-      // Fetch providers from backend for all transaction types
       final backendProviders = await _fetchAllProviders(accessToken);
 
-      log(
-        'ProviderRepository: Found ${backendProviders.length} providers from backend',
-      );
-
-      // Match backend providers with local implementations
       for (var backendMetadata in backendProviders) {
-        // Try to find matching implementation
         IProviderService? implementation;
         try {
           implementation = _availableImplementations.firstWhere(
             (impl) => impl.metadata.code == backendMetadata.code,
           );
         } catch (e) {
-          // No matching implementation found
           implementation = null;
         }
 
         if (implementation != null) {
-          // Merge backend metadata with local implementation
           final mergedMetadata = _mergeMetadata(
             implementation.metadata,
             backendMetadata,
           );
 
-          // Create a new service instance with merged metadata
           _providers[backendMetadata.code] = _wrapWithMetadata(
             implementation,
             mergedMetadata,
           );
-
-          log(
-            'ProviderRepository: Registered ${backendMetadata.displayName} '
-            'with capabilities: ${mergedMetadata.capabilities}',
-          );
         } else {
-          log(
-            'ProviderRepository: No implementation found for ${backendMetadata.displayName}',
-          );
         }
       }
 
       _initialized = true;
-      log(
-        'ProviderRepository: Initialized with ${_providers.length} providers',
-      );
     } catch (e) {
-      log('ProviderRepository: Initialization failed: $e');
       rethrow;
     }
   }
@@ -110,10 +84,8 @@ class ProviderRepository {
         .toList();
 
     providers.sort((a, b) {
-      // Always put OP005 at the top
       if (a.code == 'OP005') return -1;
       if (b.code == 'OP005') return 1;
-      // Sort: available first, then by name
       if (a.isAvailable == b.isAvailable) {
         return a.displayName.compareTo(b.displayName);
       }
@@ -130,25 +102,20 @@ class ProviderRepository {
         (provider) => provider.canHandle(request),
       );
     } catch (e) {
-      // No provider can handle this request
       return null;
     }
   }
 
   /// Force refresh provider data from backend
   Future<void> refresh() async {
-    log('ProviderRepository: Manual refresh requested');
     _initialized = false;
     _providers.clear();
     await initialize();
   }
 
-  // Private helper methods
-
   Future<List<ProviderMetadata>> _fetchAllProviders(String? token) async {
     final allProviders = <ProviderMetadata>[];
 
-    // Fetch providers for each transaction type
     for (var type in TransactionType.values) {
       try {
         final providers = await _dataSource.getProvidersMetaData(
@@ -157,17 +124,12 @@ class ProviderRepository {
         );
         allProviders.addAll(providers);
       } catch (e) {
-        log(
-          'ProviderRepository: Failed to fetch providers for ${type.label}: $e',
-        );
       }
     }
 
-    // Remove duplicates (same provider for multiple types)
     final uniqueProviders = <String, ProviderMetadata>{};
     for (var provider in allProviders) {
       if (uniqueProviders.containsKey(provider.code)) {
-        // Merge capabilities
         final existing = uniqueProviders[provider.code]!;
         uniqueProviders[provider.code] = existing.copyWith(
           capabilities: {...existing.capabilities, ...provider.capabilities},
@@ -184,8 +146,6 @@ class ProviderRepository {
     ProviderMetadata local,
     ProviderMetadata remote,
   ) {
-    // Remote metadata takes precedence for most fields
-    // Local metadata provides capabilities if remote doesn't specify
     return remote.copyWith(
       capabilities: remote.capabilities.isNotEmpty
           ? remote.capabilities
@@ -197,7 +157,6 @@ class ProviderRepository {
     IProviderService service,
     ProviderMetadata metadata,
   ) {
-    // Wrap the service with updated metadata from backend
     return _ProviderServiceWrapper(service: service, updatedMetadata: metadata);
   }
 

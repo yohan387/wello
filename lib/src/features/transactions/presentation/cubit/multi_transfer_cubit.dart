@@ -1,4 +1,3 @@
-import 'dart:developer';
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
 import 'package:welloo_sdk/src/features/transactions/domain/entities/transfer_recipient.dart';
@@ -33,14 +32,9 @@ class MultiTransferCubit extends Cubit<MultiTransferState> {
 
   /// Traite tous les transferts en parallèle
   Future<MultiTransferResult> processAllTransfers() async {
-    log(
-      'MultiTransferCubit: Starting ${_recipients.length} transfers in parallel',
-    );
 
-    // Émettre l'état initial de traitement
     emit(MultiTransferProcessing(List.from(_recipients)));
 
-    // Capturer un snapshot de la liste pour éviter les problèmes de mutations
     final recipientsSnapshot = List<TransferRecipient>.from(_recipients);
 
     await Future.wait(
@@ -48,7 +42,6 @@ class MultiTransferCubit extends Cubit<MultiTransferState> {
       eagerError: false,
     );
 
-    log('MultiTransferCubit: All transfers completed');
     final result = _buildResult();
     emit(MultiTransferCompleted(result));
     return result;
@@ -56,11 +49,7 @@ class MultiTransferCubit extends Cubit<MultiTransferState> {
 
   /// Traite un transfert individuel
   Future<void> _processSingleTransfer(TransferRecipient recipient) async {
-    // Passer si déjà réussi mais notifier l'UI quand même
     if (recipient.status == TransferStatus.success) {
-      log(
-        'MultiTransferCubit: Transfer to ${recipient.phoneNumber} already succeeded, skipping',
-      );
       emit(MultiTransferProcessing(List.from(_recipients)));
       return;
     }
@@ -88,9 +77,6 @@ class MultiTransferCubit extends Cubit<MultiTransferState> {
         );
       }
     } catch (e) {
-      log(
-        'MultiTransferCubit: Transfer to ${recipient.phoneNumber} échoué: $e',
-      );
       _updateRecipientFailure(recipient, e.toString());
     }
   }
@@ -106,9 +92,6 @@ class MultiTransferCubit extends Cubit<MultiTransferState> {
     if (index != -1) {
       _recipients[index] = recipient.copyWith(status: status);
       emit(MultiTransferProcessing(List.from(_recipients)));
-      log(
-        'MultiTransferCubit: Updated ${recipient.phoneNumber} to status: $status',
-      );
     }
   }
 
@@ -124,9 +107,6 @@ class MultiTransferCubit extends Cubit<MultiTransferState> {
       _recipients[index] = recipient.copyWith(
         status: TransferStatus.success,
         transactionId: transactionId,
-      );
-      log(
-        'MultiTransferCubit: Transfer to ${recipient.phoneNumber} succeeded: $transactionId',
       );
       emit(MultiTransferProcessing(List.from(_recipients)));
     }
@@ -144,9 +124,6 @@ class MultiTransferCubit extends Cubit<MultiTransferState> {
       _recipients[index] = recipient.copyWith(
         status: TransferStatus.failed,
         errorMessage: errorMessage,
-      );
-      log(
-        'MultiTransferCubit: Transfer to ${recipient.phoneNumber} failed: $errorMessage',
       );
       emit(MultiTransferProcessing(List.from(_recipients)));
     }

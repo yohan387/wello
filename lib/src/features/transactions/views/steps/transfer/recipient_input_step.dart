@@ -41,12 +41,10 @@ class _RecipientInputStepState extends State<RecipientInputStep> {
     );
     _contactsCubit = sl<ContactsCubit>();
 
-    // Synchronize local state with controller's selected contacts
     if (widget.cubit.selectedContacts.isNotEmpty) {
       _selectedContacts.addAll(widget.cubit.selectedContacts);
     }
 
-    // No need to listen to cubit changes - we use local state
   }
 
   @override
@@ -57,15 +55,12 @@ class _RecipientInputStepState extends State<RecipientInputStep> {
   }
 
   bool _isPhoneNumberValid(String phone) {
-    // Remove spaces before validation (PhoneInput adds spaces for formatting)
     final cleanPhone = phone.replaceAll(' ', '');
 
-    // Check basic length and format
     if (cleanPhone.length != 10 || !RegExp(r'^\d{10}$').hasMatch(cleanPhone)) {
       return false;
     }
 
-    // Check provider-specific prefix validation if provider is selected
     if (widget.cubit.selectedProvider != null &&
         widget.cubit.selectedProvider!.phoneNumberPrefixes.isNotEmpty) {
       return widget.cubit.selectedProvider!.isValidPhoneNumber(cleanPhone);
@@ -75,20 +70,16 @@ class _RecipientInputStepState extends State<RecipientInputStep> {
   }
 
   String? _getPhoneValidationMessage(String phone) {
-    // Remove spaces before validation
     final cleanPhone = phone.replaceAll(' ', '');
 
-    // Empty or too short - no message yet
     if (cleanPhone.isEmpty || cleanPhone.length < 10) {
       return null;
     }
 
-    // Check basic length and format
     if (cleanPhone.length != 10 || !RegExp(r'^\d{10}$').hasMatch(cleanPhone)) {
       return 'Le numéro doit contenir exactement 10 chiffres';
     }
 
-    // Check provider-specific prefix validation
     if (widget.cubit.selectedProvider != null &&
         widget.cubit.selectedProvider!.phoneNumberPrefixes.isNotEmpty) {
       if (!widget.cubit.selectedProvider!.isValidPhoneNumber(cleanPhone)) {
@@ -102,7 +93,6 @@ class _RecipientInputStepState extends State<RecipientInputStep> {
   }
 
   void _addManualPhoneNumber() {
-    // Remove spaces from formatted phone (PhoneInput adds spaces)
     final phone = _textController.text.trim().replaceAll(' ', '');
     if (_isPhoneNumberValid(phone) && !_manualPhoneNumbers.contains(phone)) {
       setState(() {
@@ -121,7 +111,6 @@ class _RecipientInputStepState extends State<RecipientInputStep> {
   }
 
   void _updateControllerWithAllRecipients() {
-    // Combine manual phone numbers and contacts
     final allPhoneNumbers = [
       ..._manualPhoneNumbers,
       ..._selectedContacts.map((c) => c.phoneNumber),
@@ -132,7 +121,6 @@ class _RecipientInputStepState extends State<RecipientInputStep> {
       widget.cubit.setPhoneNumber('');
       widget.cubit.setAdditionalData('');
     } else if (allPhoneNumbers.length == 1) {
-      // Single recipient
       final phone = allPhoneNumbers.first;
       final contact = _selectedContacts.firstWhere(
         (c) => c.phoneNumber == phone,
@@ -143,7 +131,6 @@ class _RecipientInputStepState extends State<RecipientInputStep> {
       widget.cubit.setPhoneNumber(phone);
       widget.cubit.setAdditionalData('');
     } else {
-      // Multiple recipients
       final contacts = allPhoneNumbers.map((phone) {
         return _selectedContacts.firstWhere(
           (c) => c.phoneNumber == phone,
@@ -159,8 +146,6 @@ class _RecipientInputStepState extends State<RecipientInputStep> {
   }
 
   Future<void> _openContactSelector() async {
-    // Synchronize ContactController with local selected contacts state
-    // (which is already synced with TransactionController via _onControllerChanged)
     _contactsCubit.clearSelection();
     for (final contact in _selectedContacts) {
       _contactsCubit.toggleSelection(contact);
@@ -171,24 +156,20 @@ class _RecipientInputStepState extends State<RecipientInputStep> {
       cubit: _contactsCubit,
     );
 
-    // Handle all cases: null (cancelled), empty (all deselected), or with contacts
     if (selected != null) {
       setState(() {
         _selectedContacts.clear();
 
         if (selected.isEmpty) {
-          // User deselected all contacts - update with manual numbers only
           _selectedContacts.clear();
           _updateControllerWithAllRecipients();
         } else {
-          // User selected one or more contacts
           _selectedContacts.addAll(selected);
           _updateControllerWithAllRecipients();
         }
       });
     }
 
-    // If selected == null, user cancelled - do nothing (keep existing selections)
   }
 
   @override
@@ -208,7 +189,6 @@ class _RecipientInputStepState extends State<RecipientInputStep> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Display chips for manually added phone numbers
           if (_manualPhoneNumbers.isNotEmpty) ...[
             Wrap(
               spacing: 4,
@@ -240,7 +220,6 @@ class _RecipientInputStepState extends State<RecipientInputStep> {
             ),
           ],
           const SizedBox(height: 8),
-          // Manual phone input with add button
           Row(
             children: [
               Expanded(
@@ -261,7 +240,6 @@ class _RecipientInputStepState extends State<RecipientInputStep> {
                 ),
               ),
 
-              // Add button - only show when phone is valid
               if (isCurrentPhoneValid) ...[
                 const SizedBox(width: 8),
                 Container(
@@ -279,7 +257,6 @@ class _RecipientInputStepState extends State<RecipientInputStep> {
             ],
           ),
 
-          // Validation error message
           if (validationMessage != null) ...[
             const SizedBox(height: 8),
             Padding(
@@ -305,7 +282,6 @@ class _RecipientInputStepState extends State<RecipientInputStep> {
 
           const SizedBox(height: 16),
 
-          // Divider with "OU" or "ET"
           Row(
             children: [
               const Expanded(child: Divider()),
@@ -325,7 +301,6 @@ class _RecipientInputStepState extends State<RecipientInputStep> {
             ],
           ),
 
-          // Contact selector button
           if (_selectedContacts.isEmpty)
             TextButton(
               onPressed: _openContactSelector,
@@ -338,7 +313,6 @@ class _RecipientInputStepState extends State<RecipientInputStep> {
               ),
             ),
 
-          // Display selected contacts count (original presentation)
           if (_selectedContacts.isNotEmpty) ...[
             GestureDetector(
               onTap: _openContactSelector,

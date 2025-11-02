@@ -1,4 +1,3 @@
-import 'dart:developer';
 import 'package:welloo_sdk/src/features/providers/models/provider_metadata.dart';
 import 'package:welloo_sdk/src/features/transactions/domain/entities/transaction_type.dart';
 import 'package:welloo_sdk/src/shared/constants/constants.dart';
@@ -10,9 +9,6 @@ class MockProvidersRemoteDataSource implements IProvidersDataSource {
     required String token,
     required TransactionType transactionType,
   }) async {
-    log(
-      'MockProvidersRemoteDataSource: Returning mock providers for ${transactionType.label}',
-    );
 
     await Future.delayed(const Duration(milliseconds: 300));
 

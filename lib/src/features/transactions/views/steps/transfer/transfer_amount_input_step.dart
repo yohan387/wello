@@ -17,10 +17,8 @@ class TransferAmountInputStep extends StatefulWidget {
 }
 
 class _TransferAmountInputStepState extends State<TransferAmountInputStep> {
-  // Mode selection: true = same amount for all, false = individual amounts
   bool _sameAmountForAll = true;
 
-  // FocusNodes for amount fields (for keyboard navigation)
   final List<FocusNode> _focusNodes = [];
 
   @override
@@ -63,7 +61,6 @@ class _TransferAmountInputStepState extends State<TransferAmountInputStep> {
       builder: (context, state) {
         final hasMultipleContacts = state.selectedContacts.length > 1;
 
-        // Ensure we have the right number of focus nodes
         if (!_sameAmountForAll) {
           _ensureFocusNodesCount();
         }
@@ -77,7 +74,6 @@ class _TransferAmountInputStepState extends State<TransferAmountInputStep> {
           child: Column(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          // Show single amount field if single contact
           if (!hasMultipleContacts) ...[
             AmountInput(
               label: 'Montant',
@@ -88,9 +84,7 @@ class _TransferAmountInputStepState extends State<TransferAmountInputStep> {
             ),
           ],
 
-          // Show amount field for each contact if multiple contacts
           if (hasMultipleContacts) ...[
-            // Mode selector
             Container(
               padding: const EdgeInsets.all(4),
               decoration: BoxDecoration(
@@ -137,7 +131,6 @@ class _TransferAmountInputStepState extends State<TransferAmountInputStep> {
             ),
             const SizedBox(height: 20),
 
-            // Same amount for all mode
             if (_sameAmountForAll) ...[
               Text(
                 'Montant à envoyer à chaque bénéficiaire',
@@ -153,7 +146,6 @@ class _TransferAmountInputStepState extends State<TransferAmountInputStep> {
                 label: 'Montant',
                 initialAmount: widget.cubit.amount,
                 onChanged: (amountInCents) {
-                  // Set same amount for all contacts
                   for (final contact in widget.cubit.selectedContacts) {
                     widget.cubit.setContactAmount(
                       contact.phoneNumber,
@@ -170,11 +162,9 @@ class _TransferAmountInputStepState extends State<TransferAmountInputStep> {
                 style: TextStyle(fontSize: 12, color: Colors.grey[600]),
               ),
               const SizedBox(height: 16),
-              // Show list of contacts receiving the same amount
               _buildContactsListPreview(),
             ],
 
-            // Individual amounts mode
             if (!_sameAmountForAll) ...[
               Text(
                 'Saisissez le montant pour chaque bénéficiaire',
@@ -368,7 +358,6 @@ class _TransferAmountInputStepState extends State<TransferAmountInputStep> {
                           onFieldSubmitted: isLastContact
                               ? null
                               : () {
-                                  // Move focus to next field
                                   if (index + 1 < _focusNodes.length) {
                                     _focusNodes[index + 1].requestFocus();
                                   }
@@ -419,7 +408,6 @@ class _TransferAmountInputStepState extends State<TransferAmountInputStep> {
   }
 
   void _removeContactWithAnimation(Contact contact, int index) {
-    // Remove from cubit
     widget.cubit.removeContact(contact);
     setState(() {});
   }

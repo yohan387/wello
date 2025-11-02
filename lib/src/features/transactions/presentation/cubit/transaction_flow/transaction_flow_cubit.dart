@@ -1,4 +1,3 @@
-import 'dart:developer';
 import 'package:bloc/bloc.dart';
 import 'package:welloo_sdk/src/features/providers/models/provider_metadata.dart';
 import 'package:welloo_sdk/src/features/contacts/domain/entities/contact.dart';
@@ -63,27 +62,22 @@ class TransactionFlowCubit extends Cubit<TransactionFlowState> {
 
   void selectProvider(ProviderMetadata provider) {
     emit(state.copyWith(selectedProvider: provider));
-    log('TransactionFlowCubit: Selected provider ${provider.displayName}');
   }
 
   void setPhoneNumber(String phone) {
     emit(state.copyWith(phoneNumber: phone));
-    log('TransactionFlowCubit: Set phone number');
   }
 
   void setAmount(int value) {
     emit(state.copyWith(amount: value));
-    log('TransactionFlowCubit: Set amount $value');
   }
 
   void setAdditionalData(String data) {
     emit(state.copyWith(additionalData: data));
-    log('TransactionFlowCubit: Set additional data');
   }
 
   void setSelectedContacts(List<Contact> contacts) {
     emit(state.copyWith(selectedContacts: List.from(contacts)));
-    log('TransactionFlowCubit: Set ${contacts.length} selected contacts');
   }
 
   void addContact(Contact contact) {
@@ -91,7 +85,6 @@ class TransactionFlowCubit extends Cubit<TransactionFlowState> {
     if (!updatedContacts.contains(contact)) {
       updatedContacts.add(contact);
       emit(state.copyWith(selectedContacts: updatedContacts));
-      log('TransactionFlowCubit: Added contact ${contact.phoneNumber}');
     }
   }
 
@@ -99,7 +92,6 @@ class TransactionFlowCubit extends Cubit<TransactionFlowState> {
     final updatedAmounts = Map<String, int>.from(state.contactAmounts);
     updatedAmounts[phoneNumber] = amount;
     emit(state.copyWith(contactAmounts: updatedAmounts));
-    log('TransactionFlowCubit: Set amount for contact $phoneNumber');
   }
 
   int? getContactAmount(String phoneNumber) {
@@ -135,7 +127,6 @@ class TransactionFlowCubit extends Cubit<TransactionFlowState> {
       additionalData: newAdditionalData,
     ));
 
-    log('TransactionFlowCubit: Removed contact ${contact.phoneNumber}');
   }
 
   bool allContactsHaveAmounts() {
@@ -151,17 +142,14 @@ class TransactionFlowCubit extends Cubit<TransactionFlowState> {
 
   bool validate() {
     if (state.selectedProvider == null) {
-      log('TransactionFlowCubit: Validation failed - No provider selected');
       return false;
     }
 
     if (state.phoneNumber == null || state.phoneNumber!.isEmpty) {
-      log('TransactionFlowCubit: Validation failed - No phone number');
       return false;
     }
 
     if (state.amount == null || state.amount! <= 0) {
-      log('TransactionFlowCubit: Validation failed - Invalid amount');
       return false;
     }
 
@@ -178,12 +166,10 @@ class TransactionFlowCubit extends Cubit<TransactionFlowState> {
     }
 
     if (_senderWallet == null) {
-      log('TransactionFlowCubit: No wallet provided, skipping balance check');
       return true;
     }
 
     final balance = _senderWallet.solde;
-    log('TransactionFlowCubit: Validating balance - Amount: $amountInFcfa FCFA, Balance: $balance FCFA');
 
     return amountInFcfa <= balance;
   }
@@ -194,7 +180,6 @@ class TransactionFlowCubit extends Cubit<TransactionFlowState> {
     }
 
     if (_senderWallet == null) {
-      log('TransactionFlowCubit: No wallet provided, skipping balance check');
       return true;
     }
 
@@ -207,7 +192,6 @@ class TransactionFlowCubit extends Cubit<TransactionFlowState> {
     }
 
     final balance = _senderWallet.solde;
-    log('TransactionFlowCubit: Validating multi-transfer balance - Total: $totalAmountInFcfa FCFA, Balance: $balance FCFA');
 
     return totalAmountInFcfa <= balance;
   }
@@ -220,6 +204,5 @@ class TransactionFlowCubit extends Cubit<TransactionFlowState> {
 
   void reset() {
     emit(const TransactionFlowState());
-    log('TransactionFlowCubit: Reset');
   }
 }

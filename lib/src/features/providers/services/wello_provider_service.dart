@@ -1,5 +1,3 @@
-import 'dart:developer';
-
 import 'package:welloo_sdk/src/features/providers/models/provider_metadata.dart';
 import 'package:welloo_sdk/src/features/transactions/domain/entities/transaction_request.dart';
 import 'package:welloo_sdk/src/features/transactions/domain/entities/transaction_result.dart';
@@ -37,7 +35,6 @@ class WelloProviderService extends BaseProviderService {
 
   @override
   Future<TransactionResult> processTransfer(TransferRequest request) async {
-    log('WelloProviderService: Processing transfer for ${request.amount}');
 
     final response = await _apiClient.post(
       url: '$_baseUrl/transfert',
@@ -66,11 +63,6 @@ class WelloProviderService extends BaseProviderService {
       );
     }
 
-    log(
-      'WelloProviderService: Transfer successful, transaction: $transactionReference',
-    );
-
-    // Map API status string to TransactionStatus enum
     final status = _mapStatusToEnum(statusStr);
 
     return TransactionResult(

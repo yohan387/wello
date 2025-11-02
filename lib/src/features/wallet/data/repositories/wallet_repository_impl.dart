@@ -1,4 +1,3 @@
-import 'dart:developer';
 import 'package:welloo_sdk/src/shared/typedefs/result_types.dart';
 import 'package:welloo_sdk/src/shared/data/i_client_local_storage_service.dart';
 import 'package:welloo_sdk/src/features/wallet/data/i_wallet_data_source.dart';
@@ -25,7 +24,6 @@ class WalletRepositoryImpl with BaseRepositoryMixin implements WalletRepository 
   @override
   ResultFuture<Wallet> getBalance() {
     return executeWithConnectionCheck(() async {
-      log('WalletRepositoryImpl: Fetching wallet balance...');
 
       final currentWallet = await _clientStorage.getWallet();
       if (currentWallet == null) {
@@ -42,9 +40,6 @@ class WalletRepositoryImpl with BaseRepositoryMixin implements WalletRepository 
       if (currentClient != null) {
         final updatedClient = currentClient.copyWith(wallet: preservedWallet);
         await _clientStorage.saveClient(updatedClient);
-        log(
-          'WalletRepositoryImpl: Wallet balance updated: ${preservedWallet.solde} FCFA',
-        );
       }
 
       return preservedWallet;

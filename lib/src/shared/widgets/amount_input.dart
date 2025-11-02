@@ -38,7 +38,6 @@ class _AmountInputState extends State<AmountInput> {
   void initState() {
     super.initState();
 
-    // Format initial amount with spaces if provided
     String initialText = '';
     if (widget.initialAmount != null) {
       initialText = _formatAmountForDisplay(widget.initialAmount!);
@@ -51,14 +50,12 @@ class _AmountInputState extends State<AmountInput> {
   void didUpdateWidget(AmountInput oldWidget) {
     super.didUpdateWidget(oldWidget);
 
-    // Update text controller if initialAmount changed from outside
     if (widget.initialAmount != oldWidget.initialAmount) {
       String newText = '';
       if (widget.initialAmount != null) {
         newText = _formatAmountForDisplay(widget.initialAmount!);
       }
 
-      // Only update if text actually changed to avoid cursor jumping
       if (_controller.text != newText) {
         _controller.text = newText;
       }
@@ -106,7 +103,6 @@ class _AmountInputState extends State<AmountInput> {
           ],
           onChanged: (value) {
             if (value.isNotEmpty) {
-              // Remove spaces before converting to number
               final cleanValue = value.replaceAll(' ', '');
               if (cleanValue.isNotEmpty) {
                 final amountInFcfa = int.parse(cleanValue);
@@ -146,36 +142,29 @@ class _AmountInputFormatter extends TextInputFormatter {
     TextEditingValue oldValue,
     TextEditingValue newValue,
   ) {
-    // Allow empty field
     if (newValue.text.isEmpty) {
       return newValue;
     }
 
-    // Remove all non-digit characters
     final digitsOnly = newValue.text.replaceAll(RegExp(r'[^\d]'), '');
 
     if (digitsOnly.isEmpty) {
       return const TextEditingValue();
     }
 
-    // Parse and check against max
     final amount = int.tryParse(digitsOnly);
     if (amount == null || amount > maxAmount) {
       return oldValue;
     }
 
-    // Format with spaces: 1000000 -> 1 000 000
     final formatted = _formatWithSpaces(digitsOnly);
 
-    // Calculate new cursor position
     final oldSpaceCount = oldValue.text.split('').where((c) => c == ' ').length;
     final newSpaceCount = formatted.split('').where((c) => c == ' ').length;
 
-    // Adjust cursor position based on spaces added/removed
     var newOffset =
         newValue.selection.baseOffset + (newSpaceCount - oldSpaceCount);
 
-    // Make sure cursor position is valid
     if (newOffset < 0) newOffset = 0;
     if (newOffset > formatted.length) newOffset = formatted.length;
 

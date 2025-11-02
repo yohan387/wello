@@ -32,14 +32,12 @@ class WalletCubit extends Cubit<WalletState> {
 
   /// Rafraîchit le wallet depuis l'API
   Future<void> refreshWallet() async {
-    // Garder l'ancien état pendant le refresh si possible
     final currentState = state;
 
     final result = await _refreshWallet();
 
     result.fold(
       (failure) {
-        // Si erreur, retourner à l'ancien état si c'était un WalletLoaded
         if (currentState is WalletLoaded) {
           emit(currentState);
         } else {

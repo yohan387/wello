@@ -8,10 +8,8 @@ import 'dart:convert';
 /// et permet de vérifier si une clé a déjà été utilisée pour éviter
 /// les doubles transactions.
 class IdempotencyService {
-  // Cache des clés utilisées avec leur timestamp
   final Map<String, DateTime> _usedKeys = {};
 
-  // Durée de rétention des clés en cache (par défaut 24h)
   final Duration _retentionDuration;
 
   IdempotencyService({Duration retentionDuration = const Duration(hours: 24)})
@@ -33,10 +31,8 @@ class IdempotencyService {
     final contentHash = _computeHash(requestData);
     final key = '${prefix}_${contentHash}_$timestamp';
 
-    // Enregistre la clé comme utilisée
     _usedKeys[key] = DateTime.now();
 
-    // Nettoie les anciennes clés si nécessaire
     _cleanupOldKeys();
 
     return key;
@@ -85,13 +81,11 @@ class IdempotencyService {
 
   /// Calcule un hash SHA256 des données de la requête
   String _computeHash(Map<String, dynamic> data) {
-    // Trie les clés pour garantir un hash consistant
     final sortedData = SplayTreeMap<String, dynamic>.from(data);
     final jsonString = json.encode(sortedData);
     final bytes = utf8.encode(jsonString);
     final digest = sha256.convert(bytes);
 
-    // Retourne les 12 premiers caractères du hash (suffisant pour l'unicité)
     return digest.toString().substring(0, 12);
   }
 

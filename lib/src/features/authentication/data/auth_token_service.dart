@@ -1,5 +1,4 @@
 import 'dart:convert';
-import 'dart:developer';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:welloo_sdk/src/shared/errors/app_exceptions.dart';
@@ -25,7 +24,6 @@ class AuthTokenService implements IAuthTokenService {
       final token = _prefs.getString(_keyAccessToken);
 
       if (token == null || token.isEmpty) {
-        log('AuthTokenService: No access token found');
         throw const AuthenticationException(
           message: 'Aucun token d\'accès trouvé',
           context: 'AuthTokenService.getAccessToken',
@@ -36,7 +34,6 @@ class AuthTokenService implements IAuthTokenService {
     } catch (e, stackTrace) {
       if (e is AuthenticationException) rethrow;
 
-      log('AuthTokenService: Error getting access token: $e');
       throw CacheException(
         message: 'Erreur lors de la récupération du token',
         error: e,
@@ -52,13 +49,10 @@ class AuthTokenService implements IAuthTokenService {
       final refreshToken = _prefs.getString(_keyRefreshToken);
 
       if (refreshToken == null || refreshToken.isEmpty) {
-        log('AuthTokenService: No refresh token found');
         return false;
       }
 
-      log('AuthTokenService: Refreshing tokens...');
 
-      // Appel à l'API de refresh
       final response = await _httpClient.get(
         Uri.parse('$_baseUrl/api/refresh_token/$refreshToken'),
       ).timeout(const Duration(seconds: 10));
@@ -70,22 +64,17 @@ class AuthTokenService implements IAuthTokenService {
         final newRefreshToken = data['refresh_token'] as String?;
 
         if (newAccessToken == null || newRefreshToken == null) {
-          log('AuthTokenService: Invalid refresh response format');
           return false;
         }
 
-        // Sauvegarder les nouveaux tokens
         await _prefs.setString(_keyAccessToken, newAccessToken);
         await _prefs.setString(_keyRefreshToken, newRefreshToken);
 
-        log('AuthTokenService: Tokens refreshed successfully');
         return true;
       } else {
-        log('AuthTokenService: Token refresh failed with status ${response.statusCode}');
         return false;
       }
     } catch (e) {
-      log('AuthTokenService: Error refreshing tokens: $e');
       return false;
     }
   }
@@ -95,7 +84,6 @@ class AuthTokenService implements IAuthTokenService {
     try {
       return _prefs.getString(_keyRefreshToken);
     } catch (e, stackTrace) {
-      log('AuthTokenService: Error getting refresh token: $e');
       throw CacheException(
         message: 'Erreur lors de la récupération du refresh token',
         error: e,
@@ -109,9 +97,7 @@ class AuthTokenService implements IAuthTokenService {
   Future<void> updateAccessToken(String newAccessToken) async {
     try {
       await _prefs.setString(_keyAccessToken, newAccessToken);
-      log('AuthTokenService: Access token updated');
     } catch (e, stackTrace) {
-      log('AuthTokenService: Error updating access token: $e');
       throw CacheException(
         message: 'Erreur lors de la mise à jour du token',
         error: e,
@@ -126,9 +112,7 @@ class AuthTokenService implements IAuthTokenService {
     try {
       await _prefs.setString(_keyAccessToken, accessToken);
       await _prefs.setString(_keyRefreshToken, refreshToken);
-      log('AuthTokenService: Tokens saved');
     } catch (e, stackTrace) {
-      log('AuthTokenService: Error saving tokens: $e');
       throw CacheException(
         message: 'Erreur lors de la sauvegarde des tokens',
         error: e,
@@ -143,9 +127,7 @@ class AuthTokenService implements IAuthTokenService {
     try {
       await _prefs.remove(_keyAccessToken);
       await _prefs.remove(_keyRefreshToken);
-      log('AuthTokenService: Tokens cleared');
     } catch (e, stackTrace) {
-      log('AuthTokenService: Error clearing tokens: $e');
       throw CacheException(
         message: 'Erreur lors de la suppression des tokens',
         error: e,

@@ -10,7 +10,6 @@ import 'package:welloo_sdk/src/features/contacts/presentation/cubit/contacts_cub
 /// Contacts feature dependency injection
 class ContactsInjection {
   static void init(GetIt sl) {
-    // Cubit (Factory - nouvelle instance à chaque fois)
     sl.registerFactory(
       () => ContactsCubit(
         repository: sl<ContactRepository>(),
@@ -19,7 +18,6 @@ class ContactsInjection {
       ),
     );
 
-    // UseCases
     sl.registerLazySingleton(
       () => GetContactsUseCase(sl<ContactRepository>()),
     );
@@ -28,7 +26,6 @@ class ContactsInjection {
       () => SearchContactsUseCase(),
     );
 
-    // Data sources
     sl.registerLazySingleton<ContactLocalDataSource>(
       () => ContactLocalDataSource(),
     );
@@ -37,7 +34,6 @@ class ContactsInjection {
       () => ContactRemoteDataSource(apiClient: sl()),
     );
 
-    // Repository
     sl.registerLazySingleton<ContactRepository>(
       () => ContactRepositoryImpl(
         localDataSource: sl<ContactLocalDataSource>(),

@@ -40,7 +40,6 @@ class _ContactSelectionBottomSheetState
   @override
   void initState() {
     super.initState();
-    // Initialize cubit when bottom sheet opens
     widget.cubit.initialize();
   }
 
@@ -317,8 +316,6 @@ class _ContactSelectionBottomSheetState
           child: SafeArea(
             child: ElevatedButton(
               onPressed: () {
-                // Always allow validation, even with 0 contacts
-                // This allows users to clear their selection
                 Navigator.pop(context, widget.cubit.selectedContacts);
               },
               style: ElevatedButton.styleFrom(

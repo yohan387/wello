@@ -40,7 +40,6 @@ class AuthCubit extends Cubit<AuthState> {
       (failure) => emit(Unauthenticated()),
       (isRegistered) async {
         if (isRegistered) {
-          // Récupérer les informations du client
           final clientResult = await _getCurrentClient();
           clientResult.fold(
             (failure) => emit(Unauthenticated()),
@@ -96,7 +95,6 @@ class AuthCubit extends Cubit<AuthState> {
 
     result.fold(
       (failure) {
-        // Si le client n'est plus trouvé, déconnecter
         emit(Unauthenticated());
       },
       (client) => emit(Authenticated(client)),

@@ -1,4 +1,3 @@
-import 'dart:developer';
 import 'package:flutter/material.dart';
 import 'package:welloo_sdk/welloo_sdk.dart';
 
@@ -31,7 +30,6 @@ class DemoWello extends StatefulWidget {
 class _DemoWelloState extends State<DemoWello> {
   final _sdk = WellooSdk();
 
-  // Sample tokens for testing
   final _accessToken =
       "eyJhbGciOiJSUzI1NiIsInR5cCIgOiAiSldUIiwia2lkIiA6ICJ3V1BYTi1wZXc0a2l1T0Y2SDBQaHBuUF96UUFrU3dMZVB3c1pfU0tfbWhnIn0.eyJleHAiOjE3NjIwOTk2ODcsImlhdCI6MTc2MjA5Nzg4NywianRpIjoib25ydHJvOmNiZjZmMTNkLTAyZjgtNDAyNS04ZTZjLTJmYTU3MGM3OGJiYiIsImlzcyI6Imh0dHBzOi8vYXV0aC1kZXYuZmluYXBheS5uZXQvcmVhbG1zL2ZpbmFwYXkiLCJhdWQiOiJhY2NvdW50Iiwic3ViIjoiMTZjYjYzMGMtMmNjNi00MWMwLThkZDMtNDkwYTBkMWQ4MTY1IiwidHlwIjoiQmVhcmVyIiwiYXpwIjoiZmluYXBheS1hcGkiLCJzaWQiOiIyNmVlN2ZhMi05NmFhLTQ5ODAtOWEwYy1iMjY1M2U4NGY1ZWUiLCJhY3IiOiIxIiwiYWxsb3dlZC1vcmlnaW5zIjpbIi8qIl0sInJlYWxtX2FjY2VzcyI6eyJyb2xlcyI6WyJkZWZhdWx0LXJvbGVzLWZpbmFwYXkiLCJvZmZsaW5lX2FjY2VzcyIsImRlbGV0ZV9zZXJ2aWNlIiwidW1hX2F1dGhvcml6YXRpb24iXX0sInJlc291cmNlX2FjY2VzcyI6eyJhY2NvdW50Ijp7InJvbGVzIjpbIm1hbmFnZS1hY2NvdW50IiwibWFuYWdlLWFjY291bnQtbGlua3MiLCJ2aWV3LXByb2ZpbGUiXX19LCJzY29wZSI6Im9wZW5pZCBwcm9maWxlIGVtYWlsIiwicGluX2NoYW5nZSI6ZmFsc2UsImVtYWlsX3ZlcmlmaWVkIjpmYWxzZSwiaWRfbWFyY2hhbmQiOiI2ODM2ZjUxZjE3ODBkZWExYmFiYTRjMzgiLCJncm91cHMiOlsiY2xpZW50Il0sInByZWZlcnJlZF91c2VybmFtZSI6IjA1NjQyNTY4NjQifQ.HGa9yMv19MnqF6CXXjWrOan79nO8FvJJXqb4mtTd1h-kxTkdABrwbNabaNfH9Y4RyD2RuxC4FwxH6aKQ8i599OCrn5P3a37nAAKPDJeRaO4RpfzdEwLtGtPEAyCabCELHKyFbdlhOv-Rm0sSppcVzrAVu6F2WKBLGQMKfCr0QTrANLnSBoRBbtPjdIDp3ZhrUsxjmchSP0fYvMA0rLgur6DvWTqBZ1icwbLhC5J8qj73wz5MrBKq7CeUy8Cg6gX4VKWZwdsaL_ZUGTSZP1qPKxBVdUmBoSv-Kf8cbgdCa8qTfBl5SGRq8B0ZcjQWCZrSuGP8snDvPNiMnG1OR_yTbA";
   final _refreshToken =
@@ -58,7 +56,6 @@ class _DemoWelloState extends State<DemoWello> {
 
   Future<void> _handleRegister() async {
     try {
-      log("Registering client...");
       final result = await _sdk.registerClient(
         accessToken: _accessToken,
         refreshToken: _refreshToken,
@@ -77,7 +74,6 @@ class _DemoWelloState extends State<DemoWello> {
         );
       }
     } catch (e) {
-      log("Error during registration: $e");
       if (!mounted) return;
       ScaffoldMessenger.of(
         context,
@@ -94,16 +90,13 @@ class _DemoWelloState extends State<DemoWello> {
     }
 
     try {
-      log("Starting deposit transaction...");
       final result = await _sdk.initDeposit(context: context);
-      log("Deposit result: ${result.status}");
 
       if (!mounted) return;
       ScaffoldMessenger.of(
         context,
       ).showSnackBar(SnackBar(content: Text('Deposit: ${result.status}')));
     } catch (e) {
-      log("Error during deposit: $e");
       if (!mounted) return;
       ScaffoldMessenger.of(
         context,
@@ -111,7 +104,6 @@ class _DemoWelloState extends State<DemoWello> {
     }
   }
 
-  // Withdraw functionality has been removed from the SDK
 
   Future<void> _handlePayment() async {
     if (!_isRegistered) {
@@ -122,19 +114,16 @@ class _DemoWelloState extends State<DemoWello> {
     }
 
     try {
-      log("Starting payment transaction...");
       final result = await _sdk.initPayment(
         context: context,
         merchantId: 'MERCHANT_123', // Example merchant ID
       );
-      log("Payment result: ${result.status}");
 
       if (!mounted) return;
       ScaffoldMessenger.of(
         context,
       ).showSnackBar(SnackBar(content: Text('Payment: ${result.status}')));
     } catch (e) {
-      log("Error during payment: $e");
       if (!mounted) return;
       ScaffoldMessenger.of(
         context,
@@ -151,16 +140,13 @@ class _DemoWelloState extends State<DemoWello> {
     }
 
     try {
-      log("Starting transfer transaction...");
       final result = await _sdk.initTransfer(context: context);
-      log("Transfer result: ${result.status}");
 
       if (!mounted) return;
       ScaffoldMessenger.of(
         context,
       ).showSnackBar(SnackBar(content: Text('Transfer: ${result.status}')));
     } catch (e) {
-      log("Error during transfer: $e");
       if (!mounted) return;
       ScaffoldMessenger.of(
         context,
@@ -177,7 +163,6 @@ class _DemoWelloState extends State<DemoWello> {
         context,
       ).showSnackBar(const SnackBar(content: Text('Logged out')));
     } catch (e) {
-      log("Error during logout: $e");
     }
   }
 

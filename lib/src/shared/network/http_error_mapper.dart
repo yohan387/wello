@@ -133,7 +133,6 @@ class HttpErrorMapper {
       final jsonResponse = json.decode(utf8.decode(response.bodyBytes));
 
       if (jsonResponse is Map<String, dynamic>) {
-        // Essaie différentes clés communes pour les messages d'erreur
         return jsonResponse['message'] as String? ??
             jsonResponse['error'] as String? ??
             jsonResponse['description'] as String? ??
@@ -143,7 +142,6 @@ class HttpErrorMapper {
 
       return null;
     } catch (e) {
-      // Si impossible de parser, retourne null
       return null;
     }
   }

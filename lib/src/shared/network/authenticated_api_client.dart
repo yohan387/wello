@@ -1,4 +1,3 @@
-import 'dart:developer';
 import 'package:welloo_sdk/src/shared/network/api_client.dart';
 import 'package:welloo_sdk/src/shared/network/api_response.dart';
 import 'package:welloo_sdk/src/shared/data/i_auth_token_service.dart';
@@ -26,14 +25,11 @@ class AuthenticatedApiClient {
     Future<ApiResponse> Function(String token) request,
     String context,
   ) async {
-    // Récupérer le token actuel
     final token = await _tokenService.getAccessToken();
 
     try {
-      // Première tentative avec le token actuel
       return await request(token);
     } on ServerException catch (e) {
-      // Détecter si c'est une erreur d'authentification (401/403)
       final isAuthError = e.message.toLowerCase().contains('401') ||
           e.message.toLowerCase().contains('403') ||
           e.message.toLowerCase().contains('non autorisé') ||
@@ -41,18 +37,13 @@ class AuthenticatedApiClient {
           e.message.toLowerCase().contains('accès non autorisé');
 
       if (isAuthError) {
-        log('AuthenticatedApiClient: Detected auth error (401/403), attempting token refresh...');
 
-        // Tenter de rafraîchir le token
         final refreshed = await _tokenService.refreshTokens();
 
         if (refreshed) {
-          // Récupérer le nouveau token et rejouer la requête
           final newToken = await _tokenService.getAccessToken();
-          log('AuthenticatedApiClient: Token refreshed, retrying request');
           return await request(newToken);
         } else {
-          log('AuthenticatedApiClient: Token refresh failed, session expired');
           throw const AuthenticationException(
             message: 'Session expirée. Veuillez vous reconnecter',
             context: 'AuthenticatedApiClient.tokenRefreshFailed',
@@ -60,7 +51,6 @@ class AuthenticatedApiClient {
         }
       }
 
-      // Autre erreur serveur, propager
       rethrow;
     }
   }

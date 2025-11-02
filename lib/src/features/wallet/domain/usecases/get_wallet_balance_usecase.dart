@@ -13,10 +13,8 @@ class GetWalletBalanceUseCase {
 
   ResultFuture<Wallet> call({bool forceRefresh = false}) {
     if (forceRefresh) {
-      // Forcer le refresh depuis l'API
       return _repository.getBalance();
     } else {
-      // Retourner le wallet en cache
       return _repository.getCurrentWallet();
     }
   }

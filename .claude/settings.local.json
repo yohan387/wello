@@ -23,7 +23,14 @@
       "Bash(ls:*)",
       "Bash(done)",
       "Bash(for dir in ./lib/src/features/*/)",
-      "Bash(dart analyze:*)"
+      "Bash(dart analyze:*)",
+      "Bash(python clean_logs.py:*)",
+      "Bash(python3:*)",
+      "Bash(node clean_logs.js:*)",
+      "Bash(node clean_logs_v2.js:*)",
+      "Bash(node clean_multiline_logs.js:*)",
+      "Bash(del clean_logs.py clean_logs.js clean_logs_v2.js clean_multiline_logs.js)",
+      "Bash(awk '{sum_add+=$1; sum_del+=$2; files++; printf \"\"\"\"  %-60s %3d lignes supprimées\\n\"\"\"\", $3, $2} END {printf \"\"\"\"\\nTotal: %d fichiers modifiés, %d lignes supprimées\\n\"\"\"\", files, sum_del}')"
     ],
     "deny": [],
     "ask": []

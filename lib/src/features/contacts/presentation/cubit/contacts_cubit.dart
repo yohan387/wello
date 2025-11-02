@@ -1,4 +1,3 @@
-import 'dart:developer';
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
 import 'package:welloo_sdk/src/features/contacts/domain/entities/contact.dart';
@@ -36,7 +35,6 @@ class ContactsCubit extends Cubit<ContactsState> {
 
     permissionResult.fold(
       (failure) {
-        log('ContactsCubit: Error checking permission: $failure');
         emit(ContactsError('Failed to check permission: ${failure.userMessage}'));
       },
       (hasPermission) async {
@@ -58,7 +56,6 @@ class ContactsCubit extends Cubit<ContactsState> {
 
     requestResult.fold(
       (failure) {
-        log('ContactsCubit: Error requesting permission: $failure');
         emit(ContactsError('Failed to request permission: ${failure.userMessage}'));
       },
       (granted) async {
@@ -81,13 +78,11 @@ class ContactsCubit extends Cubit<ContactsState> {
 
     contactsResult.fold(
       (failure) {
-        log('ContactsCubit: Error loading contacts: $failure');
         emit(ContactsError('Failed to load contacts: ${failure.userMessage}'));
       },
       (contacts) {
         _allContacts = contacts;
 
-        // Trier les contacts alphabétiquement par nom
         _allContacts.sort(
           (a, b) =>
               a.displayName.toLowerCase().compareTo(b.displayName.toLowerCase()),
@@ -95,7 +90,6 @@ class ContactsCubit extends Cubit<ContactsState> {
 
         _applySearch();
 
-        log('ContactsCubit: Loaded ${_allContacts.length} contacts');
       },
     );
   }
@@ -113,7 +107,6 @@ class ContactsCubit extends Cubit<ContactsState> {
       allContacts: _allContacts,
     );
 
-    // Préserver la sélection si on est déjà en état ContactsLoaded
     final currentSelection = state is ContactsLoaded
         ? (state as ContactsLoaded).selectedContacts
         : <Contact>{};
@@ -138,8 +131,6 @@ class ContactsCubit extends Cubit<ContactsState> {
       } else {
         newSelection.add(contact);
       }
-
-      log('ContactsCubit: ${newSelection.length} contacts selected');
 
       emit(currentState.copyWith(selectedContacts: newSelection));
     }
@@ -174,7 +165,6 @@ class ContactsCubit extends Cubit<ContactsState> {
     if (state is ContactsLoaded) {
       final currentState = state as ContactsLoaded;
       emit(currentState.copyWith(selectedContacts: {}));
-      log('ContactsCubit: Selection cleared');
     }
   }
 
@@ -183,6 +173,5 @@ class ContactsCubit extends Cubit<ContactsState> {
     _allContacts = [];
     _searchQuery = '';
     emit(ContactsInitial());
-    log('ContactsCubit: Reset');
   }
 }

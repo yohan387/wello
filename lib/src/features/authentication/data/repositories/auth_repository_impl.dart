@@ -1,4 +1,3 @@
-import 'dart:developer';
 import 'package:welloo_sdk/src/shared/typedefs/result_types.dart';
 import 'package:welloo_sdk/src/shared/data/i_auth_token_service.dart';
 import 'package:welloo_sdk/src/features/authentication/data/i_authentication_data_source.dart';
@@ -36,19 +35,13 @@ class AuthRepositoryImpl with BaseRepositoryMixin implements AuthRepository {
     required String refreshToken,
   }) {
     return executeWithConnectionCheck(() async {
-      log('AuthRepositoryImpl: Registering client...');
 
       try {
         final client = await _remoteDataSource.getUserInfo(accessToken);
         await _tokenService.saveTokens(accessToken, refreshToken);
         await _clientStorage.saveClient(client);
-
-        log(
-          'AuthRepositoryImpl: Client registered successfully (${client.fullName})',
-        );
         return client;
       } catch (e) {
-        // Cleanup on any error
         await _cleanupFailedRegistration();
         rethrow;
       }
@@ -58,10 +51,8 @@ class AuthRepositoryImpl with BaseRepositoryMixin implements AuthRepository {
   @override
   ResultVoid logout() {
     return executeWithFailureHandling(() async {
-      log('AuthRepositoryImpl: Logging out...');
       await _tokenService.clearTokens();
       await _clientStorage.clear();
-      log('AuthRepositoryImpl: User logged out');
     });
   }
 
@@ -100,7 +91,6 @@ class AuthRepositoryImpl with BaseRepositoryMixin implements AuthRepository {
       await _tokenService.clearTokens();
       await _clientStorage.clear();
     } catch (e) {
-      log('AuthRepositoryImpl: Error during cleanup: $e');
     }
   }
 }

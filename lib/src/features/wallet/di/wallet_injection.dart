@@ -13,7 +13,6 @@ import 'package:welloo_sdk/src/shared/config/sdk_config.dart';
 
 class WalletInjection {
   static void init(GetIt sl) {
-    // Cubit (Factory - nouvelle instance à chaque fois)
     sl.registerFactory(
       () => WalletCubit(
         getBalance: sl<GetWalletBalanceUseCase>(),
@@ -21,7 +20,6 @@ class WalletInjection {
       ),
     );
 
-    // UseCases
     sl.registerLazySingleton(
       () => GetWalletBalanceUseCase(sl<domain.WalletRepository>()),
     );
@@ -30,7 +28,6 @@ class WalletInjection {
       () => RefreshWalletUseCase(sl<domain.WalletRepository>()),
     );
 
-    // Repository (New Clean Architecture)
     sl.registerLazySingleton<domain.WalletRepository>(
       () => WalletRepositoryImpl(
         dataSource: sl<IWalletDataSource>(),
@@ -39,7 +36,6 @@ class WalletInjection {
       ),
     );
 
-    // DataSources
     sl.registerSingleton<IWalletDataSource>(
       SdkConfig.mockMode
           ? MockWalletRemoteDataSource()

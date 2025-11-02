@@ -10,10 +10,8 @@ extension AmountFormatting on int {
   /// - 10000000 cents (100000 FCFA) -> "100 000"
   /// - 100000000 cents (1000000 FCFA) -> "1 000 000"
   String formatAmount() {
-    // Convert from cents to FCFA
     final amountInFcfa = this ~/ 100;
 
-    // Convert to string and add spaces every 3 digits from right
     final amountStr = amountInFcfa.toString();
     final buffer = StringBuffer();
 
@@ -40,7 +38,6 @@ extension AmountFormatting on int {
       return formatAmount();
     }
 
-    // Format with decimals
     final wholePart = amountInFcfa.truncate();
     final decimalPart = ((amountInFcfa - wholePart) * 100).round();
 
@@ -57,14 +54,12 @@ extension PhoneNumberFormatting on String {
   /// - "7712345678" -> "77 12 34 56 78"
   /// - "77123456789" -> "77 12 34 56 789"
   String formatPhoneNumber() {
-    // Remove any existing spaces or special characters
     final cleaned = replaceAll(RegExp(r'[^\d]'), '');
 
     if (cleaned.isEmpty) return '';
 
     final buffer = StringBuffer();
 
-    // Format: xx xx xx xx xx
     for (int i = 0; i < cleaned.length; i++) {
       if (i > 0 && i % 2 == 0) {
         buffer.write(' ');
@@ -94,12 +89,10 @@ extension DoubleAmountFormatting on double {
     final isWholeNumber = this == truncateToDouble();
 
     if (isWholeNumber) {
-      // Format as integer
       final wholePart = truncate();
       return (wholePart * 100).formatAmount();
     }
 
-    // Format with decimals
     final wholePart = truncate();
     final decimalPart = ((this - wholePart) * 100).round();
 

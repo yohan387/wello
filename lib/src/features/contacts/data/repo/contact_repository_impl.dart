@@ -55,15 +55,12 @@ class ContactRepositoryImpl with BaseRepositoryMixin implements ContactRepositor
   @override
   ResultFuture<List<Contact>> syncContactsWithBackend(List<Contact> contacts) {
     return executeWithConnectionCheck(() async {
-      // Convert entities to models
       final contactModels = contacts
           .map((contact) => ContactModel.fromEntity(contact))
           .toList();
 
-      // Sync with backend
       final syncedModels = await _remoteDataSource.syncContacts(contactModels);
 
-      // Convert back to entities
       return syncedModels.map((model) => model.toEntity()).toList();
     });
   }
@@ -82,10 +79,8 @@ class ContactRepositoryImpl with BaseRepositoryMixin implements ContactRepositor
   @override
   ResultFuture<List<Contact>> searchContacts(String query) {
     return executeWithFailureHandling(() async {
-      // Get cached contacts
       final cachedContacts = await getCachedContacts();
 
-      // If getting cached contacts failed, return empty list
       return cachedContacts.fold(
         (failure) => <Contact>[],
         (contacts) {

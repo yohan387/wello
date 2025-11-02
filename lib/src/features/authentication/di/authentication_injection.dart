@@ -19,9 +19,7 @@ import 'package:welloo_sdk/src/shared/network/network_info.dart';
 
 class AuthenticationInjection {
   static void init(GetIt sl) {
-    // Note: IAuthTokenService and INetworkInfo are registered in Dependencies._initCore()
 
-    // Cubit (Factory - nouvelle instance à chaque fois)
     sl.registerFactory(
       () => AuthCubit(
         registerClient: sl<RegisterClientUseCase>(),
@@ -31,7 +29,6 @@ class AuthenticationInjection {
       ),
     );
 
-    // UseCases
     sl.registerLazySingleton(
       () => RegisterClientUseCase(sl<domain.AuthRepository>()),
     );
@@ -48,7 +45,6 @@ class AuthenticationInjection {
       () => CheckUserRegisteredUseCase(sl<domain.AuthRepository>()),
     );
 
-    // Repository (New Clean Architecture)
     sl.registerLazySingleton<domain.AuthRepository>(
       () => AuthRepositoryImpl(
         clientStorage: sl<IClientLocalStorageService>(),
@@ -58,7 +54,6 @@ class AuthenticationInjection {
       ),
     );
 
-    // DataSources
     sl.registerSingleton<IClientLocalStorageService>(
       ClientLocalStorageService(prefs: sl<SharedPreferences>()),
     );

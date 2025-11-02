@@ -1,5 +1,4 @@
 import 'dart:convert';
-import 'dart:developer';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:welloo_sdk/src/shared/errors/app_exceptions.dart';
 import 'package:welloo_sdk/src/shared/data/i_client_local_storage_service.dart';
@@ -19,9 +18,7 @@ class ClientLocalStorageService implements IClientLocalStorageService {
     try {
       final jsonString = json.encode(client.toJson());
       await _prefs.setString(_keyClient, jsonString);
-      log('ClientLocalStorage: Client saved (${client.fullName})');
     } catch (e, stackTrace) {
-      log('ClientLocalStorage: Error saving client: $e');
       throw CacheException(
         message: 'Erreur lors de la sauvegarde du client',
         error: e,
@@ -45,7 +42,6 @@ class ClientLocalStorageService implements IClientLocalStorageService {
         wallet: Wallet.fromJson(jsonData['wallet'] as Map<String, dynamic>),
       );
     } catch (e, stackTrace) {
-      log('ClientLocalStorage: Error parsing client: $e');
       throw CacheException(
         message: 'Erreur lors de la récupération du client',
         error: e,
@@ -61,7 +57,6 @@ class ClientLocalStorageService implements IClientLocalStorageService {
       final client = await getClient();
       return client?.wallet;
     } catch (e, stackTrace) {
-      log('ClientLocalStorage: Error getting wallet: $e');
       throw CacheException(
         message: 'Erreur lors de la récupération du wallet',
         error: e,
@@ -77,7 +72,6 @@ class ClientLocalStorageService implements IClientLocalStorageService {
       final client = await getClient();
       return client != null;
     } catch (e) {
-      log('ClientLocalStorage: Error checking registration: $e');
       return false;
     }
   }
@@ -86,9 +80,7 @@ class ClientLocalStorageService implements IClientLocalStorageService {
   Future<void> clear() async {
     try {
       await _prefs.remove(_keyClient);
-      log('ClientLocalStorage: Client data cleared');
     } catch (e, stackTrace) {
-      log('ClientLocalStorage: Error clearing client data: $e');
       throw CacheException(
         message: 'Erreur lors de la suppression des données client',
         error: e,

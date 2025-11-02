@@ -1,4 +1,3 @@
-import 'dart:developer';
 import 'dart:math' as math;
 import 'package:welloo_sdk/src/shared/network/api_response.dart';
 import 'package:welloo_sdk/src/shared/errors/app_exceptions.dart';
@@ -17,7 +16,6 @@ class MockApiClient {
        _minDelaySeconds = minDelaySeconds,
        _maxDelaySeconds = maxDelaySeconds;
 
-  // ========== Mock HTTP Methods ==========
 
   Future<ApiResponse> post({
     required String url,
@@ -67,7 +65,6 @@ class MockApiClient {
     return _simulateApiCall(method: 'DELETE', url: url, context: context);
   }
 
-  // ========== Simulation Logic ==========
 
   Future<ApiResponse> _simulateApiCall({
     required String method,
@@ -79,9 +76,7 @@ class MockApiClient {
         _minDelaySeconds +
         _random.nextInt(_maxDelaySeconds - _minDelaySeconds + 1);
 
-    log('MockApiClient: [$method] $url - Starting (delay: ${delaySeconds}s)');
     if (body != null) {
-      log('MockApiClient: Request body: $body');
     }
 
     await Future.delayed(Duration(seconds: delaySeconds));
@@ -89,7 +84,6 @@ class MockApiClient {
     final shouldFail = _random.nextDouble() < _failureRate;
 
     if (shouldFail) {
-      log('MockApiClient: [$method] $url - FAILED after ${delaySeconds}s');
       throw ServerException(
         message: 'Mock API Error',
         error: 'Simulated failure: Insufficient balance or network error',
@@ -98,8 +92,6 @@ class MockApiClient {
     }
 
     final mockData = _generateMockResponse(url, body);
-    log('MockApiClient: [$method] $url - SUCCESS after ${delaySeconds}s');
-    log('MockApiClient: Response: $mockData');
 
     return ApiResponse(
       statusCode: 200,
@@ -108,7 +100,6 @@ class MockApiClient {
     );
   }
 
-  // ========== Mock Response Generation ==========
 
   Map<String, dynamic> _generateMockResponse(
     String url,

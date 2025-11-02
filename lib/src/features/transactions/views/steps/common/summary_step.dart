@@ -25,7 +25,6 @@ class SummaryStep extends StatelessWidget {
         return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // Header
         Text(
           'Vérifiez les détails de votre transaction',
           style: TextStyle(
@@ -36,7 +35,6 @@ class SummaryStep extends StatelessWidget {
         ),
         const SizedBox(height: 24),
 
-        // Provider info
         _buildSectionCard(
           title: 'Fournisseur',
           icon: Icons.business,
@@ -45,7 +43,6 @@ class SummaryStep extends StatelessWidget {
 
         const SizedBox(height: 16),
 
-        // Recipients info
         _buildSectionCard(
           title: hasMultipleContacts ? 'Destinataires' : 'Destinataire',
           icon: Icons.people,
@@ -122,14 +119,12 @@ class SummaryStep extends StatelessWidget {
 
         const SizedBox(height: 16),
 
-        // Cost summary
         if (provider != null) ...[
           _buildCostSummaryCard(provider, hasMultipleContacts, state),
         ],
 
         const SizedBox(height: 24),
 
-        // Confirm button
         SizedBox(
           width: double.infinity,
           child: ElevatedButton.icon(
