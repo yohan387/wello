@@ -1,5 +1,6 @@
 import 'dart:developer';
 
+import 'package:uuid/uuid.dart';
 import 'package:welloo_sdk/src/features/providers/models/provider_metadata.dart';
 import 'package:welloo_sdk/src/features/transactions/domain/entities/transaction_request.dart';
 import 'package:welloo_sdk/src/features/transactions/domain/entities/transaction_result.dart';
@@ -38,15 +39,19 @@ class WaveProviderService extends BaseProviderService {
   Future<DepositResult> processDeposit(DepositRequest request) async {
     log('WaveProviderService: Processing deposit for ${request.amount}');
 
+    final idempotencyKey = generateSimpleIdempotencyKey();
+    log('WaveProviderService: Using idempotency key: $idempotencyKey');
+
     final response = await _apiClient.post(
       url: '$_baseUrl/deposit',
+      additionalHeaders: {'Idempotency-Key': idempotencyKey},
       body: {
         'wallet': request.senderPhoneNumber,
         'operator': 'wave-ci',
         'restrict_payer_mobile': '+225${request.receiverPhoneNumber}',
         'montant_a_debiter_operateur': request.amount,
-        'error_url': '',
-        'success_url': '',
+        // 'error_url': '',
+        // 'success_url': '',
       },
       context: 'Wave deposit',
     );
@@ -189,11 +194,15 @@ class WaveProviderService extends BaseProviderService {
 
         // If not terminal and not the last retry, wait before next attempt
         if (i < maxRetries - 1) {
-          log('WaveProviderService: Transaction still ${result.status}, waiting ${retryDelay.inSeconds}s');
+          log(
+            'WaveProviderService: Transaction still ${result.status}, waiting ${retryDelay.inSeconds}s',
+          );
           await Future.delayed(retryDelay);
         } else {
           // Last retry and still not terminal
-          log('WaveProviderService: Max retries reached, returning current status');
+          log(
+            'WaveProviderService: Max retries reached, returning current status',
+          );
           return result;
         }
       } catch (e) {
@@ -236,4 +245,9 @@ class WaveProviderService extends BaseProviderService {
         return TransactionStatus.pending;
     }
   }
+}
+
+String generateSimpleIdempotencyKey() {
+  var uuid = const Uuid();
+  return uuid.v4();
 }

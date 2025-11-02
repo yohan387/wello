@@ -1,16 +1,27 @@
 import 'package:get_it/get_it.dart';
+import 'package:welloo_sdk/src/features/transactions/domain/usecases/process_wave_deposit_usecase.dart';
+import 'package:welloo_sdk/src/features/transactions/controllers/deposit_controller.dart';
+import 'package:welloo_sdk/src/features/providers/services/wave_provider_service.dart';
+import 'package:welloo_sdk/src/shared/repo/provider_repo.dart';
 
 /// Transactions feature dependency injection
 class TransactionsInjection {
   static void init(GetIt sl) {
-    // Currently no dependencies for transactions feature
-    // Add transaction services, repositories, or data sources here as needed
+    // Use cases
+    sl.registerLazySingleton<ProcessWaveDepositUseCase>(
+      () => ProcessWaveDepositUseCase(
+        waveService: sl<WaveProviderService>(),
+      ),
+    );
 
-    // Example for future use:
-    // sl.registerLazySingleton<TransactionRepository>(
-    //   () => TransactionRepositoryImpl(
-    //     dataSource: sl<TransactionDataSource>(),
-    //   ),
-    // );
+    // Controllers
+    // Note: Controllers are typically registered as factories (not singletons)
+    // because they hold state and should be created fresh for each transaction flow
+    sl.registerFactory<DepositController>(
+      () => DepositController(
+        providerRepo: sl<ProviderRepository>(),
+        processWaveDepositUseCase: sl<ProcessWaveDepositUseCase>(),
+      ),
+    );
   }
 }

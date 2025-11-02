@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:welloo_sdk/src/features/transactions/controllers/transaction_controller.dart';
+import 'package:welloo_sdk/src/features/transactions/controllers/deposit_controller.dart';
 import 'package:welloo_sdk/src/features/transactions/domain/entities/transaction_request.dart';
 import 'package:welloo_sdk/src/features/transactions/domain/entities/transaction_result.dart';
 import 'package:welloo_sdk/src/features/transactions/domain/entities/transaction_type.dart';
@@ -20,6 +21,7 @@ import 'package:welloo_sdk/src/features/transactions/views/steps/transfer/transf
 import 'package:welloo_sdk/src/features/transactions/views/steps/transfer/multi_transfer_processing_step.dart';
 import 'package:welloo_sdk/src/shared/entities/transaction_flow_data.dart';
 import 'package:welloo_sdk/src/shared/widgets/currency_text.dart';
+import 'package:welloo_sdk/src/shared/di/dependencies.dart';
 
 /// Generic transaction flow that works for all transaction types
 class TransactionFlow extends StatefulWidget {
@@ -51,11 +53,23 @@ class _TransactionFlowState extends State<TransactionFlow> {
   @override
   void initState() {
     super.initState();
-    _controller = TransactionController(
-      providerRepo: widget.providerRepo,
-      transactionType: widget.transactionType,
-      senderWallet: widget.senderWallet,
-    );
+
+    // Use DepositController for deposits, regular TransactionController for others
+    if (widget.transactionType == TransactionType.deposit) {
+      _controller = sl<DepositController>();
+      // Set the sender wallet if provided
+      if (widget.senderWallet != null) {
+        // Note: DepositController is created fresh via factory, but we can't modify
+        // its senderWallet after creation. This is fine since deposits don't use it.
+      }
+    } else {
+      _controller = TransactionController(
+        providerRepo: widget.providerRepo,
+        transactionType: widget.transactionType,
+        senderWallet: widget.senderWallet,
+      );
+    }
+
     _controller.loadProviders();
   }
 

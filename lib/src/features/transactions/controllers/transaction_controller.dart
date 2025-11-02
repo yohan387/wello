@@ -82,7 +82,7 @@ class TransactionController extends ChangeNotifier {
 
   /// Load providers that support this transaction type
   Future<void> loadProviders() async {
-    _setState(const TransactionLoading());
+    setState(const TransactionLoading());
 
     try {
       log(
@@ -98,24 +98,24 @@ class TransactionController extends ChangeNotifier {
       final providers = _providerRepo.getProvidersFor(_transactionType);
 
       if (providers.isEmpty) {
-        _setState(
+        setState(
           TransactionError(
             'No providers available for ${_transactionType.label}',
           ),
         );
       } else {
         log('TransactionController: Loaded ${providers.length} providers');
-        _setState(TransactionProvidersLoaded(providers));
+        setState(TransactionProvidersLoaded(providers));
       }
     } catch (e) {
       log('TransactionController: Failed to load providers: $e');
-      _setState(TransactionError('Failed to load providers: ${e.toString()}'));
+      setState(TransactionError('Failed to load providers: ${e.toString()}'));
     }
   }
 
   /// Refresh providers from backend (force refresh)
   Future<void> refreshProviders() async {
-    _setState(const TransactionLoading());
+    setState(const TransactionLoading());
 
     try {
       log('TransactionController: Refreshing providers');
@@ -127,18 +127,18 @@ class TransactionController extends ChangeNotifier {
       final providers = _providerRepo.getProvidersFor(_transactionType);
 
       if (providers.isEmpty) {
-        _setState(
+        setState(
           TransactionError(
             'No providers available for ${_transactionType.label}',
           ),
         );
       } else {
         log('TransactionController: Refreshed ${providers.length} providers');
-        _setState(TransactionProvidersLoaded(providers));
+        setState(TransactionProvidersLoaded(providers));
       }
     } catch (e) {
       log('TransactionController: Failed to refresh providers: $e');
-      _setState(
+      setState(
         TransactionError('Failed to refresh providers: ${e.toString()}'),
       );
     }
@@ -146,7 +146,7 @@ class TransactionController extends ChangeNotifier {
 
   /// Process the transaction with collected data
   Future<TransactionResult> process(TransactionRequest request) async {
-    _setState(const TransactionProcessing());
+    setState(const TransactionProcessing());
 
     try {
       log(
@@ -168,12 +168,12 @@ class TransactionController extends ChangeNotifier {
       log(
         'TransactionController: Transaction completed with status ${result.status}',
       );
-      _setState(TransactionSuccess(result));
+      setState(TransactionSuccess(result));
 
       return result;
     } catch (e) {
       log('TransactionController: Transaction failed: $e');
-      _setState(TransactionError('Transaction failed: ${e.toString()}'));
+      setState(TransactionError('Transaction failed: ${e.toString()}'));
       rethrow;
     }
   }
@@ -268,24 +268,24 @@ class TransactionController extends ChangeNotifier {
     additionalData = null;
     _selectedContacts.clear();
     _contactAmounts.clear();
-    _setState(const TransactionInitial());
+    setState(const TransactionInitial());
     log('TransactionController: Reset');
   }
 
   /// Validate collected data
   bool validate() {
     if (selectedProvider == null) {
-      _setState(const TransactionError('Please select a provider'));
+      setState(const TransactionError('Please select a provider'));
       return false;
     }
 
     if (phoneNumber == null || phoneNumber!.isEmpty) {
-      _setState(const TransactionError('Please enter phone number'));
+      setState(const TransactionError('Please enter phone number'));
       return false;
     }
 
     if (amount == null || amount! <= 0) {
-      _setState(const TransactionError('Please enter valid amount'));
+      setState(const TransactionError('Please enter valid amount'));
       return false;
     }
 
@@ -359,10 +359,17 @@ class TransactionController extends ChangeNotifier {
     return 'Solde insuffisant. Solde disponible: ${_senderWallet.solde.toStringAsFixed(0)} F CFA';
   }
 
-  void _setState(TransactionState newState) {
+  /// Set the current state and notify listeners
+  ///
+  /// Protected method that can be accessed by subclasses
+  @protected
+  void setTransactionState(TransactionState newState) {
     _state = newState;
     notifyListeners();
   }
+
+  // Deprecated: Use setTransactionState instead
+  void setState(TransactionState newState) => setTransactionState(newState);
 
   @override
   void dispose() {
