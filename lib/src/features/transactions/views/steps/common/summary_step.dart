@@ -1,22 +1,22 @@
 import 'package:flutter/material.dart';
-import 'package:welloo_sdk/src/features/transactions/controllers/transaction_controller.dart';
+import 'package:welloo_sdk/src/features/transactions/presentation/cubit/transaction_cubit.dart';
 import 'package:welloo_sdk/src/shared/constants/constants.dart';
 
 /// Step for displaying transaction summary before processing
 class SummaryStep extends StatelessWidget {
-  final TransactionController controller;
+  final TransactionCubit cubit;
   final VoidCallback onConfirm;
 
   const SummaryStep({
     super.key,
-    required this.controller,
+    required this.cubit,
     required this.onConfirm,
   });
 
   @override
   Widget build(BuildContext context) {
-    final provider = controller.selectedProvider;
-    final hasMultipleContacts = controller.selectedContacts.length > 1;
+    final provider = cubit.selectedProvider;
+    final hasMultipleContacts = cubit.selectedContacts.length > 1;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -47,21 +47,21 @@ class SummaryStep extends StatelessWidget {
           icon: Icons.people,
           children: [
             if (!hasMultipleContacts) ...[
-              _buildInfoRow('Numéro', controller.phoneNumber ?? '-'),
-              if (controller.amount != null)
+              _buildInfoRow('Numéro', cubit.phoneNumber ?? '-'),
+              if (cubit.amount != null)
                 _buildInfoRow(
                   'Montant',
-                  '${controller.amount!} FCFA',
+                  '${cubit.amount!} FCFA',
                   isBold: true,
                 ),
             ] else ...[
               _buildInfoRow(
                 'Nombre de destinataires',
-                '${controller.selectedContacts.length}',
+                '${cubit.selectedContacts.length}',
               ),
               const SizedBox(height: 12),
-              ...controller.selectedContacts.map((contact) {
-                final amount = controller.getContactAmount(contact.phoneNumber);
+              ...cubit.selectedContacts.map((contact) {
+                final amount = cubit.getContactAmount(contact.phoneNumber);
                 return Padding(
                   padding: const EdgeInsets.only(bottom: 8.0),
                   child: Row(
@@ -185,15 +185,15 @@ class SummaryStep extends StatelessWidget {
     int numberOfRecipients = 1;
 
     if (hasMultipleContacts) {
-      numberOfRecipients = controller.selectedContacts.length;
-      for (final contact in controller.selectedContacts) {
-        final amount = controller.getContactAmount(contact.phoneNumber);
+      numberOfRecipients = cubit.selectedContacts.length;
+      for (final contact in cubit.selectedContacts) {
+        final amount = cubit.getContactAmount(contact.phoneNumber);
         if (amount != null) {
           totalAmount += amount;
         }
       }
     } else {
-      totalAmount = controller.amount ?? 0;
+      totalAmount = cubit.amount ?? 0;
     }
 
     final totalFees = provider.fees * numberOfRecipients;

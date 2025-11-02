@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:welloo_sdk/src/features/authentication/domain/repositories/auth_repository.dart';
 import 'package:welloo_sdk/src/shared/di/dependencies.dart';
 import 'package:welloo_sdk/src/shared/entities/result.dart';
-import 'package:welloo_sdk/src/features/authentication/domain/auth_repository.dart';
 import 'package:welloo_sdk/src/features/transactions/domain/entities/transaction_request.dart';
 import 'package:welloo_sdk/src/features/transactions/domain/entities/transaction_result.dart';
 import 'package:welloo_sdk/src/features/transactions/domain/entities/transaction_type.dart';

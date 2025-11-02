@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:welloo_sdk/src/features/transactions/controllers/transaction_controller.dart';
-import 'package:welloo_sdk/src/features/transactions/controllers/deposit_controller.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:welloo_sdk/src/features/transactions/presentation/cubit/transaction_cubit.dart';
+import 'package:welloo_sdk/src/features/transactions/presentation/cubit/multi_transfer_cubit.dart';
 import 'package:welloo_sdk/src/features/transactions/domain/entities/transaction_request.dart';
 import 'package:welloo_sdk/src/features/transactions/domain/entities/transaction_result.dart';
 import 'package:welloo_sdk/src/features/transactions/domain/entities/transaction_type.dart';
 import 'package:welloo_sdk/src/features/transactions/domain/entities/transfer_recipient.dart';
 import 'package:welloo_sdk/src/features/transactions/domain/entities/multi_transfer_result.dart';
-import 'package:welloo_sdk/src/features/transactions/controllers/multi_transfer_controller.dart';
 import 'package:welloo_sdk/src/shared/repo/provider_repo.dart';
 import 'package:welloo_sdk/src/shared/constants/constants.dart';
 import 'package:welloo_sdk/src/shared/entities/wallet.dart';
@@ -45,8 +45,8 @@ class TransactionFlow extends StatefulWidget {
 }
 
 class _TransactionFlowState extends State<TransactionFlow> {
-  late TransactionController _controller;
-  MultiTransferController? _multiTransferController;
+  late TransactionCubit _cubit;
+  MultiTransferCubit? _multiTransferCubit;
   int _currentStep = 0;
   TransactionRequest? _lastRequest;
 
@@ -54,35 +54,25 @@ class _TransactionFlowState extends State<TransactionFlow> {
   void initState() {
     super.initState();
 
-    // Use DepositController for deposits, regular TransactionController for others
-    if (widget.transactionType == TransactionType.deposit) {
-      _controller = sl<DepositController>();
-      // Set the sender wallet if provided
-      if (widget.senderWallet != null) {
-        // Note: DepositController is created fresh via factory, but we can't modify
-        // its senderWallet after creation. This is fine since deposits don't use it.
-      }
-    } else {
-      _controller = TransactionController(
-        providerRepo: widget.providerRepo,
-        transactionType: widget.transactionType,
-        senderWallet: widget.senderWallet,
-      );
-    }
+    // Create the appropriate cubit
+    _cubit = sl.get<TransactionCubit>(
+      param1: widget.transactionType,
+      param2: widget.senderWallet,
+    );
 
-    _controller.loadProviders();
+    _cubit.loadProviders();
   }
 
   @override
   void dispose() {
-    _controller.dispose();
-    _multiTransferController?.dispose();
+    _cubit.close();
+    _multiTransferCubit?.close();
     super.dispose();
   }
 
   bool get _isMultiTransfer =>
       widget.transactionType == TransactionType.transfer &&
-      _controller.selectedContacts.length > 1;
+      _cubit.selectedContacts.length > 1;
 
   @override
   Widget build(BuildContext context) {
@@ -108,16 +98,15 @@ class _TransactionFlowState extends State<TransactionFlow> {
             onPressed: () => _handleBackNavigation(context),
           ),
         ),
-        body: ListenableBuilder(
-          listenable: _controller,
-          builder: (context, _) {
+        body: BlocBuilder<TransactionCubit, TransactionState>(
+          bloc: _cubit,
+          builder: (context, state) {
             // Show error if occurred
-            if (_controller.state is TransactionError) {
-              final error = _controller.state as TransactionError;
+            if (state is TransactionError) {
               WidgetsBinding.instance.addPostFrameCallback((_) {
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(
-                    content: Text(error.message),
+                    content: Text(state.message),
                     backgroundColor: Colors.red,
                   ),
                 );
@@ -177,19 +166,19 @@ class _TransactionFlowState extends State<TransactionFlow> {
                           fontWeight: FontWeight.bold,
                         ),
                       ),
-                      if (_controller.selectedProvider != null &&
+                      if (_cubit.selectedProvider != null &&
                           _currentStep >= 1)
                         Row(
                           spacing: 4,
                           children: [
                             Image.network(
-                              _controller.selectedProvider!.logoUrl,
+                              _cubit.selectedProvider!.logoUrl,
                               height: 24,
                               width: 24,
                             ),
 
                             Text(
-                              _controller.selectedProvider!.displayName,
+                              _cubit.selectedProvider!.displayName,
                               style: TextStyle(
                                 fontSize: 14,
                                 fontWeight: FontWeight.bold,
@@ -201,7 +190,7 @@ class _TransactionFlowState extends State<TransactionFlow> {
                   ),
 
                   content: ProviderSelectorStep(
-                    controller: _controller,
+                    cubit: _cubit,
                     onProviderSelected: () {
                       // Automatically advance to next step
                       setState(() {
@@ -223,7 +212,7 @@ class _TransactionFlowState extends State<TransactionFlow> {
                           fontWeight: FontWeight.bold,
                         ),
                       ),
-                      if (_controller.phoneNumber != null && _currentStep >= 2)
+                      if (_cubit.phoneNumber != null && _currentStep >= 2)
                         Text(
                           _getPhoneStepSubtitle(),
                           style: TextStyle(
@@ -302,21 +291,21 @@ class _TransactionFlowState extends State<TransactionFlow> {
   String _getPhoneStepSubtitle() {
     // For transfer with multiple recipients
     if (widget.transactionType == TransactionType.transfer &&
-        _controller.additionalData != null &&
-        _controller.additionalData!.isNotEmpty) {
-      final phoneNumbers = _controller.additionalData!.split(',');
+        _cubit.additionalData != null &&
+        _cubit.additionalData!.isNotEmpty) {
+      final phoneNumbers = _cubit.additionalData!.split(',');
       if (phoneNumbers.length > 1) {
         return '${phoneNumbers.length}';
       }
     }
-    return _controller.phoneNumber!.formatPhoneNumber();
+    return _cubit.phoneNumber!.formatPhoneNumber();
   }
 
   Widget _buildPhoneInputStep() {
     // Use RecipientInputStep for transfer (with contact selection)
     if (widget.transactionType == TransactionType.transfer) {
       return RecipientInputStep(
-        controller: _controller,
+        cubit: _cubit,
         label: _getPhoneLabel(),
         hint: _getPhoneHint(),
       );
@@ -324,7 +313,7 @@ class _TransactionFlowState extends State<TransactionFlow> {
 
     // Use standard PhoneInputStep for other transaction types
     return PhoneInputStep(
-      controller: _controller,
+      cubit: _cubit,
       label: _getPhoneLabel(),
       hint: _getPhoneHint(),
     );
@@ -333,24 +322,24 @@ class _TransactionFlowState extends State<TransactionFlow> {
   Widget _buildAmountInputStep() {
     // Use TransferAmountInputStep for transfers (supports multiple recipients)
     if (widget.transactionType == TransactionType.transfer) {
-      return TransferAmountInputStep(controller: _controller);
+      return TransferAmountInputStep(cubit: _cubit);
     }
 
     // Use DepositAmountInputStep for deposits and payments (single amount)
-    return DepositAmountInputStep(controller: _controller);
+    return DepositAmountInputStep(cubit: _cubit);
   }
 
   Widget _buildProcessingStep() {
-    if (_isMultiTransfer && _multiTransferController != null) {
+    if (_isMultiTransfer && _multiTransferCubit != null) {
       return MultiTransferProcessingStep(
-        controller: _multiTransferController!,
+        cubit: _multiTransferCubit!,
         onRetryFailed: _handleRetryFailedTransfers,
         onComplete: _handleComplete,
         onCancel: _handleCancel,
       );
     }
     return ProcessingStep(
-      controller: _controller,
+      cubit: _cubit,
       onRetry: _handleRetrySingleTransaction,
       onComplete: _handleComplete,
       onCancel: _handleCancel,
@@ -359,24 +348,24 @@ class _TransactionFlowState extends State<TransactionFlow> {
 
   bool _shouldShowAmountSubtitle() {
     // For multi-transfer, check if at least one contact has an amount
-    if (_controller.selectedContacts.length > 1) {
-      return _controller.selectedContacts.any((contact) {
-        final amount = _controller.getContactAmount(contact.phoneNumber);
+    if (_cubit.selectedContacts.length > 1) {
+      return _cubit.selectedContacts.any((contact) {
+        final amount = _cubit.getContactAmount(contact.phoneNumber);
         return amount != null && amount > 0;
       });
     }
     // For single transfer, check if amount is set
-    return _controller.amount != null;
+    return _cubit.amount != null;
   }
 
   String? _getAmountStepSubtitle() {
-    if (_controller.selectedContacts.length > 1) {
+    if (_cubit.selectedContacts.length > 1) {
       // Multiple recipients - show total of entered amounts with progress
       int totalAmount = 0;
       int contactsWithAmount = 0;
 
-      for (final contact in _controller.selectedContacts) {
-        final amount = _controller.getContactAmount(contact.phoneNumber);
+      for (final contact in _cubit.selectedContacts) {
+        final amount = _cubit.getContactAmount(contact.phoneNumber);
         if (amount != null && amount > 0) {
           totalAmount += amount;
           contactsWithAmount++;
@@ -390,7 +379,7 @@ class _TransactionFlowState extends State<TransactionFlow> {
 
       // Show total with progress indicator
       final formattedAmount = totalAmount.formatAmount();
-      final totalContacts = _controller.selectedContacts.length;
+      final totalContacts = _cubit.selectedContacts.length;
 
       if (contactsWithAmount == totalContacts) {
         // All amounts entered
@@ -399,8 +388,8 @@ class _TransactionFlowState extends State<TransactionFlow> {
         // Partial amounts entered
         return '$formattedAmount ($contactsWithAmount/$totalContacts contacts)';
       }
-    } else if (_controller.amount != null) {
-      return _controller.amount!.formatAmount();
+    } else if (_cubit.amount != null) {
+      return _cubit.amount!.formatAmount();
     }
     return null;
   }
@@ -486,17 +475,17 @@ class _TransactionFlowState extends State<TransactionFlow> {
     switch (_currentStep) {
       case 0:
         // Provider must be selected
-        return _controller.selectedProvider != null;
+        return _cubit.selectedProvider != null;
 
       case 1:
         // Phone number validation
-        if (_controller.phoneNumber == null ||
-            _controller.phoneNumber!.isEmpty) {
+        if (_cubit.phoneNumber == null ||
+            _cubit.phoneNumber!.isEmpty) {
           return false;
         }
 
         // Check phone number length
-        final cleanPhone = _controller.phoneNumber!.replaceAll(
+        final cleanPhone = _cubit.phoneNumber!.replaceAll(
           RegExp(r'[^\d]'),
           '',
         );
@@ -505,16 +494,16 @@ class _TransactionFlowState extends State<TransactionFlow> {
         }
 
         // Check provider prefixes
-        if (_controller.selectedProvider != null &&
-            _controller.selectedProvider!.phoneNumberPrefixes.isNotEmpty) {
-          if (!_controller.selectedProvider!.isValidPhoneNumber(cleanPhone)) {
+        if (_cubit.selectedProvider != null &&
+            _cubit.selectedProvider!.phoneNumberPrefixes.isNotEmpty) {
+          if (!_cubit.selectedProvider!.isValidPhoneNumber(cleanPhone)) {
             return false;
           }
         }
 
         // For multi-transfer, at least one recipient
         if (widget.transactionType == TransactionType.transfer &&
-            _controller.selectedContacts.isEmpty) {
+            _cubit.selectedContacts.isEmpty) {
           return false;
         }
 
@@ -524,22 +513,22 @@ class _TransactionFlowState extends State<TransactionFlow> {
         // Amount validation
         if (_isMultiTransfer) {
           // All contacts must have amounts
-          if (!_controller.allContactsHaveAmounts()) {
+          if (!_cubit.allContactsHaveAmounts()) {
             return false;
           }
 
           // Check balance
-          return _controller.validateMultiTransferBalance();
+          return _cubit.validateMultiTransferBalance();
         }
 
         // Single amount validation
-        if (_controller.amount == null || _controller.amount! <= 0) {
+        if (_cubit.amount == null || _cubit.amount! <= 0) {
           return false;
         }
 
         // Check limit and balance
-        return _controller.validateAmountLimit(_controller.amount!) &&
-            _controller.validateBalance(_controller.amount!);
+        return _cubit.validateAmountLimit(_cubit.amount!) &&
+            _cubit.validateBalance(_cubit.amount!);
 
       default:
         return true;
@@ -550,7 +539,7 @@ class _TransactionFlowState extends State<TransactionFlow> {
     switch (_currentStep) {
       case 0:
         // Provider selection
-        if (_controller.selectedProvider == null) {
+        if (_cubit.selectedProvider == null) {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(content: Text('Veuillez sélectionner un opérateur')),
           );
@@ -560,8 +549,8 @@ class _TransactionFlowState extends State<TransactionFlow> {
 
       case 1:
         // Phone number / Recipients validation
-        if (_controller.phoneNumber == null ||
-            _controller.phoneNumber!.isEmpty) {
+        if (_cubit.phoneNumber == null ||
+            _cubit.phoneNumber!.isEmpty) {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
               content: Text('Veuillez saisir un numéro de téléphone'),
@@ -571,7 +560,7 @@ class _TransactionFlowState extends State<TransactionFlow> {
         }
 
         // Check phone number length (10 digits)
-        final cleanPhone = _controller.phoneNumber!.replaceAll(
+        final cleanPhone = _cubit.phoneNumber!.replaceAll(
           RegExp(r'[^\d]'),
           '',
         );
@@ -585,16 +574,16 @@ class _TransactionFlowState extends State<TransactionFlow> {
         }
 
         // Check if phone number matches provider prefixes
-        if (_controller.selectedProvider != null &&
-            _controller.selectedProvider!.phoneNumberPrefixes.isNotEmpty) {
-          final isValid = _controller.selectedProvider!.isValidPhoneNumber(
+        if (_cubit.selectedProvider != null &&
+            _cubit.selectedProvider!.phoneNumberPrefixes.isNotEmpty) {
+          final isValid = _cubit.selectedProvider!.isValidPhoneNumber(
             cleanPhone,
           );
           if (!isValid) {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
                 content: Text(
-                  'Ce numéro n\'est pas compatible avec ${_controller.selectedProvider!.displayName}',
+                  'Ce numéro n\'est pas compatible avec ${_cubit.selectedProvider!.displayName}',
                 ),
               ),
             );
@@ -604,7 +593,7 @@ class _TransactionFlowState extends State<TransactionFlow> {
 
         // For multi-transfer, check if at least one recipient
         if (widget.transactionType == TransactionType.transfer &&
-            _controller.selectedContacts.isEmpty) {
+            _cubit.selectedContacts.isEmpty) {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
               content: Text('Veuillez sélectionner au moins un bénéficiaire'),
@@ -619,7 +608,7 @@ class _TransactionFlowState extends State<TransactionFlow> {
         // Amount validation
         // Multi-transfer validation
         if (_isMultiTransfer) {
-          if (!_controller.allContactsHaveAmounts()) {
+          if (!_cubit.allContactsHaveAmounts()) {
             ScaffoldMessenger.of(context).showSnackBar(
               const SnackBar(
                 content: Text(
@@ -631,10 +620,10 @@ class _TransactionFlowState extends State<TransactionFlow> {
           }
 
           // Check total amount against balance
-          if (!_controller.validateMultiTransferBalance()) {
+          if (!_cubit.validateMultiTransferBalance()) {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
-                content: Text(_controller.getInsufficientBalanceMessage()),
+                content: Text(_cubit.getInsufficientBalanceMessage()),
               ),
             );
             return false;
@@ -644,7 +633,7 @@ class _TransactionFlowState extends State<TransactionFlow> {
         }
 
         // Single transfer/deposit/payment validation
-        if (_controller.amount == null || _controller.amount! <= 0) {
+        if (_cubit.amount == null || _cubit.amount! <= 0) {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(content: Text('Veuillez saisir un montant valide')),
           );
@@ -652,7 +641,7 @@ class _TransactionFlowState extends State<TransactionFlow> {
         }
 
         // Check amount limit
-        if (!_controller.validateAmountLimit(_controller.amount!)) {
+        if (!_cubit.validateAmountLimit(_cubit.amount!)) {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
               content: Text('Le montant maximum est de 1 000 000 F CFA'),
@@ -662,10 +651,10 @@ class _TransactionFlowState extends State<TransactionFlow> {
         }
 
         // Check balance for transfers
-        if (!_controller.validateBalance(_controller.amount!)) {
+        if (!_cubit.validateBalance(_cubit.amount!)) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text(_controller.getInsufficientBalanceMessage()),
+              content: Text(_cubit.getInsufficientBalanceMessage()),
             ),
           );
           return false;
@@ -691,16 +680,16 @@ class _TransactionFlowState extends State<TransactionFlow> {
   Future<void> _processSingleTransfer() async {
     try {
       final flowData = TransactionFlowData(
-        providerCode: _controller.selectedProvider!.code,
-        phoneNumber: _controller.phoneNumber!,
-        amount: _controller.amount!,
-        additionalData: _controller.additionalData,
+        providerCode: _cubit.selectedProvider!.code,
+        phoneNumber: _cubit.phoneNumber!,
+        amount: _cubit.amount!,
+        additionalData: _cubit.additionalData,
       );
 
       final request = widget.buildRequest(flowData);
       _lastRequest = request;
 
-      await _controller.process(request);
+      await _cubit.process(request);
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -715,8 +704,8 @@ class _TransactionFlowState extends State<TransactionFlow> {
 
   Future<void> _processMultiTransfer() async {
     try {
-      final recipients = _controller.selectedContacts.map((contact) {
-        final amount = _controller.getContactAmount(contact.phoneNumber) ?? 0;
+      final recipients = _cubit.selectedContacts.map((contact) {
+        final amount = _cubit.getContactAmount(contact.phoneNumber) ?? 0;
         return TransferRecipient(
           phoneNumber: contact.phoneNumber,
           displayName: contact.displayName,
@@ -726,7 +715,7 @@ class _TransactionFlowState extends State<TransactionFlow> {
 
       final providerService = widget.providerRepo.findProviderFor(
         TransferRequest(
-          providerCode: _controller.selectedProvider!.code,
+          providerCode: _cubit.selectedProvider!.code,
           amount: 0,
           senderPhoneNumber: '',
           recipientPhoneNumber: '',
@@ -737,11 +726,11 @@ class _TransactionFlowState extends State<TransactionFlow> {
         throw Exception('No provider service found');
       }
 
-      _multiTransferController = MultiTransferController(
+      _multiTransferCubit = MultiTransferCubit(
         recipients: recipients,
         providerService: providerService,
         senderPhoneNumber: widget.senderPhoneNumber ?? '',
-        providerCode: _controller.selectedProvider!.code,
+        providerCode: _cubit.selectedProvider!.code,
       );
 
       setState(() {});
@@ -749,7 +738,7 @@ class _TransactionFlowState extends State<TransactionFlow> {
       // Wait for UI to rebuild before starting transfers
       await Future.delayed(const Duration(milliseconds: 100));
 
-      await _multiTransferController!.processAllTransfers();
+      await _multiTransferCubit!.processAllTransfers();
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -767,11 +756,12 @@ class _TransactionFlowState extends State<TransactionFlow> {
   void _handleComplete() {
     if (!mounted) return;
 
-    final state = _controller.state;
-    if (state is TransactionSuccess) {
-      Navigator.of(context).pop(state.result);
-    } else if (_multiTransferController != null) {
-      final result = _multiTransferController!.recipients;
+    // Check if we have a TransactionSuccess state
+    if (_cubit.state is TransactionSuccess) {
+      final successState = _cubit.state as TransactionSuccess;
+      Navigator.of(context).pop(successState.result);
+    } else if (_multiTransferCubit != null) {
+      final result = _multiTransferCubit!.recipients;
       final multiResult = MultiTransferResult(
         recipients: result,
         status: TransactionStatus.succeeded,
@@ -802,13 +792,13 @@ class _TransactionFlowState extends State<TransactionFlow> {
     }
 
     _lastRequest = newRequest;
-    await _controller.process(newRequest);
+    await _cubit.process(newRequest);
   }
 
   Future<void> _handleRetryFailedTransfers() async {
-    if (_multiTransferController == null) return;
+    if (_multiTransferCubit == null) return;
 
-    final allRecipients = _multiTransferController!.recipients;
+    final allRecipients = _multiTransferCubit!.recipients;
 
     final updatedRecipients = allRecipients.map((r) {
       if (r.status == TransferStatus.failed) {
@@ -819,7 +809,7 @@ class _TransactionFlowState extends State<TransactionFlow> {
 
     final providerService = widget.providerRepo.findProviderFor(
       TransferRequest(
-        providerCode: _controller.selectedProvider!.code,
+        providerCode: _cubit.selectedProvider!.code,
         amount: 0,
         senderPhoneNumber: '',
         recipientPhoneNumber: '',
@@ -830,11 +820,11 @@ class _TransactionFlowState extends State<TransactionFlow> {
       throw Exception('No provider service found');
     }
 
-    _multiTransferController = MultiTransferController(
+    _multiTransferCubit = MultiTransferCubit(
       recipients: updatedRecipients,
       providerService: providerService,
       senderPhoneNumber: widget.senderPhoneNumber ?? '',
-      providerCode: _controller.selectedProvider!.code,
+      providerCode: _cubit.selectedProvider!.code,
     );
 
     setState(() {});
@@ -842,6 +832,6 @@ class _TransactionFlowState extends State<TransactionFlow> {
     // Wait for UI to rebuild before starting transfers
     await Future.delayed(const Duration(milliseconds: 100));
 
-    await _multiTransferController!.processAllTransfers();
+    await _multiTransferCubit!.processAllTransfers();
   }
 }

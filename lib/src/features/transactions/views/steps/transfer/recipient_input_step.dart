@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:welloo_sdk/src/features/contacts/presentation/cubit/contacts_cubit.dart';
-import 'package:welloo_sdk/src/features/transactions/controllers/transaction_controller.dart';
+import 'package:welloo_sdk/src/features/transactions/presentation/cubit/transaction_cubit.dart';
 import 'package:welloo_sdk/src/shared/constants/constants.dart';
 import 'package:welloo_sdk/src/features/contacts/domain/entities/contact.dart';
 import 'package:welloo_sdk/src/features/contacts/views/screens/contact_selection_bottomsheet.dart';
@@ -11,13 +11,13 @@ import 'package:welloo_sdk/src/shared/widgets/phone_input.dart';
 /// Step for selecting recipient(s) for transfer
 /// Supports both manual phone input and contact selection
 class RecipientInputStep extends StatefulWidget {
-  final TransactionController controller;
+  final TransactionCubit cubit;
   final String label;
   final String hint;
 
   const RecipientInputStep({
     super.key,
-    required this.controller,
+    required this.cubit,
     this.label = 'Destinataire(s)',
     this.hint = 'Entrez le numéro ou sélectionnez des contacts',
   });
@@ -37,58 +37,20 @@ class _RecipientInputStepState extends State<RecipientInputStep> {
   void initState() {
     super.initState();
     _textController = TextEditingController(
-      text: widget.controller.phoneNumber,
+      text: widget.cubit.phoneNumber,
     );
     _contactsCubit = sl<ContactsCubit>();
 
     // Synchronize local state with controller's selected contacts
-    if (widget.controller.selectedContacts.isNotEmpty) {
-      _selectedContacts.addAll(widget.controller.selectedContacts);
+    if (widget.cubit.selectedContacts.isNotEmpty) {
+      _selectedContacts.addAll(widget.cubit.selectedContacts);
     }
 
-    // Listen to changes in TransactionController
-    widget.controller.addListener(_onControllerChanged);
-  }
-
-  void _onControllerChanged() {
-    // Sync selected contacts but preserve manual phone numbers
-    // This ensures contacts removed in other steps are reflected here
-    setState(() {
-      // Get contacts from controller
-      final controllerContacts = widget.controller.selectedContacts;
-
-      // Separate manual numbers from real contacts
-      // Manual numbers have firstName == phoneNumber (created in _updateControllerWithAllRecipients)
-      final realContacts = controllerContacts
-          .where((c) => c.firstName != c.phoneNumber)
-          .toSet();
-
-      // Update _selectedContacts with real contacts only
-      _selectedContacts.clear();
-      _selectedContacts.addAll(realContacts);
-
-      // Extract manual numbers from controller's contacts
-      final manualContactsFromController = controllerContacts
-          .where((c) => c.firstName == c.phoneNumber)
-          .toList();
-
-      // If controller has manual numbers we don't know about, add them to _manualPhoneNumbers
-      for (final contact in manualContactsFromController) {
-        if (!_manualPhoneNumbers.contains(contact.phoneNumber)) {
-          _manualPhoneNumbers.add(contact.phoneNumber);
-        }
-      }
-
-      // Remove manual numbers that are no longer in controller
-      _manualPhoneNumbers.removeWhere((phone) {
-        return !manualContactsFromController.any((c) => c.phoneNumber == phone);
-      });
-    });
+    // No need to listen to cubit changes - we use local state
   }
 
   @override
   void dispose() {
-    widget.controller.removeListener(_onControllerChanged);
     _textController.dispose();
     _contactsCubit.close();
     super.dispose();
@@ -104,9 +66,9 @@ class _RecipientInputStepState extends State<RecipientInputStep> {
     }
 
     // Check provider-specific prefix validation if provider is selected
-    if (widget.controller.selectedProvider != null &&
-        widget.controller.selectedProvider!.phoneNumberPrefixes.isNotEmpty) {
-      return widget.controller.selectedProvider!.isValidPhoneNumber(cleanPhone);
+    if (widget.cubit.selectedProvider != null &&
+        widget.cubit.selectedProvider!.phoneNumberPrefixes.isNotEmpty) {
+      return widget.cubit.selectedProvider!.isValidPhoneNumber(cleanPhone);
     }
 
     return true;
@@ -127,12 +89,12 @@ class _RecipientInputStepState extends State<RecipientInputStep> {
     }
 
     // Check provider-specific prefix validation
-    if (widget.controller.selectedProvider != null &&
-        widget.controller.selectedProvider!.phoneNumberPrefixes.isNotEmpty) {
-      if (!widget.controller.selectedProvider!.isValidPhoneNumber(cleanPhone)) {
-        final prefixes = widget.controller.selectedProvider!.phoneNumberPrefixes
+    if (widget.cubit.selectedProvider != null &&
+        widget.cubit.selectedProvider!.phoneNumberPrefixes.isNotEmpty) {
+      if (!widget.cubit.selectedProvider!.isValidPhoneNumber(cleanPhone)) {
+        final prefixes = widget.cubit.selectedProvider!.phoneNumberPrefixes
             .join(', ');
-        return '${widget.controller.selectedProvider!.displayName} accepte uniquement les numéros commençant par: $prefixes';
+        return '${widget.cubit.selectedProvider!.displayName} accepte uniquement les numéros commençant par: $prefixes';
       }
     }
 
@@ -166,9 +128,9 @@ class _RecipientInputStepState extends State<RecipientInputStep> {
     ];
 
     if (allPhoneNumbers.isEmpty) {
-      widget.controller.setSelectedContacts([]);
-      widget.controller.setPhoneNumber('');
-      widget.controller.setAdditionalData('');
+      widget.cubit.setSelectedContacts([]);
+      widget.cubit.setPhoneNumber('');
+      widget.cubit.setAdditionalData('');
     } else if (allPhoneNumbers.length == 1) {
       // Single recipient
       final phone = allPhoneNumbers.first;
@@ -177,9 +139,9 @@ class _RecipientInputStepState extends State<RecipientInputStep> {
         orElse: () =>
             Contact(phoneNumber: phone, firstName: phone, lastName: ''),
       );
-      widget.controller.setSelectedContacts([contact]);
-      widget.controller.setPhoneNumber(phone);
-      widget.controller.setAdditionalData('');
+      widget.cubit.setSelectedContacts([contact]);
+      widget.cubit.setPhoneNumber(phone);
+      widget.cubit.setAdditionalData('');
     } else {
       // Multiple recipients
       final contacts = allPhoneNumbers.map((phone) {
@@ -190,9 +152,9 @@ class _RecipientInputStepState extends State<RecipientInputStep> {
         );
       }).toList();
 
-      widget.controller.setSelectedContacts(contacts);
-      widget.controller.setPhoneNumber(contacts.first.phoneNumber);
-      widget.controller.setAdditionalData(allPhoneNumbers.join(','));
+      widget.cubit.setSelectedContacts(contacts);
+      widget.cubit.setPhoneNumber(contacts.first.phoneNumber);
+      widget.cubit.setAdditionalData(allPhoneNumbers.join(','));
     }
   }
 

@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
-import 'package:welloo_sdk/src/features/transactions/controllers/transaction_controller.dart';
+import 'package:welloo_sdk/src/features/transactions/presentation/cubit/transaction_cubit.dart';
 import 'package:welloo_sdk/src/shared/constants/constants.dart';
 import 'package:welloo_sdk/src/features/contacts/domain/entities/contact.dart';
 import 'package:welloo_sdk/src/shared/widgets/amount_input.dart';
 
 /// Amount input step for transfers (supports multiple recipients with individual amounts)
 class TransferAmountInputStep extends StatefulWidget {
-  final TransactionController controller;
+  final TransactionCubit cubit;
 
-  const TransferAmountInputStep({super.key, required this.controller});
+  const TransferAmountInputStep({super.key, required this.cubit});
 
   @override
   State<TransferAmountInputStep> createState() =>
@@ -37,7 +37,7 @@ class _TransferAmountInputStepState extends State<TransferAmountInputStep> {
   void _initializeFocusNodes() {
     _disposeFocusNodes(); // Clean up existing nodes
     _focusNodes.clear();
-    for (int i = 0; i < widget.controller.selectedContacts.length; i++) {
+    for (int i = 0; i < widget.cubit.selectedContacts.length; i++) {
       _focusNodes.add(FocusNode());
     }
   }
@@ -49,7 +49,7 @@ class _TransferAmountInputStepState extends State<TransferAmountInputStep> {
   }
 
   void _ensureFocusNodesCount() {
-    final contactsCount = widget.controller.selectedContacts.length;
+    final contactsCount = widget.cubit.selectedContacts.length;
     if (_focusNodes.length != contactsCount) {
       _initializeFocusNodes();
     }
@@ -57,17 +57,14 @@ class _TransferAmountInputStepState extends State<TransferAmountInputStep> {
 
   @override
   Widget build(BuildContext context) {
-    return ListenableBuilder(
-      listenable: widget.controller,
-      builder: (context, _) {
-        final hasMultipleContacts = widget.controller.selectedContacts.length > 1;
+    final hasMultipleContacts = widget.cubit.selectedContacts.length > 1;
 
-        // Ensure we have the right number of focus nodes
-        if (!_sameAmountForAll) {
-          _ensureFocusNodesCount();
-        }
+    // Ensure we have the right number of focus nodes
+    if (!_sameAmountForAll) {
+      _ensureFocusNodesCount();
+    }
 
-        return Container(
+    return Container(
           padding: EdgeInsets.all(12),
           decoration: BoxDecoration(
             color: AppColors.lightBlue,
@@ -81,9 +78,9 @@ class _TransferAmountInputStepState extends State<TransferAmountInputStep> {
             AmountInput(
               label: 'Montant',
               helperText: 'Saisissez le montant à envoyer en FCFA',
-              initialAmount: widget.controller.amount,
+              initialAmount: widget.cubit.amount,
               onChanged: (amountInCents) =>
-                  widget.controller.setAmount(amountInCents),
+                  widget.cubit.setAmount(amountInCents),
             ),
           ],
 
@@ -150,11 +147,11 @@ class _TransferAmountInputStepState extends State<TransferAmountInputStep> {
               const SizedBox(height: 12),
               AmountInput(
                 label: 'Montant',
-                initialAmount: widget.controller.amount,
+                initialAmount: widget.cubit.amount,
                 onChanged: (amountInCents) {
                   // Set same amount for all contacts
-                  for (final contact in widget.controller.selectedContacts) {
-                    widget.controller.setContactAmount(
+                  for (final contact in widget.cubit.selectedContacts) {
+                    widget.cubit.setContactAmount(
                       contact.phoneNumber,
                       amountInCents,
                     );
@@ -164,7 +161,7 @@ class _TransferAmountInputStepState extends State<TransferAmountInputStep> {
               ),
               const SizedBox(height: 8),
               Text(
-                'Ce montant sera envoyé à chacun des ${widget.controller.selectedContacts.length} bénéficiaires',
+                'Ce montant sera envoyé à chacun des ${widget.cubit.selectedContacts.length} bénéficiaires',
                 textAlign: TextAlign.center,
                 style: TextStyle(fontSize: 12, color: Colors.grey[600]),
               ),
@@ -187,9 +184,9 @@ class _TransferAmountInputStepState extends State<TransferAmountInputStep> {
               ListView.builder(
                 shrinkWrap: true,
                 physics: const NeverScrollableScrollPhysics(),
-                itemCount: widget.controller.selectedContacts.length,
+                itemCount: widget.cubit.selectedContacts.length,
                 itemBuilder: (context, index) {
-                  final contact = widget.controller.selectedContacts[index];
+                  final contact = widget.cubit.selectedContacts[index];
                   return _buildContactAmountCard(
                     contact,
                     index,
@@ -200,8 +197,6 @@ class _TransferAmountInputStepState extends State<TransferAmountInputStep> {
           ],
         ],
       ),
-        );
-      },
     );
   }
 
@@ -271,7 +266,7 @@ class _TransferAmountInputStepState extends State<TransferAmountInputStep> {
               Icon(Icons.people, color: AppColors.second, size: 20),
               const SizedBox(width: 8),
               Text(
-                'Bénéficiaires (${widget.controller.selectedContacts.length})',
+                'Bénéficiaires (${widget.cubit.selectedContacts.length})',
                 style: const TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.bold,
@@ -283,7 +278,7 @@ class _TransferAmountInputStepState extends State<TransferAmountInputStep> {
           Wrap(
             spacing: 4,
             runSpacing: 0,
-            children: widget.controller.selectedContacts.map((contact) {
+            children: widget.cubit.selectedContacts.map((contact) {
               return Chip(
                 backgroundColor: AppColors.second.withValues(alpha: 0.1),
                 shape: RoundedRectangleBorder(
@@ -300,7 +295,7 @@ class _TransferAmountInputStepState extends State<TransferAmountInputStep> {
                 deleteIcon: const Icon(Icons.close, size: 14),
                 onDeleted: () {
                   setState(() {
-                    widget.controller.removeContact(contact);
+                    widget.cubit.removeContact(contact);
                   });
                 },
               );
@@ -313,7 +308,7 @@ class _TransferAmountInputStepState extends State<TransferAmountInputStep> {
 
   Widget _buildContactAmountCard(Contact contact, int index) {
     final isLastContact =
-        index == widget.controller.selectedContacts.length - 1;
+        index == widget.cubit.selectedContacts.length - 1;
     final focusNode = index < _focusNodes.length ? _focusNodes[index] : null;
 
     return Padding(
@@ -372,11 +367,11 @@ class _TransferAmountInputStepState extends State<TransferAmountInputStep> {
                                     _focusNodes[index + 1].requestFocus();
                                   }
                                 },
-                          initialAmount: widget.controller.getContactAmount(
+                          initialAmount: widget.cubit.getContactAmount(
                             contact.phoneNumber,
                           ),
                           onChanged: (amountInCents) {
-                            widget.controller.setContactAmount(
+                            widget.cubit.setContactAmount(
                               contact.phoneNumber,
                               amountInCents,
                             );
@@ -418,7 +413,8 @@ class _TransferAmountInputStepState extends State<TransferAmountInputStep> {
   }
 
   void _removeContactWithAnimation(Contact contact, int index) {
-    // Remove from controller (setState will be called by controller's notifyListeners)
-    widget.controller.removeContact(contact);
+    // Remove from cubit
+    widget.cubit.removeContact(contact);
+    setState(() {});
   }
 }

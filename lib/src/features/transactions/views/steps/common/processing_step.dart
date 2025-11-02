@@ -1,16 +1,17 @@
 import 'package:flutter/material.dart';
-import 'package:welloo_sdk/src/features/transactions/controllers/transaction_controller.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:welloo_sdk/src/features/transactions/presentation/cubit/transaction_cubit.dart';
 import 'package:welloo_sdk/src/shared/constants/constants.dart';
 
 class ProcessingStep extends StatelessWidget {
-  final TransactionController controller;
+  final TransactionCubit cubit;
   final VoidCallback? onRetry;
   final VoidCallback? onComplete;
   final VoidCallback? onCancel;
 
   const ProcessingStep({
     super.key,
-    required this.controller,
+    required this.cubit,
     this.onRetry,
     this.onComplete,
     this.onCancel,
@@ -18,10 +19,9 @@ class ProcessingStep extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ListenableBuilder(
-      listenable: controller,
-      builder: (context, _) {
-        final state = controller.state;
+    return BlocBuilder<TransactionCubit, TransactionState>(
+      bloc: cubit,
+      builder: (context, state) {
 
         if (state is TransactionProcessing) {
           return const Column(

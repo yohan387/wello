@@ -1,66 +1,65 @@
 import 'package:flutter/material.dart';
-import 'package:welloo_sdk/src/features/transactions/controllers/transaction_controller.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:welloo_sdk/src/features/transactions/presentation/cubit/transaction_cubit.dart';
 import 'package:welloo_sdk/src/shared/constants/constants.dart';
 
 class ProviderSelectorStep extends StatelessWidget {
-  final TransactionController controller;
+  final TransactionCubit cubit;
   final VoidCallback? onProviderSelected;
 
   const ProviderSelectorStep({
     super.key,
-    required this.controller,
+    required this.cubit,
     this.onProviderSelected,
   });
 
   @override
   Widget build(BuildContext context) {
-    return ListenableBuilder(
-      listenable: controller,
-      builder: (context, _) {
-        final state = controller.state;
-
+    return BlocBuilder<TransactionCubit, TransactionState>(
+      bloc: cubit,
+      builder: (context, state) {
         if (state is TransactionLoading) {
           return const Center(child: CircularProgressIndicator());
         }
 
         if (state is TransactionError) {
-      return Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Text(
-              (state).message,
-              textAlign: TextAlign.center,
-              style: const TextStyle(color: Colors.red),
+          return Center(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(
+                  state.message,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(color: Colors.red),
+                ),
+                const SizedBox(height: 16),
+                IconButton(
+                  icon: const Icon(Icons.refresh, size: 32),
+                  color: AppColors.mainVariant2,
+                  onPressed: () {
+                    cubit.refreshProviders();
+                  },
+                  tooltip: 'Réessayer',
+                ),
+              ],
             ),
-            const SizedBox(height: 16),
-            IconButton(
-              icon: const Icon(Icons.refresh, size: 32),
-              color: AppColors.mainVariant2,
-              onPressed: () {
-                controller.refreshProviders();
-              },
-              tooltip: 'Réessayer',
-            ),
-          ],
-        ),
-      );
-    }
+          );
+        }
 
-    if (state is TransactionProvidersLoaded) {
-      final providers = state.providers;
+        if (state is TransactionProvidersLoaded) {
+          final providers = state.providers;
 
-      if (providers.isEmpty) {
-        return const Center(child: Text('Aucun fournisseur disponible.'));
-      }
+          if (providers.isEmpty) {
+            return const Center(child: Text('Aucun fournisseur disponible.'));
+          }
 
-      return ListView.builder(
-        shrinkWrap: true,
-        physics: const NeverScrollableScrollPhysics(),
-        itemCount: providers.length,
-        itemBuilder: (context, index) {
-          final provider = providers[index];
-          final isSelected = controller.selectedProvider?.code == provider.code;
+          return ListView.builder(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            itemCount: providers.length,
+            itemBuilder: (context, index) {
+              final provider = providers[index];
+              final isSelected = cubit.selectedProvider?.code == provider.code;
 
           Color badgeColor = provider.fees == 0
               ? Colors.green
@@ -110,7 +109,7 @@ class ProviderSelectorStep extends StatelessWidget {
                 ),
               ),
               onTap: () {
-                controller.selectProvider(provider);
+                cubit.selectProvider(provider);
                 if (onProviderSelected != null) {
                   onProviderSelected!();
                 }
@@ -121,7 +120,7 @@ class ProviderSelectorStep extends StatelessWidget {
       );
     }
 
-        return const SizedBox.shrink();
+    return const SizedBox.shrink();
       },
     );
   }

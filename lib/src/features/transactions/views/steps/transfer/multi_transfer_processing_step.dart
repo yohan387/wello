@@ -1,19 +1,20 @@
 import 'package:flutter/material.dart';
-import 'package:welloo_sdk/src/features/transactions/controllers/multi_transfer_controller.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:welloo_sdk/src/features/transactions/presentation/cubit/multi_transfer_cubit.dart';
 import 'package:welloo_sdk/src/features/transactions/domain/entities/transfer_recipient.dart';
 import 'package:welloo_sdk/src/shared/constants/constants.dart';
 import 'package:welloo_sdk/src/shared/extensions/formatting_extensions.dart';
 import 'package:welloo_sdk/src/shared/widgets/currency_text.dart';
 
 class MultiTransferProcessingStep extends StatelessWidget {
-  final MultiTransferController controller;
+  final MultiTransferCubit cubit;
   final VoidCallback? onRetryFailed;
   final VoidCallback? onComplete;
   final VoidCallback? onCancel;
 
   const MultiTransferProcessingStep({
     super.key,
-    required this.controller,
+    required this.cubit,
     this.onRetryFailed,
     this.onComplete,
     this.onCancel,
@@ -43,21 +44,21 @@ class MultiTransferProcessingStep extends StatelessWidget {
   // ========== Header with Summary ==========
 
   Widget _buildHeader() {
-    return ListenableBuilder(
-      listenable: controller,
-      builder: (context, _) {
-        final total = controller.recipients.length;
-        final completed = controller.recipients
+    return BlocBuilder<MultiTransferCubit, MultiTransferState>(
+      bloc: cubit,
+      builder: (context, state) {
+        final total = cubit.recipients.length;
+        final completed = cubit.recipients
             .where(
               (r) =>
                   r.status == TransferStatus.success ||
                   r.status == TransferStatus.failed,
             )
             .length;
-        final successful = controller.recipients
+        final successful = cubit.recipients
             .where((r) => r.status == TransferStatus.success)
             .length;
-        final failed = controller.recipients
+        final failed = cubit.recipients
             .where((r) => r.status == TransferStatus.failed)
             .length;
 
@@ -110,16 +111,16 @@ class MultiTransferProcessingStep extends StatelessWidget {
   // ========== Recipients List ==========
 
   Widget _buildRecipientsList() {
-    return ListenableBuilder(
-      listenable: controller,
-      builder: (context, _) {
+    return BlocBuilder<MultiTransferCubit, MultiTransferState>(
+      bloc: cubit,
+      builder: (context, state) {
         return ListView.builder(
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
-          itemCount: controller.recipients.length,
+          itemCount: cubit.recipients.length,
 
           itemBuilder: (context, index) {
-            return _buildRecipientCard(controller.recipients[index]);
+            return _buildRecipientCard(cubit.recipients[index]);
           },
         );
       },
@@ -217,10 +218,10 @@ class MultiTransferProcessingStep extends StatelessWidget {
   // ========== Action Buttons ==========
 
   Widget _buildActionButtons() {
-    return ListenableBuilder(
-      listenable: controller,
-      builder: (context, _) {
-        final allCompleted = controller.recipients.every(
+    return BlocBuilder<MultiTransferCubit, MultiTransferState>(
+      bloc: cubit,
+      builder: (context, state) {
+        final allCompleted = cubit.recipients.every(
           (r) =>
               r.status == TransferStatus.success ||
               r.status == TransferStatus.failed,
@@ -230,10 +231,10 @@ class MultiTransferProcessingStep extends StatelessWidget {
           return const SizedBox.shrink();
         }
 
-        final hasFailures = controller.recipients.any(
+        final hasFailures = cubit.recipients.any(
           (r) => r.status == TransferStatus.failed,
         );
-        final allSuccess = controller.recipients.every(
+        final allSuccess = cubit.recipients.every(
           (r) => r.status == TransferStatus.success,
         );
 
