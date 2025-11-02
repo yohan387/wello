@@ -42,7 +42,7 @@ class WaveProviderService extends BaseProviderService {
   Future<DepositResult> processDeposit(DepositRequest request) async {
     log('WaveProviderService: Processing deposit for ${request.amount}');
 
-    final token = await _tokenService.getValidAccessToken();
+    final token = await _tokenService.getAccessToken();
 
     final response = await _apiClient.post(
       url: '$_baseUrl/deposit',
@@ -67,7 +67,7 @@ class WaveProviderService extends BaseProviderService {
   Future<TransactionResult> processTransfer(TransferRequest request) async {
     log('WaveProviderService: Processing transfer for ${request.amount}');
 
-    final token = await _tokenService.getValidAccessToken();
+    final token = await _tokenService.getAccessToken();
 
     final response = await _apiClient.post(
       url: '$_baseUrl/withdrawal',

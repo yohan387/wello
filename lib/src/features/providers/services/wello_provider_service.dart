@@ -43,7 +43,7 @@ class WelloProviderService extends BaseProviderService {
   Future<TransactionResult> processTransfer(TransferRequest request) async {
     log('WelloProviderService: Processing transfer for ${request.amount}');
 
-    final token = await _tokenService.getValidAccessToken();
+    final token = await _tokenService.getAccessToken();
 
     final response = await _apiClient.post(
       url: '$_baseUrl/transfert',

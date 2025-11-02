@@ -1,15 +1,19 @@
+import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:get_it/get_it.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:welloo_sdk/src/features/authentication/data/auth_token_service.dart';
 import 'package:welloo_sdk/src/features/authentication/di/authentication_injection.dart';
 import 'package:welloo_sdk/src/features/contacts/di/contacts_injection.dart';
 import 'package:welloo_sdk/src/features/providers/di/providers_injection.dart';
 import 'package:welloo_sdk/src/features/transactions/di/transactions_injection.dart';
 import 'package:welloo_sdk/src/features/wallet/di/wallet_injection.dart';
+import 'package:welloo_sdk/src/shared/config/sdk_config.dart';
+import 'package:welloo_sdk/src/shared/data/i_auth_token_service.dart';
 import 'package:welloo_sdk/src/shared/network/api_client.dart';
+import 'package:welloo_sdk/src/shared/network/authenticated_api_client.dart';
 import 'package:welloo_sdk/src/shared/network/mock_api_client.dart';
 import 'package:welloo_sdk/src/shared/network/mock_api_client_adapter.dart';
-import 'package:welloo_sdk/src/shared/config/sdk_config.dart';
 import 'package:welloo_sdk/src/shared/network/network_info.dart';
 
 /// Global service locator instance
@@ -46,6 +50,19 @@ class Dependencies {
       ..registerSingleton<http.Client>(httpClient)
       ..registerSingleton<SharedPreferences>(prefs);
 
+    // Network Info
+    sl.registerLazySingleton<INetworkInfo>(
+      () => NetworkInfo(Connectivity()),
+    );
+
+    // Auth Token Service (needs http.Client for refresh token API call)
+    sl.registerLazySingleton<IAuthTokenService>(
+      () => AuthTokenService(
+        prefs: sl<SharedPreferences>(),
+        httpClient: sl<http.Client>(),
+      ),
+    );
+
     // Register API Client (mock or real based on SdkConfig.mockMode)
     if (SdkConfig.mockMode) {
       sl.registerLazySingleton<ApiClient>(
@@ -63,6 +80,14 @@ class Dependencies {
         () => ApiClient(httpClient: sl<http.Client>()),
       );
     }
+
+    // AuthenticatedApiClient (with automatic token refresh)
+    sl.registerLazySingleton<AuthenticatedApiClient>(
+      () => AuthenticatedApiClient(
+        apiClient: sl<ApiClient>(),
+        tokenService: sl<IAuthTokenService>(),
+      ),
+    );
   }
 
   /// Initialize all feature-specific dependencies

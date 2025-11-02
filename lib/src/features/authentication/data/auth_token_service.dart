@@ -1,4 +1,6 @@
+import 'dart:convert';
 import 'dart:developer';
+import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:welloo_sdk/src/shared/errors/app_exceptions.dart';
 import 'package:welloo_sdk/src/shared/data/i_auth_token_service.dart';
@@ -6,47 +8,85 @@ import 'package:welloo_sdk/src/shared/data/i_auth_token_service.dart';
 class AuthTokenService implements IAuthTokenService {
   static const String _keyAccessToken = 'welloo_access_token';
   static const String _keyRefreshToken = 'welloo_refresh_token';
+  static const String _baseUrl = 'https://api-main-dev.finapay.net';
 
   final SharedPreferences _prefs;
+  final http.Client _httpClient;
 
-  AuthTokenService({required SharedPreferences prefs}) : _prefs = prefs;
+  AuthTokenService({
+    required SharedPreferences prefs,
+    required http.Client httpClient,
+  }) : _prefs = prefs,
+       _httpClient = httpClient;
 
   @override
-  Future<String> getValidAccessToken() async {
+  Future<String> getAccessToken() async {
     try {
       final token = _prefs.getString(_keyAccessToken);
 
       if (token == null || token.isEmpty) {
         log('AuthTokenService: No access token found');
-        return '';
+        throw const AuthenticationException(
+          message: 'Aucun token d\'accès trouvé',
+          context: 'AuthTokenService.getAccessToken',
+        );
       }
-
-      // TODO: Implement token expiration check and auto-refresh
-      // For now, return the token as-is
-      // Future implementation:
-      // if (_isTokenExpired(token)) {
-      //   log('AuthTokenService: Token expired, refreshing...');
-      //   final refreshToken = _prefs.getString(_keyRefreshToken);
-      //   if (refreshToken == null || refreshToken.isEmpty) {
-      //     log('AuthTokenService: No refresh token found');
-      //     return '';
-      //   }
-      //
-      //   // Call refresh endpoint
-      //   final newToken = await _refreshToken(refreshToken);
-      //   await updateAccessToken(newToken);
-      //   return newToken;
-      // }
 
       return token;
     } catch (e, stackTrace) {
+      if (e is AuthenticationException) rethrow;
+
       log('AuthTokenService: Error getting access token: $e');
       throw CacheException(
         message: 'Erreur lors de la récupération du token',
         error: e,
         stackTrace: stackTrace,
-        context: 'AuthTokenService.getValidAccessToken',
+        context: 'AuthTokenService.getAccessToken',
       );
+    }
+  }
+
+  @override
+  Future<bool> refreshTokens() async {
+    try {
+      final refreshToken = _prefs.getString(_keyRefreshToken);
+
+      if (refreshToken == null || refreshToken.isEmpty) {
+        log('AuthTokenService: No refresh token found');
+        return false;
+      }
+
+      log('AuthTokenService: Refreshing tokens...');
+
+      // Appel à l'API de refresh
+      final response = await _httpClient.get(
+        Uri.parse('$_baseUrl/api/refresh_token/$refreshToken'),
+      ).timeout(const Duration(seconds: 10));
+
+      if (response.statusCode == 200) {
+        final data = jsonDecode(response.body) as Map<String, dynamic>;
+
+        final newAccessToken = data['access_token'] as String?;
+        final newRefreshToken = data['refresh_token'] as String?;
+
+        if (newAccessToken == null || newRefreshToken == null) {
+          log('AuthTokenService: Invalid refresh response format');
+          return false;
+        }
+
+        // Sauvegarder les nouveaux tokens
+        await _prefs.setString(_keyAccessToken, newAccessToken);
+        await _prefs.setString(_keyRefreshToken, newRefreshToken);
+
+        log('AuthTokenService: Tokens refreshed successfully');
+        return true;
+      } else {
+        log('AuthTokenService: Token refresh failed with status ${response.statusCode}');
+        return false;
+      }
+    } catch (e) {
+      log('AuthTokenService: Error refreshing tokens: $e');
+      return false;
     }
   }
 
@@ -114,36 +154,4 @@ class AuthTokenService implements IAuthTokenService {
       );
     }
   }
-
-  // TODO: Implement token expiration check
-  // bool _isTokenExpired(String token) {
-  //   try {
-  //     // Decode JWT token and check expiration
-  //     final parts = token.split('.');
-  //     if (parts.length != 3) return true;
-  //
-  //     final payload = json.decode(
-  //       utf8.decode(base64Url.decode(base64Url.normalize(parts[1]))),
-  //     );
-  //
-  //     final exp = payload['exp'] as int?;
-  //     if (exp == null) return true;
-  //
-  //     final expirationDate = DateTime.fromMillisecondsSinceEpoch(exp * 1000);
-  //     final now = DateTime.now();
-  //
-  //     // Consider token expired if less than 5 minutes remaining
-  //     return expirationDate.difference(now).inMinutes < 5;
-  //   } catch (e) {
-  //     log('AuthTokenService: Error checking token expiration: $e');
-  //     return true; // Consider expired if we can't parse it
-  //   }
-  // }
-
-  // TODO: Implement token refresh
-  // Future<String> _refreshToken(String refreshToken) async {
-  //   // This would need AuthenticationRemoteDataSource
-  //   // For now, throw an error
-  //   throw UnimplementedError('Token refresh not yet implemented');
-  // }
 }

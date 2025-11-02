@@ -29,7 +29,7 @@ class ProviderRepository {
 
   /// Get valid access token from token service
   Future<String> _getAccessToken() async {
-    return await _tokenService.getValidAccessToken();
+    return await _tokenService.getAccessToken();
   }
 
   /// Initialize registry by fetching providers from backend
