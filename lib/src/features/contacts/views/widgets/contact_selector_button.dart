@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:welloo_sdk/src/features/contacts/views/contact_controller.dart';
+import 'package:welloo_sdk/src/features/contacts/presentation/cubit/contacts_cubit.dart';
 import 'package:welloo_sdk/src/shared/constants/constants.dart';
 import 'package:welloo_sdk/src/features/contacts/domain/entities/contact.dart';
 import 'package:welloo_sdk/src/features/contacts/views/screens/contact_selection_bottomsheet.dart';
@@ -23,18 +23,24 @@ class ContactSelectorButton extends StatefulWidget {
 
 class _ContactSelectorButtonState extends State<ContactSelectorButton> {
   Set<Contact> _selectedContacts = {};
-  late final ContactController _contactController;
+  late final ContactsCubit _contactsCubit;
 
   @override
   void initState() {
     super.initState();
-    _contactController = sl<ContactController>();
+    _contactsCubit = sl<ContactsCubit>();
+  }
+
+  @override
+  void dispose() {
+    _contactsCubit.close();
+    super.dispose();
   }
 
   Future<void> _openContactSelector() async {
     final selected = await ContactSelectionBottomSheet.show(
       context: context,
-      controller: _contactController,
+      cubit: _contactsCubit,
     );
 
     if (selected != null && selected.isNotEmpty) {

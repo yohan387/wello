@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:welloo_sdk/src/features/contacts/views/contact_controller.dart';
+import 'package:welloo_sdk/src/features/contacts/presentation/cubit/contacts_cubit.dart';
 import 'package:welloo_sdk/src/features/transactions/controllers/transaction_controller.dart';
 import 'package:welloo_sdk/src/shared/constants/constants.dart';
 import 'package:welloo_sdk/src/features/contacts/domain/entities/contact.dart';
@@ -28,7 +28,7 @@ class RecipientInputStep extends StatefulWidget {
 
 class _RecipientInputStepState extends State<RecipientInputStep> {
   late TextEditingController _textController;
-  late ContactController _contactController;
+  late ContactsCubit _contactsCubit;
   final Set<Contact> _selectedContacts = {}; // Real contacts from selector only
   final List<String> _manualPhoneNumbers =
       []; // List of manually added phone numbers
@@ -39,7 +39,7 @@ class _RecipientInputStepState extends State<RecipientInputStep> {
     _textController = TextEditingController(
       text: widget.controller.phoneNumber,
     );
-    _contactController = sl<ContactController>();
+    _contactsCubit = sl<ContactsCubit>();
 
     // Synchronize local state with controller's selected contacts
     if (widget.controller.selectedContacts.isNotEmpty) {
@@ -90,6 +90,7 @@ class _RecipientInputStepState extends State<RecipientInputStep> {
   void dispose() {
     widget.controller.removeListener(_onControllerChanged);
     _textController.dispose();
+    _contactsCubit.close();
     super.dispose();
   }
 
@@ -198,14 +199,14 @@ class _RecipientInputStepState extends State<RecipientInputStep> {
   Future<void> _openContactSelector() async {
     // Synchronize ContactController with local selected contacts state
     // (which is already synced with TransactionController via _onControllerChanged)
-    _contactController.clearSelection();
+    _contactsCubit.clearSelection();
     for (final contact in _selectedContacts) {
-      _contactController.toggleSelection(contact);
+      _contactsCubit.toggleSelection(contact);
     }
 
     final selected = await ContactSelectionBottomSheet.show(
       context: context,
-      controller: _contactController,
+      cubit: _contactsCubit,
     );
 
     // Handle all cases: null (cancelled), empty (all deselected), or with contacts

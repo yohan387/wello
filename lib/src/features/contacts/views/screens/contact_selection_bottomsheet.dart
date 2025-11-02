@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:welloo_sdk/src/features/contacts/views/contact_controller.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:welloo_sdk/src/features/contacts/presentation/cubit/contacts_cubit.dart';
 import 'package:welloo_sdk/src/shared/constants/constants.dart';
 import 'package:welloo_sdk/src/features/contacts/domain/entities/contact.dart';
 import 'package:welloo_sdk/src/features/contacts/views/widgets/contact_list_item.dart';
@@ -7,20 +8,23 @@ import 'package:welloo_sdk/src/features/contacts/views/widgets/contact_search_ba
 
 /// Bottom sheet for selecting contacts
 class ContactSelectionBottomSheet extends StatefulWidget {
-  final ContactController controller;
+  final ContactsCubit cubit;
 
-  const ContactSelectionBottomSheet({super.key, required this.controller});
+  const ContactSelectionBottomSheet({super.key, required this.cubit});
 
   /// Show the contact selection bottom sheet
   static Future<Set<Contact>?> show({
     required BuildContext context,
-    required ContactController controller,
+    required ContactsCubit cubit,
   }) async {
     return showModalBottomSheet<Set<Contact>>(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      builder: (context) => ContactSelectionBottomSheet(controller: controller),
+      builder: (context) => BlocProvider.value(
+        value: cubit,
+        child: ContactSelectionBottomSheet(cubit: cubit),
+      ),
     );
   }
 
@@ -36,8 +40,8 @@ class _ContactSelectionBottomSheetState
   @override
   void initState() {
     super.initState();
-    // Initialize controller when bottom sheet opens
-    widget.controller.initialize();
+    // Initialize cubit when bottom sheet opens
+    widget.cubit.initialize();
   }
 
   @override
@@ -107,10 +111,10 @@ class _ContactSelectionBottomSheetState
       child: ContactSearchBar(
         controller: _searchController,
         onChanged: (query) {
-          widget.controller.search(query);
+          widget.cubit.search(query);
         },
         onClear: () {
-          widget.controller.search('');
+          widget.cubit.search('');
         },
       ),
     );
@@ -118,18 +122,15 @@ class _ContactSelectionBottomSheetState
 
   /// Build body based on state
   Widget _buildBody() {
-    return ListenableBuilder(
-      listenable: widget.controller,
-      builder: (context, _) {
-        final state = widget.controller.state;
-
-        if (state is ContactLoading) {
+    return BlocBuilder<ContactsCubit, ContactsState>(
+      builder: (context, state) {
+        if (state is ContactsLoading) {
           return _buildLoadingState();
-        } else if (state is ContactPermissionDenied) {
+        } else if (state is ContactsPermissionDenied) {
           return _buildPermissionDeniedState();
-        } else if (state is ContactLoaded) {
+        } else if (state is ContactsLoaded) {
           return _buildLoadedState(state);
-        } else if (state is ContactError) {
+        } else if (state is ContactsError) {
           return _buildErrorState(state);
         }
 
@@ -185,7 +186,7 @@ class _ContactSelectionBottomSheetState
             ),
             const SizedBox(height: 32),
             ElevatedButton.icon(
-              onPressed: () => widget.controller.requestPermission(),
+              onPressed: () => widget.cubit.requestPermission(),
               icon: const Icon(Icons.check),
               label: const Text('Autoriser l\'accès'),
               style: ElevatedButton.styleFrom(
@@ -212,13 +213,13 @@ class _ContactSelectionBottomSheetState
   }
 
   /// Build loaded state with contact list
-  Widget _buildLoadedState(ContactLoaded state) {
+  Widget _buildLoadedState(ContactsLoaded state) {
     if (state.filteredContacts.isEmpty) {
       return _buildEmptyState();
     }
 
     return RefreshIndicator(
-      onRefresh: () => widget.controller.loadContacts(forceRefresh: true),
+      onRefresh: () => widget.cubit.loadContacts(forceRefresh: true),
       color: AppColors.second,
       child: ListView.separated(
         itemCount: state.filteredContacts.length,
@@ -226,12 +227,12 @@ class _ContactSelectionBottomSheetState
             Divider(height: 1, color: Colors.grey[200]),
         itemBuilder: (context, index) {
           final contact = state.filteredContacts[index];
-          final isSelected = widget.controller.isSelected(contact);
+          final isSelected = widget.cubit.isSelected(contact);
 
           return ContactListItem(
             contact: contact,
             isSelected: isSelected,
-            onTap: () => widget.controller.toggleSelection(contact),
+            onTap: () => widget.cubit.toggleSelection(contact),
           );
         },
       ),
@@ -256,7 +257,7 @@ class _ContactSelectionBottomSheetState
   }
 
   /// Build error state
-  Widget _buildErrorState(ContactError state) {
+  Widget _buildErrorState(ContactsError state) {
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(AppPadding.xxl),
@@ -281,7 +282,7 @@ class _ContactSelectionBottomSheetState
             ),
             const SizedBox(height: 24),
             ElevatedButton(
-              onPressed: () => widget.controller.loadContacts(),
+              onPressed: () => widget.cubit.loadContacts(),
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.second,
                 foregroundColor: AppColors.white,
@@ -296,10 +297,9 @@ class _ContactSelectionBottomSheetState
 
   /// Build footer with validation button
   Widget _buildFooter(BuildContext context) {
-    return ListenableBuilder(
-      listenable: widget.controller,
-      builder: (context, _) {
-        final selectedCount = widget.controller.selectedCount;
+    return BlocBuilder<ContactsCubit, ContactsState>(
+      builder: (context, state) {
+        final selectedCount = widget.cubit.selectedCount;
 
         return Container(
           padding: const EdgeInsets.all(AppPadding.xl),
@@ -319,7 +319,7 @@ class _ContactSelectionBottomSheetState
               onPressed: () {
                 // Always allow validation, even with 0 contacts
                 // This allows users to clear their selection
-                Navigator.pop(context, widget.controller.selectedContacts);
+                Navigator.pop(context, widget.cubit.selectedContacts);
               },
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.main,
