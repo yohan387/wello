@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:welloo_sdk/src/features/contacts/presentation/cubit/contacts_cubit.dart';
-import 'package:welloo_sdk/src/features/transactions/presentation/cubit/transaction_flow_cubit.dart';
+import 'package:welloo_sdk/src/features/transactions/presentation/cubit/transaction_flow/transaction_flow_cubit.dart';
 import 'package:welloo_sdk/src/shared/constants/constants.dart';
 import 'package:welloo_sdk/src/features/contacts/domain/entities/contact.dart';
 import 'package:welloo_sdk/src/features/contacts/views/screens/contact_selection_bottomsheet.dart';
