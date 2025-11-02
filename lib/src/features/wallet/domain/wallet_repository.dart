@@ -1,31 +1,33 @@
 import 'dart:developer';
-import 'package:dartz/dartz.dart';
-import 'package:welloo_sdk/src/shared/errors/app_exceptions.dart';
 import 'package:welloo_sdk/src/shared/typedefs/result_types.dart';
 import 'package:welloo_sdk/src/shared/data/i_client_local_storage_service.dart';
 import 'package:welloo_sdk/src/features/wallet/data/i_wallet_data_source.dart';
 import 'package:welloo_sdk/src/shared/entities/wallet.dart';
 import 'package:welloo_sdk/src/shared/errors/app_failures.dart';
+import 'package:welloo_sdk/src/shared/network/network_info.dart';
+import 'package:welloo_sdk/src/shared/repository/base_repository_mixin.dart';
 
-class WalletRepository {
+class WalletRepository with BaseRepositoryMixin {
   final IWalletDataSource _dataSource;
   final IClientLocalStorageService _clientStorage;
+
+  @override
+  final INetworkInfo networkInfo;
 
   WalletRepository({
     required IWalletDataSource dataSource,
     required IClientLocalStorageService clientStorage,
+    required this.networkInfo,
   }) : _dataSource = dataSource,
        _clientStorage = clientStorage;
 
-  ResultFuture<Wallet> getBalance() async {
-    try {
+  ResultFuture<Wallet> getBalance() {
+    return executeWithConnectionCheck(() async {
       log('WalletRepository: Fetching wallet balance...');
 
       final currentWallet = await _clientStorage.getWallet();
       if (currentWallet == null) {
-        return const Left(
-          AuthFailure('Aucun wallet trouvé. Utilisateur non enregistré.'),
-        );
+        throw const AuthFailure('Aucun wallet trouvé. Utilisateur non enregistré.');
       }
 
       final updatedWallet = await _dataSource.getBalance(currentWallet.id);
@@ -43,35 +45,17 @@ class WalletRepository {
         );
       }
 
-      return Right(preservedWallet);
-    } on ServerException catch (e) {
-      log('WalletRepository: Server error: $e');
-      return const Left(ServerFailure());
-    } on CacheException catch (e) {
-      log('WalletRepository: Cache error: $e');
-      return const Left(CacheFailure());
-    } on AuthenticationException catch (e) {
-      log('WalletRepository: Auth error: $e');
-      return const Left(AuthFailure());
-    } catch (e) {
-      log('WalletRepository: Unknown error: $e');
-      return const Left(UnknownFailure());
-    }
+      return preservedWallet;
+    });
   }
 
-  ResultFuture<Wallet> getCurrentWallet() async {
-    try {
+  ResultFuture<Wallet> getCurrentWallet() {
+    return executeWithFailureHandling(() async {
       final wallet = await _clientStorage.getWallet();
       if (wallet == null) {
-        return const Left(AuthFailure());
+        throw const AuthFailure();
       }
-      return Right(wallet);
-    } on CacheException catch (e) {
-      log('WalletRepository: Error getting wallet: $e');
-      return const Left(CacheFailure());
-    } catch (e) {
-      log('WalletRepository: Unknown error getting wallet: $e');
-      return const Left(UnknownFailure());
-    }
+      return wallet;
+    });
   }
 }

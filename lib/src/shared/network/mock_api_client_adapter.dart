@@ -8,7 +8,6 @@ class MockApiClientAdapter extends ApiClient {
   MockApiClientAdapter({
     required MockApiClient mockClient,
     required super.httpClient,
-    required super.networkInfo,
   })  : _mockClient = mockClient;
 
   @override

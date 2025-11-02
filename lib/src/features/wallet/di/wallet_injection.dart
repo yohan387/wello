@@ -23,6 +23,7 @@ class WalletInjection {
       WalletRepository(
         dataSource: sl<IWalletDataSource>(),
         clientStorage: sl<IClientLocalStorageService>(),
+        networkInfo: sl(),
       ),
     );
   }

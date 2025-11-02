@@ -23,6 +23,7 @@ class ContactsInjection {
       () => ContactRepositoryImpl(
         localDataSource: sl<ContactLocalDataSource>(),
         remoteDataSource: sl<ContactRemoteDataSource>(),
+        networkInfo: sl(),
       ),
     );
 

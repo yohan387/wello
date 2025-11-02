@@ -67,63 +67,72 @@ class ContactController extends ChangeNotifier {
   Future<void> initialize() async {
     _setState(const ContactLoading());
 
-    try {
-      final hasPermission = await _repository.hasPermission();
+    final permissionResult = await _repository.hasPermission();
 
-      if (!hasPermission) {
-        _setState(const ContactPermissionDenied());
-        return;
-      }
+    permissionResult.fold(
+      (failure) {
+        log('ContactController: Error checking permission: $failure');
+        _setState(ContactError('Failed to check permission: ${failure.userMessage}'));
+      },
+      (hasPermission) async {
+        if (!hasPermission) {
+          _setState(const ContactPermissionDenied());
+          return;
+        }
 
-      await loadContacts();
-    } catch (e) {
-      log('ContactController: Error initializing: $e');
-      _setState(ContactError('Failed to initialize: ${e.toString()}'));
-    }
+        await loadContacts();
+      },
+    );
   }
 
   /// Request permission to access contacts
   Future<void> requestPermission() async {
     _setState(const ContactLoading());
 
-    try {
-      final granted = await _repository.requestPermission();
+    final requestResult = await _repository.requestPermission();
 
-      if (granted) {
-        await loadContacts();
-      } else {
-        _setState(const ContactPermissionDenied());
-      }
-    } catch (e) {
-      log('ContactController: Error requesting permission: $e');
-      _setState(ContactError('Failed to request permission: ${e.toString()}'));
-    }
+    requestResult.fold(
+      (failure) {
+        log('ContactController: Error requesting permission: $failure');
+        _setState(ContactError('Failed to request permission: ${failure.userMessage}'));
+      },
+      (granted) async {
+        if (granted) {
+          await loadContacts();
+        } else {
+          _setState(const ContactPermissionDenied());
+        }
+      },
+    );
   }
 
   /// Load contacts from cache or device
   Future<void> loadContacts({bool forceRefresh = false}) async {
     _setState(const ContactLoading());
 
-    try {
-      final contacts = await _getContactsUseCase.execute(
-        forceRefresh: forceRefresh,
-      );
+    final contactsResult = await _getContactsUseCase.execute(
+      forceRefresh: forceRefresh,
+    );
 
-      _allContacts = contacts;
+    contactsResult.fold(
+      (failure) {
+        log('ContactController: Error loading contacts: $failure');
+        _setState(ContactError('Failed to load contacts: ${failure.userMessage}'));
+      },
+      (contacts) {
+        _allContacts = contacts;
 
-      // Sort contacts alphabetically by display name
-      _allContacts.sort(
-        (a, b) =>
-            a.displayName.toLowerCase().compareTo(b.displayName.toLowerCase()),
-      );
+        // Sort contacts alphabetically by display name
+        _allContacts.sort(
+          (a, b) =>
+              a.displayName.toLowerCase().compareTo(b.displayName.toLowerCase()),
+        );
 
-      _applySearch();
+        _applySearch();
 
-      log('ContactController: Loaded ${_allContacts.length} contacts');
-    } catch (e) {
-      log('ContactController: Error loading contacts: $e');
-      _setState(ContactError('Failed to load contacts: ${e.toString()}'));
-    }
+        log('ContactController: Loaded ${_allContacts.length} contacts');
+      },
+    );
   }
 
   /// Search contacts by query

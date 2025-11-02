@@ -7,30 +7,28 @@ import 'package:http/http.dart' as http;
 import 'package:welloo_sdk/src/shared/errors/app_exceptions.dart';
 import 'package:welloo_sdk/src/shared/network/api_response.dart';
 import 'package:welloo_sdk/src/shared/network/http_error_mapper.dart';
-import 'package:welloo_sdk/src/shared/network/network_info.dart';
 
 /// Client HTTP centralisé avec gestion automatique des erreurs
 ///
 /// Ce client enveloppe tous les appels API et gère automatiquement :
-/// - La vérification de la connexion Internet
 /// - Les timeouts
 /// - Les erreurs HTTP (4xx, 5xx)
 /// - Le parsing JSON
 /// - Les exceptions réseau
 /// - Le logging
+///
+/// Note: La vérification de connexion Internet est gérée au niveau
+/// des repositories via BaseRepositoryMixin pour plus de flexibilité.
 class ApiClient {
   final http.Client _httpClient;
-  final INetworkInfo _networkInfo;
   final Duration defaultTimeout;
   final bool enableLogging;
 
   ApiClient({
     required http.Client httpClient,
-    required INetworkInfo networkInfo,
     this.defaultTimeout = const Duration(minutes: 2),
     this.enableLogging = true,
-  }) : _httpClient = httpClient,
-       _networkInfo = networkInfo;
+  }) : _httpClient = httpClient;
 
   /// Effectue une requête POST avec gestion automatique des erreurs
   ///
@@ -135,9 +133,6 @@ class ApiClient {
     }
 
     try {
-      // Vérification de la connexion Internet AVANT l'appel
-      await _ensureConnected(context);
-
       // Exécute la requête HTTP
       final response =
           await _performRequest(
@@ -261,20 +256,6 @@ class ApiClient {
 
     // Erreur (4xx, 5xx, etc.)
     throw HttpErrorMapper.mapHttpError(response, context: context);
-  }
-
-  /// Vérifie qu'il y a une connexion Internet avant de faire l'appel
-  Future<void> _ensureConnected(String? context) async {
-    final hasConnection = await _networkInfo.isConnected;
-
-    if (!hasConnection) {
-      if (enableLogging) {
-        log(
-          'ApiClient [NoConnection] ${context ?? "Request"} aborted - no internet connection',
-        );
-      }
-      throw NoConnectionException(context: context);
-    }
   }
 
   /// Ferme le client HTTP

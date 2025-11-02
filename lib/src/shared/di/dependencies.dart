@@ -56,15 +56,11 @@ class Dependencies {
             maxDelaySeconds: 3,
           ),
           httpClient: sl<http.Client>(),
-          networkInfo: sl<INetworkInfo>(),
         ),
       );
     } else {
       sl.registerLazySingleton<ApiClient>(
-        () => ApiClient(
-          httpClient: sl<http.Client>(),
-          networkInfo: sl<INetworkInfo>(),
-        ),
+        () => ApiClient(httpClient: sl<http.Client>()),
       );
     }
   }

@@ -1,25 +1,26 @@
 import 'package:welloo_sdk/src/features/contacts/domain/entities/contact.dart';
+import 'package:welloo_sdk/src/shared/typedefs/result_types.dart';
 
 /// Repository interface for contact operations
 abstract class ContactRepository {
   /// Request permission to access contacts
-  Future<bool> requestPermission();
+  ResultFuture<bool> requestPermission();
 
   /// Check if permission is granted
-  Future<bool> hasPermission();
+  ResultFuture<bool> hasPermission();
 
   /// Fetch all contacts from device
-  Future<List<Contact>> getContacts();
+  ResultFuture<List<Contact>> getContacts();
 
   /// Fetch contacts from cache
-  Future<List<Contact>> getCachedContacts();
+  ResultFuture<List<Contact>> getCachedContacts();
 
   /// Sync contacts with backend to check Wello user status
-  Future<List<Contact>> syncContactsWithBackend(List<Contact> contacts);
+  ResultFuture<List<Contact>> syncContactsWithBackend(List<Contact> contacts);
 
   /// Save contacts to cache
-  Future<void> cacheContacts(List<Contact> contacts);
+  ResultVoid cacheContacts(List<Contact> contacts);
 
   /// Search contacts by name or phone number
-  Future<List<Contact>> searchContacts(String query);
+  ResultFuture<List<Contact>> searchContacts(String query);
 }

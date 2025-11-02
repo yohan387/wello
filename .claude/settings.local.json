@@ -15,7 +15,8 @@
       "Bash(tree:*)",
       "Bash(flutter pub add:*)",
       "Bash(flutter build:*)",
-      "Bash(find:*)"
+      "Bash(find:*)",
+      "Bash(cat:*)"
     ],
     "deny": [],
     "ask": []
