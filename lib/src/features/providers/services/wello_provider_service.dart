@@ -6,9 +6,8 @@ import 'package:welloo_sdk/src/features/transactions/domain/entities/transaction
 import 'package:welloo_sdk/src/features/transactions/domain/entities/transaction_type.dart';
 import 'package:welloo_sdk/src/features/providers/services/_provider_service_interface.dart';
 import 'package:welloo_sdk/src/shared/constants/constants.dart';
-import 'package:welloo_sdk/src/shared/data/i_auth_token_service.dart';
 import 'package:welloo_sdk/src/shared/errors/app_exceptions.dart';
-import 'package:welloo_sdk/src/shared/network/api_client.dart';
+import 'package:welloo_sdk/src/shared/network/authenticated_api_client.dart';
 import 'package:welloo_sdk/src/shared/network/api_response.dart';
 
 /// Wello provider service implementation
@@ -17,15 +16,12 @@ class WelloProviderService extends BaseProviderService {
   static const String _baseUrl =
       'https://api-transaction-dev.finapay.net/api/service-transaction/v2';
 
-  final ApiClient _apiClient;
-  final IAuthTokenService _tokenService;
+  final AuthenticatedApiClient _apiClient;
 
   WelloProviderService({
-    required ApiClient apiClient,
-    required IAuthTokenService tokenService,
+    required AuthenticatedApiClient apiClient,
     super.idempotencyService,
   })  : _apiClient = apiClient,
-        _tokenService = tokenService,
         super(
           ProviderMetadata(
             code: ProvidersCode.welloo,
@@ -43,13 +39,8 @@ class WelloProviderService extends BaseProviderService {
   Future<TransactionResult> processTransfer(TransferRequest request) async {
     log('WelloProviderService: Processing transfer for ${request.amount}');
 
-    final token = await _tokenService.getAccessToken();
-
     final response = await _apiClient.post(
       url: '$_baseUrl/transfert',
-      headers: {
-        'Authorization': 'Bearer $token',
-      },
       body: {
         "montant_a_debiter": request.amount,
         "operator": "finapay-ci",

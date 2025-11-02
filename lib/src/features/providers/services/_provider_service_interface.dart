@@ -17,6 +17,9 @@ abstract interface class IProviderService {
 
   /// Cancel a transaction by ID
   Future<bool> cancel(String transactionId);
+
+  /// Check the status of a deposit transaction
+  Future<TransactionResult> checkDepositStatus(String transactionId);
 }
 
 /// Base class for provider services with common functionality
@@ -73,6 +76,14 @@ abstract class BaseProviderService implements IProviderService {
   Future<bool> cancel(String transactionId) async {
     // Default implementation - providers can override
     return false;
+  }
+
+  @override
+  Future<TransactionResult> checkDepositStatus(String transactionId) async {
+    // Default implementation - providers should override if they support it
+    throw UnimplementedError(
+      'Deposit status check not supported by ${metadata.displayName}',
+    );
   }
 
   @override
