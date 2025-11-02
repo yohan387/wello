@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:welloo_sdk/src/features/transactions/presentation/cubit/transaction_cubit.dart';
 import 'package:welloo_sdk/src/shared/constants/constants.dart';
 import 'package:welloo_sdk/src/shared/widgets/amount_input.dart';
@@ -11,18 +12,23 @@ class DepositAmountInputStep extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(8),
-      decoration: BoxDecoration(
-        color: AppColors.lightBlue,
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: AmountInput(
-        label: 'Montant',
-        helperText: 'Saisissez le montant en FCFA',
-        initialAmount: cubit.amount,
-        onChanged: (amountInCents) => cubit.setAmount(amountInCents),
-      ),
+    return BlocBuilder<TransactionCubit, TransactionState>(
+      bloc: cubit,
+      builder: (context, state) {
+        return Container(
+          padding: const EdgeInsets.all(8),
+          decoration: BoxDecoration(
+            color: AppColors.lightBlue,
+            borderRadius: BorderRadius.circular(20),
+          ),
+          child: AmountInput(
+            label: 'Montant',
+            helperText: 'Saisissez le montant en FCFA',
+            initialAmount: cubit.amount,
+            onChanged: (amountInCents) => cubit.setAmount(amountInCents),
+          ),
+        );
+      },
     );
   }
 }

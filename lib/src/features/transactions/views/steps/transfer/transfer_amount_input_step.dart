@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:welloo_sdk/src/features/transactions/presentation/cubit/transaction_cubit.dart';
 import 'package:welloo_sdk/src/shared/constants/constants.dart';
 import 'package:welloo_sdk/src/features/contacts/domain/entities/contact.dart';
@@ -57,14 +58,17 @@ class _TransferAmountInputStepState extends State<TransferAmountInputStep> {
 
   @override
   Widget build(BuildContext context) {
-    final hasMultipleContacts = widget.cubit.selectedContacts.length > 1;
+    return BlocBuilder<TransactionCubit, TransactionState>(
+      bloc: widget.cubit,
+      builder: (context, state) {
+        final hasMultipleContacts = widget.cubit.selectedContacts.length > 1;
 
-    // Ensure we have the right number of focus nodes
-    if (!_sameAmountForAll) {
-      _ensureFocusNodesCount();
-    }
+        // Ensure we have the right number of focus nodes
+        if (!_sameAmountForAll) {
+          _ensureFocusNodesCount();
+        }
 
-    return Container(
+        return Container(
           padding: EdgeInsets.all(12),
           decoration: BoxDecoration(
             color: AppColors.lightBlue,
@@ -197,6 +201,8 @@ class _TransferAmountInputStepState extends State<TransferAmountInputStep> {
           ],
         ],
       ),
+        );
+      },
     );
   }
 

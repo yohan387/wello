@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:welloo_sdk/src/features/transactions/presentation/cubit/transaction_cubit.dart';
 import 'package:welloo_sdk/src/shared/constants/constants.dart';
 
@@ -15,10 +16,13 @@ class SummaryStep extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final provider = cubit.selectedProvider;
-    final hasMultipleContacts = cubit.selectedContacts.length > 1;
+    return BlocBuilder<TransactionCubit, TransactionState>(
+      bloc: cubit,
+      builder: (context, state) {
+        final provider = cubit.selectedProvider;
+        final hasMultipleContacts = cubit.selectedContacts.length > 1;
 
-    return Column(
+        return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         // Header
@@ -144,6 +148,8 @@ class SummaryStep extends StatelessWidget {
           ),
         ),
       ],
+        );
+      },
     );
   }
 
