@@ -17,7 +17,12 @@
       "Bash(flutter build:*)",
       "Bash(find:*)",
       "Bash(cat:*)",
-      "Bash(findstr:*)"
+      "Bash(findstr:*)",
+      "Bash(for feature in authentication contacts providers transactions wallet)",
+      "Bash(do echo \"=== $feature ===\")",
+      "Bash(ls:*)",
+      "Bash(done)",
+      "Bash(for dir in ./lib/src/features/*/)"
     ],
     "deny": [],
     "ask": []
