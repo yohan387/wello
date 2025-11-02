@@ -22,7 +22,8 @@
       "Bash(do echo \"=== $feature ===\")",
       "Bash(ls:*)",
       "Bash(done)",
-      "Bash(for dir in ./lib/src/features/*/)"
+      "Bash(for dir in ./lib/src/features/*/)",
+      "Bash(dart analyze:*)"
     ],
     "deny": [],
     "ask": []

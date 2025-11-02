@@ -1,6 +1,8 @@
 import 'package:get_it/get_it.dart';
 import 'package:welloo_sdk/src/features/transactions/domain/usecases/process_wave_deposit_usecase.dart';
-import 'package:welloo_sdk/src/features/transactions/presentation/cubit/transaction_cubit.dart';
+import 'package:welloo_sdk/src/features/transactions/presentation/cubit/providers_cubit.dart';
+import 'package:welloo_sdk/src/features/transactions/presentation/cubit/transaction_flow_cubit.dart';
+import 'package:welloo_sdk/src/features/transactions/presentation/cubit/transaction_processing_cubit.dart';
 import 'package:welloo_sdk/src/features/transactions/presentation/cubit/deposit_cubit.dart';
 import 'package:welloo_sdk/src/features/providers/services/wave_provider_service.dart';
 import 'package:welloo_sdk/src/shared/repo/provider_repo.dart';
@@ -14,12 +16,26 @@ class TransactionsInjection {
     // Note: Les Cubits sont enregistrés en tant que factories car ils contiennent
     // un état et doivent être créés à nouveau pour chaque flux de transaction
 
-    // TransactionCubit générique - nécessite des paramètres runtime
-    sl.registerFactoryParam<TransactionCubit, TransactionType, Wallet?>(
-      (transactionType, wallet) => TransactionCubit(
+    // ProvidersCubit - gère le chargement des providers
+    sl.registerFactoryParam<ProvidersCubit, TransactionType, void>(
+      (transactionType, _) => ProvidersCubit(
         providerRepo: sl<ProviderRepository>(),
         transactionType: transactionType,
+      ),
+    );
+
+    // TransactionFlowCubit - state holder pour les données du flux
+    sl.registerFactoryParam<TransactionFlowCubit, TransactionType, Wallet?>(
+      (transactionType, wallet) => TransactionFlowCubit(
+        transactionType: transactionType,
         senderWallet: wallet,
+      ),
+    );
+
+    // TransactionProcessingCubit - gère le traitement des transactions
+    sl.registerFactory<TransactionProcessingCubit>(
+      () => TransactionProcessingCubit(
+        providerRepo: sl<ProviderRepository>(),
       ),
     );
 

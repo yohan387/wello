@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:welloo_sdk/src/features/transactions/presentation/cubit/transaction_cubit.dart';
+import 'package:welloo_sdk/src/features/transactions/presentation/cubit/transaction_flow_cubit.dart';
 import 'package:welloo_sdk/src/shared/constants/constants.dart';
 import 'package:welloo_sdk/src/shared/widgets/phone_input.dart';
 
 class PhoneInputStep extends StatelessWidget {
-  final TransactionCubit cubit;
+  final TransactionFlowCubit cubit;
   final String label;
   final String hint;
 
@@ -18,7 +18,7 @@ class PhoneInputStep extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<TransactionCubit, TransactionState>(
+    return BlocBuilder<TransactionFlowCubit, TransactionFlowState>(
       bloc: cubit,
       builder: (context, state) {
         return Container(
@@ -31,7 +31,7 @@ class PhoneInputStep extends StatelessWidget {
             label: label,
             hint: hint,
             helperText: hint,
-            initialValue: cubit.phoneNumber,
+            initialValue: state.phoneNumber,
             onChanged: (value) => cubit.setPhoneNumber(value),
           ),
         );

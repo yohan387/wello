@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:welloo_sdk/src/features/transactions/presentation/cubit/transaction_cubit.dart';
+import 'package:welloo_sdk/src/features/transactions/presentation/cubit/transaction_processing_cubit.dart';
 import 'package:welloo_sdk/src/shared/constants/constants.dart';
 
 class ProcessingStep extends StatelessWidget {
-  final TransactionCubit cubit;
+  final TransactionProcessingCubit cubit;
   final VoidCallback? onRetry;
   final VoidCallback? onComplete;
   final VoidCallback? onCancel;
@@ -19,11 +19,11 @@ class ProcessingStep extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<TransactionCubit, TransactionState>(
+    return BlocBuilder<TransactionProcessingCubit, TransactionProcessingState>(
       bloc: cubit,
       builder: (context, state) {
 
-        if (state is TransactionProcessing) {
+        if (state is Processing) {
           return const Column(
             children: [
               CircularProgressIndicator(),
@@ -33,7 +33,7 @@ class ProcessingStep extends StatelessWidget {
           );
         }
 
-        if (state is TransactionSuccess) {
+        if (state is ProcessingSuccess) {
           final result = state.result;
           return Column(
             crossAxisAlignment: CrossAxisAlignment.center,
@@ -68,7 +68,7 @@ class ProcessingStep extends StatelessWidget {
           );
         }
 
-        if (state is TransactionError) {
+        if (state is ProcessingError) {
           return Column(
             children: [
               const Icon(Icons.error, color: Colors.red, size: 64),

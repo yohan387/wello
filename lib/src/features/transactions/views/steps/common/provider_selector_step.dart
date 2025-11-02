@@ -1,28 +1,31 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:welloo_sdk/src/features/transactions/presentation/cubit/transaction_cubit.dart';
+import 'package:welloo_sdk/src/features/transactions/presentation/cubit/providers_cubit.dart';
+import 'package:welloo_sdk/src/features/transactions/presentation/cubit/transaction_flow_cubit.dart';
 import 'package:welloo_sdk/src/shared/constants/constants.dart';
 
 class ProviderSelectorStep extends StatelessWidget {
-  final TransactionCubit cubit;
+  final ProvidersCubit providersCubit;
+  final TransactionFlowCubit flowCubit;
   final VoidCallback? onProviderSelected;
 
   const ProviderSelectorStep({
     super.key,
-    required this.cubit,
+    required this.providersCubit,
+    required this.flowCubit,
     this.onProviderSelected,
   });
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<TransactionCubit, TransactionState>(
-      bloc: cubit,
+    return BlocBuilder<ProvidersCubit, ProvidersState>(
+      bloc: providersCubit,
       builder: (context, state) {
-        if (state is TransactionLoading) {
+        if (state is ProvidersLoading) {
           return const Center(child: CircularProgressIndicator());
         }
 
-        if (state is TransactionError) {
+        if (state is ProvidersError) {
           return Center(
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
@@ -37,7 +40,7 @@ class ProviderSelectorStep extends StatelessWidget {
                   icon: const Icon(Icons.refresh, size: 32),
                   color: AppColors.mainVariant2,
                   onPressed: () {
-                    cubit.refreshProviders();
+                    providersCubit.refreshProviders();
                   },
                   tooltip: 'Réessayer',
                 ),
@@ -46,7 +49,7 @@ class ProviderSelectorStep extends StatelessWidget {
           );
         }
 
-        if (state is TransactionProvidersLoaded) {
+        if (state is ProvidersLoaded) {
           final providers = state.providers;
 
           if (providers.isEmpty) {
@@ -59,7 +62,7 @@ class ProviderSelectorStep extends StatelessWidget {
             itemCount: providers.length,
             itemBuilder: (context, index) {
               final provider = providers[index];
-              final isSelected = cubit.selectedProvider?.code == provider.code;
+              final isSelected = flowCubit.selectedProvider?.code == provider.code;
 
           Color badgeColor = provider.fees == 0
               ? Colors.green
@@ -109,7 +112,7 @@ class ProviderSelectorStep extends StatelessWidget {
                 ),
               ),
               onTap: () {
-                cubit.selectProvider(provider);
+                flowCubit.selectProvider(provider);
                 if (onProviderSelected != null) {
                   onProviderSelected!();
                 }

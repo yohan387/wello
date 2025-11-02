@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:welloo_sdk/src/features/transactions/presentation/cubit/transaction_cubit.dart';
+import 'package:welloo_sdk/src/features/transactions/presentation/cubit/transaction_flow_cubit.dart';
 import 'package:welloo_sdk/src/shared/constants/constants.dart';
 import 'package:welloo_sdk/src/features/contacts/domain/entities/contact.dart';
 import 'package:welloo_sdk/src/shared/widgets/amount_input.dart';
 
 /// Amount input step for transfers (supports multiple recipients with individual amounts)
 class TransferAmountInputStep extends StatefulWidget {
-  final TransactionCubit cubit;
+  final TransactionFlowCubit cubit;
 
   const TransferAmountInputStep({super.key, required this.cubit});
 
@@ -38,7 +38,7 @@ class _TransferAmountInputStepState extends State<TransferAmountInputStep> {
   void _initializeFocusNodes() {
     _disposeFocusNodes(); // Clean up existing nodes
     _focusNodes.clear();
-    for (int i = 0; i < widget.cubit.selectedContacts.length; i++) {
+    for (int i = 0; i < widget.cubit.state.selectedContacts.length; i++) {
       _focusNodes.add(FocusNode());
     }
   }
@@ -50,7 +50,7 @@ class _TransferAmountInputStepState extends State<TransferAmountInputStep> {
   }
 
   void _ensureFocusNodesCount() {
-    final contactsCount = widget.cubit.selectedContacts.length;
+    final contactsCount = widget.cubit.state.selectedContacts.length;
     if (_focusNodes.length != contactsCount) {
       _initializeFocusNodes();
     }
@@ -58,10 +58,10 @@ class _TransferAmountInputStepState extends State<TransferAmountInputStep> {
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<TransactionCubit, TransactionState>(
+    return BlocBuilder<TransactionFlowCubit, TransactionFlowState>(
       bloc: widget.cubit,
       builder: (context, state) {
-        final hasMultipleContacts = widget.cubit.selectedContacts.length > 1;
+        final hasMultipleContacts = state.selectedContacts.length > 1;
 
         // Ensure we have the right number of focus nodes
         if (!_sameAmountForAll) {

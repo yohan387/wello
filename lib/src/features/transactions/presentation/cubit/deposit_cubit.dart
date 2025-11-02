@@ -1,30 +1,23 @@
 import 'dart:developer';
-import 'package:welloo_sdk/src/features/transactions/presentation/cubit/transaction_cubit.dart';
+import 'package:welloo_sdk/src/features/transactions/presentation/cubit/transaction_processing_cubit.dart';
 import 'package:welloo_sdk/src/features/transactions/domain/entities/transaction_request.dart';
 import 'package:welloo_sdk/src/features/transactions/domain/entities/transaction_result.dart';
-import 'package:welloo_sdk/src/features/transactions/domain/entities/transaction_type.dart';
 import 'package:welloo_sdk/src/features/transactions/domain/usecases/process_wave_deposit_usecase.dart';
 import 'package:welloo_sdk/src/shared/constants/constants.dart';
 import 'package:welloo_sdk/src/shared/repo/provider_repo.dart';
-import 'package:welloo_sdk/src/shared/entities/wallet.dart';
 
 /// Cubit spécialisé pour les transactions de dépôt
 ///
-/// Étend TransactionCubit avec une logique spécifique aux dépôts,
+/// Étend TransactionProcessingCubit avec une logique spécifique aux dépôts,
 /// particulièrement pour les dépôts Wave qui nécessitent le lancement de l'app et du polling.
-class DepositCubit extends TransactionCubit {
+class DepositCubit extends TransactionProcessingCubit {
   final ProcessWaveDepositUseCase _processWaveDepositUseCase;
 
   DepositCubit({
     required ProviderRepository providerRepo,
     required ProcessWaveDepositUseCase processWaveDepositUseCase,
-    Wallet? senderWallet,
   })  : _processWaveDepositUseCase = processWaveDepositUseCase,
-        super(
-          providerRepo: providerRepo,
-          transactionType: TransactionType.deposit,
-          senderWallet: senderWallet,
-        );
+        super(providerRepo: providerRepo);
 
   /// Traite une transaction de dépôt
   ///
@@ -50,7 +43,7 @@ class DepositCubit extends TransactionCubit {
   /// Traite un dépôt Wave avec lancement de l'app et polling
   Future<TransactionResult> _processWaveDeposit(DepositRequest request) async {
     // Définir l'état de traitement
-    emit(TransactionProcessing());
+    emit(Processing());
 
     log('DepositCubit: Processing Wave deposit for ${request.amount}');
 
@@ -60,12 +53,12 @@ class DepositCubit extends TransactionCubit {
       return result.fold(
         (failure) {
           log('DepositCubit: Wave deposit failed: ${failure.userMessage}');
-          emit(TransactionError(failure.userMessage));
+          emit(ProcessingError(failure.userMessage));
           throw Exception(failure.userMessage);
         },
         (transactionResult) {
           log('DepositCubit: Wave deposit completed with status ${transactionResult.status}');
-          emit(TransactionSuccess(transactionResult));
+          emit(ProcessingSuccess(transactionResult));
           return transactionResult;
         },
       );

@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:welloo_sdk/src/features/transactions/presentation/cubit/transaction_cubit.dart';
+import 'package:welloo_sdk/src/features/transactions/presentation/cubit/transaction_flow_cubit.dart';
 import 'package:welloo_sdk/src/shared/constants/constants.dart';
 
 /// Step for displaying transaction summary before processing
 class SummaryStep extends StatelessWidget {
-  final TransactionCubit cubit;
+  final TransactionFlowCubit cubit;
   final VoidCallback onConfirm;
 
   const SummaryStep({
@@ -16,11 +16,11 @@ class SummaryStep extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<TransactionCubit, TransactionState>(
+    return BlocBuilder<TransactionFlowCubit, TransactionFlowState>(
       bloc: cubit,
       builder: (context, state) {
-        final provider = cubit.selectedProvider;
-        final hasMultipleContacts = cubit.selectedContacts.length > 1;
+        final provider = state.selectedProvider;
+        final hasMultipleContacts = state.selectedContacts.length > 1;
 
         return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -51,20 +51,20 @@ class SummaryStep extends StatelessWidget {
           icon: Icons.people,
           children: [
             if (!hasMultipleContacts) ...[
-              _buildInfoRow('Numéro', cubit.phoneNumber ?? '-'),
-              if (cubit.amount != null)
+              _buildInfoRow('Numéro', state.phoneNumber ?? '-'),
+              if (state.amount != null)
                 _buildInfoRow(
                   'Montant',
-                  '${cubit.amount!} FCFA',
+                  '${state.amount!} FCFA',
                   isBold: true,
                 ),
             ] else ...[
               _buildInfoRow(
                 'Nombre de destinataires',
-                '${cubit.selectedContacts.length}',
+                '${state.selectedContacts.length}',
               ),
               const SizedBox(height: 12),
-              ...cubit.selectedContacts.map((contact) {
+              ...state.selectedContacts.map((contact) {
                 final amount = cubit.getContactAmount(contact.phoneNumber);
                 return Padding(
                   padding: const EdgeInsets.only(bottom: 8.0),
@@ -124,7 +124,7 @@ class SummaryStep extends StatelessWidget {
 
         // Cost summary
         if (provider != null) ...[
-          _buildCostSummaryCard(provider, hasMultipleContacts),
+          _buildCostSummaryCard(provider, hasMultipleContacts, state),
         ],
 
         const SizedBox(height: 24),
@@ -186,20 +186,20 @@ class SummaryStep extends StatelessWidget {
     );
   }
 
-  Widget _buildCostSummaryCard(provider, bool hasMultipleContacts) {
+  Widget _buildCostSummaryCard(provider, bool hasMultipleContacts, TransactionFlowState state) {
     int totalAmount = 0;
     int numberOfRecipients = 1;
 
     if (hasMultipleContacts) {
-      numberOfRecipients = cubit.selectedContacts.length;
-      for (final contact in cubit.selectedContacts) {
+      numberOfRecipients = state.selectedContacts.length;
+      for (final contact in state.selectedContacts) {
         final amount = cubit.getContactAmount(contact.phoneNumber);
         if (amount != null) {
           totalAmount += amount;
         }
       }
     } else {
-      totalAmount = cubit.amount ?? 0;
+      totalAmount = state.amount ?? 0;
     }
 
     final totalFees = provider.fees * numberOfRecipients;
