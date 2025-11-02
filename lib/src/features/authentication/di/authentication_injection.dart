@@ -6,7 +6,6 @@ import 'package:welloo_sdk/src/features/authentication/data/i_authentication_dat
 import 'package:welloo_sdk/src/shared/data/i_auth_token_service.dart';
 import 'package:welloo_sdk/src/shared/data/i_client_local_storage_service.dart';
 import 'package:welloo_sdk/src/features/authentication/data/mock_authentication_remote_data_source.dart';
-import 'package:welloo_sdk/src/features/authentication/domain/auth_repository.dart';
 import 'package:welloo_sdk/src/features/authentication/domain/repositories/auth_repository.dart' as domain;
 import 'package:welloo_sdk/src/features/authentication/data/repositories/auth_repository_impl.dart';
 import 'package:welloo_sdk/src/features/authentication/domain/usecases/register_client_usecase.dart';
@@ -68,16 +67,6 @@ class AuthenticationInjection {
       SdkConfig.mockMode
           ? AuthenticationMockDataSource()
           : AuthenticationRemoteDataSource(apiClient: sl<ApiClient>()),
-    );
-
-    // OLD Repository (Keep for backward compatibility during migration)
-    sl.registerSingleton<AuthRepository>(
-      AuthRepository(
-        clientStorage: sl<IClientLocalStorageService>(),
-        remoteDataSource: sl<IAuthenticationDataSource>(),
-        tokenService: sl<IAuthTokenService>(),
-        networkInfo: sl<INetworkInfo>(),
-      ),
     );
   }
 }

@@ -2,7 +2,6 @@ import 'package:get_it/get_it.dart';
 import 'package:welloo_sdk/src/features/transactions/domain/usecases/process_wave_deposit_usecase.dart';
 import 'package:welloo_sdk/src/features/transactions/presentation/cubit/transaction_cubit.dart';
 import 'package:welloo_sdk/src/features/transactions/presentation/cubit/deposit_cubit.dart';
-import 'package:welloo_sdk/src/features/transactions/controllers/deposit_controller.dart';
 import 'package:welloo_sdk/src/features/providers/services/wave_provider_service.dart';
 import 'package:welloo_sdk/src/shared/repo/provider_repo.dart';
 import 'package:welloo_sdk/src/features/transactions/domain/entities/transaction_type.dart';
@@ -39,14 +38,6 @@ class TransactionsInjection {
     sl.registerLazySingleton<ProcessWaveDepositUseCase>(
       () => ProcessWaveDepositUseCase(
         waveService: sl<WaveProviderService>(),
-      ),
-    );
-
-    // OLD Controllers (Keep for backward compatibility during migration)
-    sl.registerFactory<DepositController>(
-      () => DepositController(
-        providerRepo: sl<ProviderRepository>(),
-        processWaveDepositUseCase: sl<ProcessWaveDepositUseCase>(),
       ),
     );
   }

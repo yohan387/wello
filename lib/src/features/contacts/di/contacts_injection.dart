@@ -6,7 +6,6 @@ import 'package:welloo_sdk/src/features/contacts/domain/repo/contact_repository.
 import 'package:welloo_sdk/src/features/contacts/domain/usecases/get_contacts_usecase.dart';
 import 'package:welloo_sdk/src/features/contacts/domain/usecases/search_contacts_usecase.dart';
 import 'package:welloo_sdk/src/features/contacts/presentation/cubit/contacts_cubit.dart';
-import 'package:welloo_sdk/src/features/contacts/views/contact_controller.dart';
 
 /// Contacts feature dependency injection
 class ContactsInjection {
@@ -44,14 +43,6 @@ class ContactsInjection {
         localDataSource: sl<ContactLocalDataSource>(),
         remoteDataSource: sl<ContactRemoteDataSource>(),
         networkInfo: sl(),
-      ),
-    );
-
-    // OLD Controller (Keep for backward compatibility during migration)
-    sl.registerLazySingleton<ContactController>(
-      () => ContactController(
-        repository: sl<ContactRepository>(),
-        searchContactsUseCase: sl<SearchContactsUseCase>(),
       ),
     );
   }

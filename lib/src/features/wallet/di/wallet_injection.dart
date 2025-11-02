@@ -2,7 +2,6 @@ import 'package:get_it/get_it.dart';
 import 'package:welloo_sdk/src/features/wallet/data/wallet_remote_datasource.dart';
 import 'package:welloo_sdk/src/features/wallet/data/mock_wallet_remote_datasource.dart';
 import 'package:welloo_sdk/src/features/wallet/data/i_wallet_data_source.dart';
-import 'package:welloo_sdk/src/features/wallet/domain/wallet_repository.dart';
 import 'package:welloo_sdk/src/features/wallet/domain/repositories/wallet_repository.dart' as domain;
 import 'package:welloo_sdk/src/features/wallet/data/repositories/wallet_repository_impl.dart';
 import 'package:welloo_sdk/src/features/wallet/domain/usecases/get_wallet_balance_usecase.dart';
@@ -47,15 +46,6 @@ class WalletInjection {
           : WalletRemoteDataSource(
               apiClient: sl<AuthenticatedApiClient>(),
             ),
-    );
-
-    // OLD Repository (Keep for backward compatibility during migration)
-    sl.registerSingleton<WalletRepository>(
-      WalletRepository(
-        dataSource: sl<IWalletDataSource>(),
-        clientStorage: sl<IClientLocalStorageService>(),
-        networkInfo: sl(),
-      ),
     );
   }
 }
