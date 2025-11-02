@@ -4,24 +4,26 @@ import 'package:welloo_sdk/src/features/transactions/domain/entities/transaction
 import 'package:welloo_sdk/src/features/transactions/domain/entities/transaction_result.dart';
 import 'package:welloo_sdk/src/features/transactions/domain/usecases/process_wave_deposit_usecase.dart';
 import 'package:welloo_sdk/src/shared/constants/constants.dart';
-import 'package:welloo_sdk/src/shared/repo/provider_repo.dart';
 
 class DepositCubit extends TransactionProcessingCubit {
   final ProcessWaveDepositUseCase _processWaveDepositUseCase;
 
   DepositCubit({
-    required ProviderRepository providerRepo,
+    required super.providerRepo,
     required ProcessWaveDepositUseCase processWaveDepositUseCase,
-  })  : _processWaveDepositUseCase = processWaveDepositUseCase,
-        super(providerRepo: providerRepo);
+  }) : _processWaveDepositUseCase = processWaveDepositUseCase;
 
   @override
   Future<TransactionResult> process(TransactionRequest request) async {
+    log('DepositCubit.process called with request: ${request.runtimeType}');
+
     if (request is! DepositRequest) {
       throw ArgumentError(
         'DepositCubit can only process DepositRequest, got ${request.runtimeType}',
       );
     }
+
+    log('DepositCubit: Provider code is ${request.providerCode}');
 
     if (request.providerCode == ProvidersCode.wave) {
       return _processWaveDeposit(request);
@@ -45,7 +47,9 @@ class DepositCubit extends TransactionProcessingCubit {
           throw Exception(failure.userMessage);
         },
         (transactionResult) {
-          log('DepositCubit: Wave deposit completed with status ${transactionResult.status}');
+          log(
+            'DepositCubit: Wave deposit completed with status ${transactionResult.status}',
+          );
           emit(ProcessingSuccess(transactionResult));
           return transactionResult;
         },

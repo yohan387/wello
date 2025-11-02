@@ -1,8 +1,11 @@
+import 'dart:developer';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:get_it/get_it.dart';
 import 'package:welloo_sdk/src/features/transactions/presentation/cubit/providers/providers_cubit.dart';
 import 'package:welloo_sdk/src/features/transactions/presentation/cubit/transaction_flow/transaction_flow_cubit.dart';
 import 'package:welloo_sdk/src/features/transactions/presentation/cubit/transaction_processing/transaction_processing_cubit.dart';
+import 'package:welloo_sdk/src/features/transactions/presentation/cubit/deposit/deposit_cubit.dart';
 import 'package:welloo_sdk/src/features/transactions/presentation/cubit/multi_transfer_cubit.dart';
 import 'package:welloo_sdk/src/features/transactions/domain/entities/transaction_request.dart';
 import 'package:welloo_sdk/src/features/transactions/domain/entities/transaction_result.dart';
@@ -57,7 +60,8 @@ class _TransactionFlowState extends State<TransactionFlow> {
   void initState() {
     super.initState();
 
-    // Create the specialized cubits
+    final sl = GetIt.instance;
+
     _providersCubit = ProvidersCubit(
       providerRepo: widget.providerRepo,
       transactionType: widget.transactionType,
@@ -68,9 +72,15 @@ class _TransactionFlowState extends State<TransactionFlow> {
       senderWallet: widget.senderWallet,
     );
 
-    _processingCubit = TransactionProcessingCubit(
-      providerRepo: widget.providerRepo,
-    );
+    if (widget.transactionType == TransactionType.deposit) {
+      _processingCubit = sl<DepositCubit>();
+      log('TransactionFlow: Created DepositCubit for deposit transaction');
+    } else {
+      _processingCubit = TransactionProcessingCubit(
+        providerRepo: widget.providerRepo,
+      );
+      log('TransactionFlow: Created TransactionProcessingCubit for ${widget.transactionType}');
+    }
 
     _providersCubit.loadProviders();
   }
