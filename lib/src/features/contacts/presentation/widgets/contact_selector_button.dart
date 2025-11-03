@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:welloo_sdk/src/features/contacts/presentation/cubit/contacts_cubit.dart';
 import 'package:welloo_sdk/src/shared/constants/constants.dart';
 import 'package:welloo_sdk/src/features/contacts/domain/entities/contact.dart';
-import 'package:welloo_sdk/src/features/contacts/views/screens/contact_selection_bottomsheet.dart';
+import 'package:welloo_sdk/src/features/contacts/presentation/screens/contact_selection_bottomsheet.dart';
 import 'package:welloo_sdk/src/shared/di/dependencies.dart';
 
 /// Widget button to open contact selection bottom sheet

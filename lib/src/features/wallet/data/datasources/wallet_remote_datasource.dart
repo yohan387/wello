@@ -1,21 +1,19 @@
 import 'package:welloo_sdk/src/shared/entities/wallet.dart';
 import 'package:welloo_sdk/src/shared/network/authenticated_api_client.dart';
 import 'package:welloo_sdk/src/shared/errors/app_exceptions.dart';
-import 'package:welloo_sdk/src/features/wallet/data/i_wallet_data_source.dart';
+import 'package:welloo_sdk/src/features/wallet/data/datasources/i_wallet_data_source.dart';
 
 class WalletRemoteDataSource implements IWalletDataSource {
   static const String _baseUrl = 'https://api-main-dev.finapay.net';
 
   final AuthenticatedApiClient _apiClient;
 
-  WalletRemoteDataSource({
-    required AuthenticatedApiClient apiClient,
-  }) : _apiClient = apiClient;
+  WalletRemoteDataSource({required AuthenticatedApiClient apiClient})
+    : _apiClient = apiClient;
 
   @override
   Future<Wallet> getBalance(String walletId) async {
     try {
-
       final url = '$_baseUrl/api/soldeWallet/$walletId';
 
       final response = await _apiClient.get(
@@ -23,7 +21,8 @@ class WalletRemoteDataSource implements IWalletDataSource {
         context: 'getWalletBalance',
       );
 
-      final double balance = (response.data['solde'] as num?)?.toDouble() ?? 0.0;
+      final double balance =
+          (response.data['solde'] as num?)?.toDouble() ?? 0.0;
       final wallet = Wallet(
         id: walletId,
         telephone: '', // Not provided by this endpoint

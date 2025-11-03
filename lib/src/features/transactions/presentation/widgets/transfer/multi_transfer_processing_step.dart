@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:welloo_sdk/src/features/transactions/presentation/cubit/multi_transfer_cubit.dart';
+import 'package:welloo_sdk/src/features/transactions/presentation/cubit/multi_transfer/multi_transfer_cubit.dart';
 import 'package:welloo_sdk/src/features/transactions/domain/entities/transfer_recipient.dart';
 import 'package:welloo_sdk/src/shared/constants/constants.dart';
 import 'package:welloo_sdk/src/shared/extensions/formatting_extensions.dart';
@@ -40,7 +40,6 @@ class MultiTransferProcessingStep extends StatelessWidget {
       ),
     );
   }
-
 
   Widget _buildHeader() {
     return BlocBuilder<MultiTransferCubit, MultiTransferState>(
@@ -106,7 +105,6 @@ class MultiTransferProcessingStep extends StatelessWidget {
       ),
     );
   }
-
 
   Widget _buildRecipientsList() {
     return BlocBuilder<MultiTransferCubit, MultiTransferState>(
@@ -191,7 +189,6 @@ class MultiTransferProcessingStep extends StatelessWidget {
     );
   }
 
-
   Widget _buildStatusIcon(TransferStatus status) {
     switch (status) {
       case TransferStatus.pending:
@@ -211,7 +208,6 @@ class MultiTransferProcessingStep extends StatelessWidget {
         return const Icon(Icons.error, color: Colors.red, size: 16);
     }
   }
-
 
   Widget _buildActionButtons() {
     return BlocBuilder<MultiTransferCubit, MultiTransferState>(

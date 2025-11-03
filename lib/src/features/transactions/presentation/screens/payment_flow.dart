@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:welloo_sdk/src/features/transactions/views/flows/base_transaction_flow.dart';
+import 'package:welloo_sdk/src/features/transactions/presentation/screens/base_transaction_flow.dart';
 import 'package:welloo_sdk/src/features/transactions/presentation/cubit/transaction_processing/transaction_processing_cubit.dart';
 import 'package:welloo_sdk/src/features/transactions/domain/entities/transaction_request.dart';
 import 'package:welloo_sdk/src/features/transactions/domain/entities/transaction_type.dart';
-import 'package:welloo_sdk/src/features/transactions/views/steps/deposit/deposit_amount_input_step.dart';
-import 'package:welloo_sdk/src/features/transactions/views/steps/common/phone_input_step.dart';
-import 'package:welloo_sdk/src/features/transactions/views/steps/common/processing_step.dart';
-import 'package:welloo_sdk/src/features/transactions/views/steps/common/provider_selector_step.dart';
+import 'package:welloo_sdk/src/features/transactions/presentation/widgets/deposit/deposit_amount_input_step.dart';
+import 'package:welloo_sdk/src/features/transactions/presentation/widgets/common/phone_input_step.dart';
+import 'package:welloo_sdk/src/features/transactions/presentation/widgets/common/processing_step.dart';
+import 'package:welloo_sdk/src/features/transactions/presentation/widgets/common/provider_selector_step.dart';
 import 'package:welloo_sdk/src/shared/entities/transaction_flow_data.dart';
 import 'package:welloo_sdk/src/shared/extensions/formatting_extensions.dart';
 import 'package:welloo_sdk/src/shared/widgets/currency_text.dart';
@@ -30,9 +30,7 @@ class PaymentFlow extends BaseTransactionFlow {
 
   @override
   TransactionProcessingCubit createProcessingCubit() {
-    return TransactionProcessingCubit(
-      providerRepo: providerRepo,
-    );
+    return TransactionProcessingCubit(providerRepo: providerRepo);
   }
 
   @override
@@ -46,7 +44,10 @@ class PaymentFlow extends BaseTransactionFlow {
   }
 
   @override
-  List<Step> buildTransactionSteps(BuildContext context, BaseTransactionFlowState state) {
+  List<Step> buildTransactionSteps(
+    BuildContext context,
+    BaseTransactionFlowState state,
+  ) {
     return [
       // Step 0: Provider Selection
       Step(
@@ -55,10 +56,7 @@ class PaymentFlow extends BaseTransactionFlow {
           children: [
             const Text(
               'Opérateur',
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.bold,
-              ),
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
             ),
             if (state.flowCubit.selectedProvider != null &&
                 state.currentStep >= 1)
@@ -72,10 +70,7 @@ class PaymentFlow extends BaseTransactionFlow {
                   ),
                   Text(
                     state.flowCubit.selectedProvider!.displayName,
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.bold,
-                    ),
+                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
                   ),
                 ],
               ),
@@ -99,18 +94,12 @@ class PaymentFlow extends BaseTransactionFlow {
           children: [
             const Text(
               'Phone Number',
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.bold,
-              ),
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
             ),
             if (state.flowCubit.phoneNumber != null && state.currentStep >= 2)
               Text(
                 state.flowCubit.phoneNumber!.formatPhoneNumber(),
-                style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.bold,
-                ),
+                style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
               ),
           ],
         ),
@@ -130,10 +119,7 @@ class PaymentFlow extends BaseTransactionFlow {
           children: [
             const Text(
               'Montant',
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.bold,
-              ),
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
             ),
             if (state.shouldShowAmountSubtitle() && state.currentStep >= 2)
               FormattedAmountText(

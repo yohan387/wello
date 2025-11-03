@@ -3,7 +3,7 @@ import 'package:welloo_sdk/src/features/contacts/presentation/cubit/contacts_cub
 import 'package:welloo_sdk/src/features/transactions/presentation/cubit/transaction_flow/transaction_flow_cubit.dart';
 import 'package:welloo_sdk/src/shared/constants/constants.dart';
 import 'package:welloo_sdk/src/features/contacts/domain/entities/contact.dart';
-import 'package:welloo_sdk/src/features/contacts/views/screens/contact_selection_bottomsheet.dart';
+import 'package:welloo_sdk/src/features/contacts/presentation/screens/contact_selection_bottomsheet.dart';
 import 'package:welloo_sdk/src/shared/di/dependencies.dart';
 import 'package:welloo_sdk/src/shared/extensions/formatting_extensions.dart';
 import 'package:welloo_sdk/src/shared/widgets/phone_input.dart';
@@ -36,15 +36,12 @@ class _RecipientInputStepState extends State<RecipientInputStep> {
   @override
   void initState() {
     super.initState();
-    _textController = TextEditingController(
-      text: widget.cubit.phoneNumber,
-    );
+    _textController = TextEditingController(text: widget.cubit.phoneNumber);
     _contactsCubit = sl<ContactsCubit>();
 
     if (widget.cubit.selectedContacts.isNotEmpty) {
       _selectedContacts.addAll(widget.cubit.selectedContacts);
     }
-
   }
 
   @override
@@ -169,7 +166,6 @@ class _RecipientInputStepState extends State<RecipientInputStep> {
         }
       });
     }
-
   }
 
   @override

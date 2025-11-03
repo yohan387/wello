@@ -3,10 +3,10 @@ import 'package:welloo_sdk/src/features/authentication/domain/repositories/auth_
 import 'package:welloo_sdk/src/shared/di/dependencies.dart';
 import 'package:welloo_sdk/src/shared/entities/result.dart';
 import 'package:welloo_sdk/src/features/transactions/domain/entities/transaction_result.dart';
-import 'package:welloo_sdk/src/features/transactions/views/flows/deposit_flow.dart';
-import 'package:welloo_sdk/src/features/transactions/views/flows/transfer_flow.dart';
-import 'package:welloo_sdk/src/features/transactions/views/flows/payment_flow.dart';
-import 'package:welloo_sdk/src/features/transactions/views/pages/transaction_status_check_page.dart';
+import 'package:welloo_sdk/src/features/transactions/presentation/screens/deposit_flow.dart';
+import 'package:welloo_sdk/src/features/transactions/presentation/screens/transfer_flow.dart';
+import 'package:welloo_sdk/src/features/transactions/presentation/screens/payment_flow.dart';
+import 'package:welloo_sdk/src/features/transactions/presentation/screens/transaction_status_check_page.dart';
 import 'package:welloo_sdk/src/features/providers/services/wave_provider_service.dart';
 
 import 'package:welloo_sdk/src/shared/entities/client.dart';
@@ -111,10 +111,8 @@ class WellooSdk {
 
         final result = await Navigator.of(context).push<TransactionResult>(
           MaterialPageRoute(
-            builder: (_) => DepositFlow(
-              providerRepo: _providerRepo,
-              wallet: wallet,
-            ),
+            builder: (_) =>
+                DepositFlow(providerRepo: _providerRepo, wallet: wallet),
           ),
         );
 

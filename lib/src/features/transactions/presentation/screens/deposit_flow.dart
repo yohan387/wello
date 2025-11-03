@@ -1,53 +1,52 @@
 import 'package:flutter/material.dart';
-import 'package:welloo_sdk/src/features/transactions/views/flows/base_transaction_flow.dart';
+import 'package:get_it/get_it.dart';
+import 'package:welloo_sdk/src/features/transactions/presentation/screens/base_transaction_flow.dart';
+import 'package:welloo_sdk/src/features/transactions/presentation/cubit/deposit/deposit_cubit.dart';
 import 'package:welloo_sdk/src/features/transactions/presentation/cubit/transaction_processing/transaction_processing_cubit.dart';
 import 'package:welloo_sdk/src/features/transactions/domain/entities/transaction_request.dart';
 import 'package:welloo_sdk/src/features/transactions/domain/entities/transaction_type.dart';
-import 'package:welloo_sdk/src/features/transactions/views/steps/transfer/transfer_amount_input_step.dart';
-import 'package:welloo_sdk/src/features/transactions/views/steps/transfer/recipient_input_step.dart';
-import 'package:welloo_sdk/src/features/transactions/views/steps/common/processing_step.dart';
-import 'package:welloo_sdk/src/features/transactions/views/steps/common/provider_selector_step.dart';
-import 'package:welloo_sdk/src/features/transactions/views/steps/transfer/multi_transfer_processing_step.dart';
+import 'package:welloo_sdk/src/features/transactions/presentation/widgets/deposit/deposit_amount_input_step.dart';
+import 'package:welloo_sdk/src/features/transactions/presentation/widgets/common/phone_input_step.dart';
+import 'package:welloo_sdk/src/features/transactions/presentation/widgets/common/processing_step.dart';
+import 'package:welloo_sdk/src/features/transactions/presentation/widgets/common/provider_selector_step.dart';
 import 'package:welloo_sdk/src/shared/entities/transaction_flow_data.dart';
 import 'package:welloo_sdk/src/shared/extensions/formatting_extensions.dart';
 import 'package:welloo_sdk/src/shared/widgets/currency_text.dart';
 
-/// Transfer transaction flow
-class TransferFlow extends BaseTransactionFlow {
-  final String? senderPhoneNumber;
-
-  const TransferFlow({
+/// Deposit transaction flow
+class DepositFlow extends BaseTransactionFlow {
+  const DepositFlow({
     super.key,
     required super.providerRepo,
     required super.wallet,
-    this.senderPhoneNumber,
   });
 
   @override
-  TransactionType get transactionType => TransactionType.transfer;
+  TransactionType get transactionType => TransactionType.deposit;
 
   @override
   String get title => transactionType.label;
 
   @override
   TransactionProcessingCubit createProcessingCubit() {
-    return TransactionProcessingCubit(
-      providerRepo: providerRepo,
-    );
+    return GetIt.instance<DepositCubit>();
   }
 
   @override
   TransactionRequest buildRequest(TransactionFlowData data) {
-    return TransferRequest(
+    return DepositRequest(
       providerCode: data.providerCode,
       amount: data.amount,
-      senderPhoneNumber: senderPhoneNumber ?? wallet?.telephone ?? '',
-      recipientPhoneNumber: data.phoneNumber,
+      senderPhoneNumber: data.phoneNumber,
+      receiverPhoneNumber: wallet!.telephone,
     );
   }
 
   @override
-  List<Step> buildTransactionSteps(BuildContext context, BaseTransactionFlowState state) {
+  List<Step> buildTransactionSteps(
+    BuildContext context,
+    BaseTransactionFlowState state,
+  ) {
     return [
       // Step 0: Provider Selection
       Step(
@@ -56,10 +55,7 @@ class TransferFlow extends BaseTransactionFlow {
           children: [
             const Text(
               'Opérateur',
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.bold,
-              ),
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
             ),
             if (state.flowCubit.selectedProvider != null &&
                 state.currentStep >= 1)
@@ -73,10 +69,7 @@ class TransferFlow extends BaseTransactionFlow {
                   ),
                   Text(
                     state.flowCubit.selectedProvider!.displayName,
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.bold,
-                    ),
+                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
                   ),
                 ],
               ),
@@ -93,32 +86,26 @@ class TransferFlow extends BaseTransactionFlow {
         state: state.getStepState(0),
       ),
 
-      // Step 1: Recipient Input
+      // Step 1: Phone Input
       Step(
         title: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             const Text(
-              'Bénéficiaire(s)',
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.bold,
-              ),
+              'Numéro de dépôt',
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
             ),
             if (state.flowCubit.phoneNumber != null && state.currentStep >= 2)
               Text(
-                _getPhoneStepSubtitle(state),
-                style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.bold,
-                ),
+                state.flowCubit.phoneNumber!.formatPhoneNumber(),
+                style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
               ),
           ],
         ),
-        content: RecipientInputStep(
+        content: PhoneInputStep(
           cubit: state.flowCubit,
-          label: 'Numéro du bénéficiaire',
-          hint: 'Entrez le numéro ou sélectionnez parmi vos contacts',
+          label: 'Numéro de dépôt',
+          hint: 'Entrez le numéro de téléphone de l\'expéditeur',
         ),
         isActive: state.currentStep >= 1,
         state: state.getStepState(1),
@@ -131,10 +118,7 @@ class TransferFlow extends BaseTransactionFlow {
           children: [
             const Text(
               'Montant',
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.bold,
-              ),
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
             ),
             if (state.shouldShowAmountSubtitle() && state.currentStep >= 2)
               FormattedAmountText(
@@ -143,7 +127,7 @@ class TransferFlow extends BaseTransactionFlow {
               ),
           ],
         ),
-        content: TransferAmountInputStep(cubit: state.flowCubit),
+        content: DepositAmountInputStep(cubit: state.flowCubit),
         isActive: state.currentStep >= 2,
         state: state.getStepState(2),
       ),
@@ -154,38 +138,15 @@ class TransferFlow extends BaseTransactionFlow {
           'Traitement',
           style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
         ),
-        content: _buildProcessingStep(state),
+        content: ProcessingStep(
+          cubit: state.processingCubit,
+          onRetry: state.handleRetrySingleTransaction,
+          onComplete: state.handleComplete,
+          onCancel: state.handleCancel,
+        ),
         isActive: state.currentStep >= 3,
         state: state.getStepState(3),
       ),
     ];
-  }
-
-  String _getPhoneStepSubtitle(BaseTransactionFlowState state) {
-    if (state.flowCubit.additionalData != null &&
-        state.flowCubit.additionalData!.isNotEmpty) {
-      final phoneNumbers = state.flowCubit.additionalData!.split(',');
-      if (phoneNumbers.length > 1) {
-        return '${phoneNumbers.length}';
-      }
-    }
-    return state.flowCubit.phoneNumber!.formatPhoneNumber();
-  }
-
-  Widget _buildProcessingStep(BaseTransactionFlowState state) {
-    if (state.isMultiTransfer && state.multiTransferCubit != null) {
-      return MultiTransferProcessingStep(
-        cubit: state.multiTransferCubit!,
-        onRetryFailed: state.handleRetryFailedTransfers,
-        onComplete: state.handleComplete,
-        onCancel: state.handleCancel,
-      );
-    }
-    return ProcessingStep(
-      cubit: state.processingCubit,
-      onRetry: state.handleRetrySingleTransaction,
-      onComplete: state.handleComplete,
-      onCancel: state.handleCancel,
-    );
   }
 }

@@ -1,6 +1,6 @@
 import 'package:welloo_sdk/src/shared/typedefs/result_types.dart';
 import 'package:welloo_sdk/src/shared/data/i_client_local_storage_service.dart';
-import 'package:welloo_sdk/src/features/wallet/data/i_wallet_data_source.dart';
+import 'package:welloo_sdk/src/features/wallet/data/datasources/i_wallet_data_source.dart';
 import 'package:welloo_sdk/src/shared/entities/wallet.dart';
 import 'package:welloo_sdk/src/shared/errors/app_failures.dart';
 import 'package:welloo_sdk/src/shared/network/network_info.dart';

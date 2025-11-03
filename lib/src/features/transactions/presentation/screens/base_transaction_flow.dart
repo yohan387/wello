@@ -3,7 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:welloo_sdk/src/features/transactions/presentation/cubit/providers/providers_cubit.dart';
 import 'package:welloo_sdk/src/features/transactions/presentation/cubit/transaction_flow/transaction_flow_cubit.dart';
 import 'package:welloo_sdk/src/features/transactions/presentation/cubit/transaction_processing/transaction_processing_cubit.dart';
-import 'package:welloo_sdk/src/features/transactions/presentation/cubit/multi_transfer_cubit.dart';
+import 'package:welloo_sdk/src/features/transactions/presentation/cubit/multi_transfer/multi_transfer_cubit.dart';
 import 'package:welloo_sdk/src/features/transactions/domain/entities/transaction_request.dart';
 import 'package:welloo_sdk/src/features/transactions/domain/entities/transaction_result.dart';
 import 'package:welloo_sdk/src/features/transactions/domain/entities/transaction_type.dart';
@@ -34,7 +34,10 @@ abstract class BaseTransactionFlow extends StatefulWidget {
   String get title;
 
   /// Build the steps for this transaction flow
-  List<Step> buildTransactionSteps(BuildContext context, BaseTransactionFlowState state);
+  List<Step> buildTransactionSteps(
+    BuildContext context,
+    BaseTransactionFlowState state,
+  );
 
   /// Create the processing cubit for this transaction type
   TransactionProcessingCubit createProcessingCubit();
@@ -230,8 +233,7 @@ class BaseTransactionFlowState extends State<BaseTransactionFlow> {
         return _flowCubit.selectedProvider != null;
 
       case 1:
-        if (_flowCubit.phoneNumber == null ||
-            _flowCubit.phoneNumber!.isEmpty) {
+        if (_flowCubit.phoneNumber == null || _flowCubit.phoneNumber!.isEmpty) {
           return false;
         }
 
@@ -290,8 +292,7 @@ class BaseTransactionFlowState extends State<BaseTransactionFlow> {
         return true;
 
       case 1:
-        if (_flowCubit.phoneNumber == null ||
-            _flowCubit.phoneNumber!.isEmpty) {
+        if (_flowCubit.phoneNumber == null || _flowCubit.phoneNumber!.isEmpty) {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
               content: Text('Veuillez saisir un numéro de téléphone'),
@@ -385,9 +386,7 @@ class BaseTransactionFlowState extends State<BaseTransactionFlow> {
 
         if (!_flowCubit.validateBalance(_flowCubit.amount!)) {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(_flowCubit.getInsufficientBalanceMessage()),
-            ),
+            SnackBar(content: Text(_flowCubit.getInsufficientBalanceMessage())),
           );
           return false;
         }

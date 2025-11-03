@@ -1,16 +1,11 @@
 import 'package:welloo_sdk/src/shared/entities/wallet.dart';
-import 'package:welloo_sdk/src/features/wallet/data/i_wallet_data_source.dart';
+import 'package:welloo_sdk/src/features/wallet/data/datasources/i_wallet_data_source.dart';
 
 class MockWalletRemoteDataSource implements IWalletDataSource {
   @override
   Future<Wallet> getBalance(String walletId) async {
-
     await Future.delayed(const Duration(milliseconds: 500));
 
-    return Wallet(
-      id: walletId,
-      telephone: '0000000000',
-      solde: 500000.0,
-    );
+    return Wallet(id: walletId, telephone: '0000000000', solde: 500000.0);
   }
 }

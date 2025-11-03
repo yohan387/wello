@@ -3,8 +3,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:welloo_sdk/src/features/contacts/presentation/cubit/contacts_cubit.dart';
 import 'package:welloo_sdk/src/shared/constants/constants.dart';
 import 'package:welloo_sdk/src/features/contacts/domain/entities/contact.dart';
-import 'package:welloo_sdk/src/features/contacts/views/widgets/contact_list_item.dart';
-import 'package:welloo_sdk/src/features/contacts/views/widgets/contact_search_bar.dart';
+import 'package:welloo_sdk/src/features/contacts/presentation/widgets/contact_list_item.dart';
+import 'package:welloo_sdk/src/features/contacts/presentation/widgets/contact_search_bar.dart';
 
 /// Bottom sheet for selecting contacts
 class ContactSelectionBottomSheet extends StatefulWidget {
