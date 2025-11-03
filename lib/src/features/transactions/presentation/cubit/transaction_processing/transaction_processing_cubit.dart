@@ -13,7 +13,7 @@ class TransactionProcessingCubit extends Cubit<TransactionProcessingState> {
     : _providerRepo = providerRepo,
       super(ProcessingInitial());
 
-  Future<TransactionResult> process(TransactionRequest request) async {
+  Future<void> process(TransactionRequest request) async {
     emit(Processing());
 
     final provider = _providerRepo.findProviderFor(request);
@@ -27,8 +27,6 @@ class TransactionProcessingCubit extends Cubit<TransactionProcessingState> {
     final result = await provider.process(request);
 
     emit(ProcessingSuccess(result));
-
-    return result;
   }
 
   void reset() {

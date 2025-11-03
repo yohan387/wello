@@ -31,7 +31,7 @@ class MultiTransferCubit extends Cubit<MultiTransferState> {
         super(MultiTransferInitial());
 
   /// Traite tous les transferts en parallèle
-  Future<MultiTransferResult> processAllTransfers() async {
+  Future<void> processAllTransfers() async {
 
     emit(MultiTransferProcessing(List.from(_recipients)));
 
@@ -44,7 +44,6 @@ class MultiTransferCubit extends Cubit<MultiTransferState> {
 
     final result = _buildResult();
     emit(MultiTransferCompleted(result));
-    return result;
   }
 
   /// Traite un transfert individuel

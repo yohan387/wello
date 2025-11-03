@@ -467,7 +467,13 @@ class BaseTransactionFlowState extends State<BaseTransactionFlow> {
 
       await Future.delayed(const Duration(milliseconds: 100));
 
-      _multiTransferResult = await _multiTransferCubit!.processAllTransfers();
+      await _multiTransferCubit!.processAllTransfers();
+
+      // Récupérer le résultat depuis l'état émis
+      final state = _multiTransferCubit!.state;
+      if (state is MultiTransferCompleted) {
+        _multiTransferResult = state.result;
+      }
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -568,7 +574,13 @@ class BaseTransactionFlowState extends State<BaseTransactionFlow> {
 
     await Future.delayed(const Duration(milliseconds: 100));
 
-    _multiTransferResult = await _multiTransferCubit!.processAllTransfers();
+    await _multiTransferCubit!.processAllTransfers();
+
+    // Récupérer le résultat depuis l'état émis
+    final state = _multiTransferCubit!.state;
+    if (state is MultiTransferCompleted) {
+      _multiTransferResult = state.result;
+    }
   }
 
   void moveToStep(int step) {
