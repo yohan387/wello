@@ -39,9 +39,45 @@ class _RecipientInputStepState extends State<RecipientInputStep> {
     _textController = TextEditingController(text: widget.cubit.phoneNumber);
     _contactsCubit = sl<ContactsCubit>();
 
-    if (widget.cubit.selectedContacts.isNotEmpty) {
-      _selectedContacts.addAll(widget.cubit.selectedContacts);
+    _syncWithCubit();
+  }
+
+  @override
+  void didUpdateWidget(RecipientInputStep oldWidget) {
+    super.didUpdateWidget(oldWidget);
+
+    // Synchroniser avec le cubit si les contacts ont changé
+    if (oldWidget.cubit.selectedContacts != widget.cubit.selectedContacts) {
+      _syncWithCubit();
     }
+  }
+
+  /// Synchronise l'état local avec le cubit parent
+  void _syncWithCubit() {
+    print('🔄 DEBUG RecipientInputStep - Synchronisation avec cubit: ${widget.cubit.selectedContacts.length} contacts');
+    setState(() {
+      _selectedContacts.clear();
+      if (widget.cubit.selectedContacts.isNotEmpty) {
+        _selectedContacts.addAll(widget.cubit.selectedContacts);
+      }
+      print('🔄 DEBUG RecipientInputStep - Après sync: ${_selectedContacts.length} contacts locaux');
+    });
+  }
+
+  /// Vérifie si les contacts locaux sont désynchronisés avec le cubit
+  bool _isOutOfSync() {
+    if (_selectedContacts.length != widget.cubit.selectedContacts.length) {
+      return true;
+    }
+
+    // Vérifier si les mêmes contacts sont présents
+    for (final contact in widget.cubit.selectedContacts) {
+      if (!_selectedContacts.contains(contact)) {
+        return true;
+      }
+    }
+
+    return false;
   }
 
   @override
@@ -150,22 +186,31 @@ class _RecipientInputStepState extends State<RecipientInputStep> {
     );
 
     if (selected != null) {
-      setState(() {
-        _selectedContacts.clear();
+      print('🔍 DEBUG RecipientInputStep - Contacts sélectionnés: ${selected.length}');
+      print('🔍 DEBUG RecipientInputStep - Avant clear: ${_selectedContacts.length}');
 
-        if (selected.isEmpty) {
-          _selectedContacts.clear();
-          _updateControllerWithAllRecipients();
-        } else {
-          _selectedContacts.addAll(selected);
-          _updateControllerWithAllRecipients();
-        }
+      setState(() {
+        _selectedContacts
+          ..clear()
+          ..addAll(selected);
+        print('🔍 DEBUG RecipientInputStep - Après addAll: ${_selectedContacts.length}');
+        _updateControllerWithAllRecipients();
       });
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    // Synchroniser avec le cubit si désynchronisé (ex: suppression dans l'étape suivante)
+    if (_isOutOfSync()) {
+      // Utiliser WidgetsBinding pour éviter d'appeler setState pendant le build
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          _syncWithCubit();
+        }
+      });
+    }
+
     final currentPhone = _textController.text.trim();
     final isCurrentPhoneValid = _isPhoneNumberValid(currentPhone);
     final validationMessage = _getPhoneValidationMessage(currentPhone);
