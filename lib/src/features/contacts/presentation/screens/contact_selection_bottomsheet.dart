@@ -9,13 +9,19 @@ import 'package:welloo_sdk/src/features/contacts/presentation/widgets/contact_se
 /// Bottom sheet for selecting contacts
 class ContactSelectionBottomSheet extends StatefulWidget {
   final ContactsCubit cubit;
+  final Set<Contact>? initialSelection;
 
-  const ContactSelectionBottomSheet({super.key, required this.cubit});
+  const ContactSelectionBottomSheet({
+    super.key,
+    required this.cubit,
+    this.initialSelection,
+  });
 
   /// Show the contact selection bottom sheet
   static Future<Set<Contact>?> show({
     required BuildContext context,
     required ContactsCubit cubit,
+    Set<Contact>? initialSelection,
   }) async {
     return showModalBottomSheet<Set<Contact>>(
       context: context,
@@ -23,7 +29,10 @@ class ContactSelectionBottomSheet extends StatefulWidget {
       backgroundColor: Colors.transparent,
       builder: (context) => BlocProvider.value(
         value: cubit,
-        child: ContactSelectionBottomSheet(cubit: cubit),
+        child: ContactSelectionBottomSheet(
+          cubit: cubit,
+          initialSelection: initialSelection,
+        ),
       ),
     );
   }
@@ -40,7 +49,7 @@ class _ContactSelectionBottomSheetState
   @override
   void initState() {
     super.initState();
-    widget.cubit.initialize();
+    widget.cubit.initialize(initialSelection: widget.initialSelection);
   }
 
   @override
@@ -307,7 +316,7 @@ class _ContactSelectionBottomSheetState
             border: Border(top: BorderSide(color: Colors.grey[200]!, width: 1)),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withOpacity(0.05),
+                color: Colors.black.withValues(alpha: 0.05),
                 blurRadius: 10,
                 offset: const Offset(0, -2),
               ),

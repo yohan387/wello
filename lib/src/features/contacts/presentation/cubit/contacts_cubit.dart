@@ -28,7 +28,7 @@ class ContactsCubit extends Cubit<ContactsState> {
         super(ContactsInitial());
 
   /// Vérifie les permissions et charge les contacts
-  Future<void> initialize() async {
+  Future<void> initialize({Set<Contact>? initialSelection}) async {
     emit(ContactsLoading());
 
     final permissionResult = await _repository.hasPermission();
@@ -43,7 +43,7 @@ class ContactsCubit extends Cubit<ContactsState> {
           return;
         }
 
-        await loadContacts();
+        await loadContacts(initialSelection: initialSelection);
       },
     );
   }
@@ -69,7 +69,10 @@ class ContactsCubit extends Cubit<ContactsState> {
   }
 
   /// Charge les contacts depuis le cache ou l'appareil
-  Future<void> loadContacts({bool forceRefresh = false}) async {
+  Future<void> loadContacts({
+    bool forceRefresh = false,
+    Set<Contact>? initialSelection,
+  }) async {
     emit(ContactsLoading());
 
     final contactsResult = await _getContacts.execute(
@@ -88,8 +91,7 @@ class ContactsCubit extends Cubit<ContactsState> {
               a.displayName.toLowerCase().compareTo(b.displayName.toLowerCase()),
         );
 
-        _applySearch();
-
+        _applySearch(initialSelection: initialSelection);
       },
     );
   }
@@ -101,15 +103,16 @@ class ContactsCubit extends Cubit<ContactsState> {
   }
 
   /// Applique le filtre de recherche
-  void _applySearch() {
+  void _applySearch({Set<Contact>? initialSelection}) {
     final filtered = _searchContacts.execute(
       query: _searchQuery,
       allContacts: _allContacts,
     );
 
-    final currentSelection = state is ContactsLoaded
-        ? (state as ContactsLoaded).selectedContacts
-        : <Contact>{};
+    final currentSelection = initialSelection ??
+        (state is ContactsLoaded
+            ? (state as ContactsLoaded).selectedContacts
+            : <Contact>{});
 
     emit(
       ContactsLoaded(

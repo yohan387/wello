@@ -41,9 +41,10 @@ class _ContactSelectorButtonState extends State<ContactSelectorButton> {
     final selected = await ContactSelectionBottomSheet.show(
       context: context,
       cubit: _contactsCubit,
+      initialSelection: _selectedContacts,
     );
 
-    if (selected != null && selected.isNotEmpty) {
+    if (selected != null) {
       setState(() {
         _selectedContacts = selected;
       });

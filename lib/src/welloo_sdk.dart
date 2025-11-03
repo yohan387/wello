@@ -5,7 +5,6 @@ import 'package:welloo_sdk/src/shared/entities/result.dart';
 import 'package:welloo_sdk/src/features/transactions/domain/entities/transaction_result.dart';
 import 'package:welloo_sdk/src/features/transactions/presentation/screens/deposit_flow.dart';
 import 'package:welloo_sdk/src/features/transactions/presentation/screens/transfer_flow.dart';
-import 'package:welloo_sdk/src/features/transactions/presentation/screens/payment_flow.dart';
 import 'package:welloo_sdk/src/features/transactions/presentation/screens/transaction_status_check_page.dart';
 import 'package:welloo_sdk/src/features/providers/services/wave_provider_service.dart';
 
@@ -139,34 +138,6 @@ class WellooSdk {
               providerRepo: _providerRepo,
               wallet: wallet,
               senderPhoneNumber: wallet.telephone,
-            ),
-          ),
-        );
-
-        return result ?? TransactionResult.canceled();
-      },
-    );
-  }
-
-  Future<TransactionResult> initPayment({
-    required BuildContext context,
-    required String merchantId,
-  }) async {
-    final walletResult = await _authRepo.getCurrentWallet();
-
-    return walletResult.fold(
-      (failure) => TransactionResult.failed(failure.userMessage),
-      (wallet) async {
-        if (!context.mounted) {
-          return TransactionResult.failed("Context not mounted");
-        }
-
-        final result = await Navigator.of(context).push<TransactionResult>(
-          MaterialPageRoute(
-            builder: (_) => PaymentFlow(
-              providerRepo: _providerRepo,
-              wallet: wallet,
-              merchantId: merchantId,
             ),
           ),
         );

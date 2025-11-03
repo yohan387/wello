@@ -153,32 +153,6 @@ class _DemoWelloState extends State<DemoWello> {
     }
   }
 
-  Future<void> _handlePayment() async {
-    if (!_isRegistered) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(const SnackBar(content: Text('Please register first')));
-      return;
-    }
-
-    try {
-      final result = await _sdk.initPayment(
-        context: context,
-        merchantId: 'MERCHANT_123', // Example merchant ID
-      );
-
-      if (!mounted) return;
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text('Payment: ${result.status}')));
-    } catch (e) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text('Error: $e')));
-    }
-  }
-
   Future<void> _handleTransfer() async {
     if (!_isRegistered) {
       ScaffoldMessenger.of(
@@ -276,15 +250,6 @@ class _DemoWelloState extends State<DemoWello> {
                   onPressed: _handleTransfer,
                   icon: const Icon(Icons.send),
                   label: const Text("Transfert"),
-                  style: ElevatedButton.styleFrom(
-                    minimumSize: const Size(200, 50),
-                  ),
-                ),
-                const SizedBox(height: 12),
-                ElevatedButton.icon(
-                  onPressed: _handlePayment,
-                  icon: const Icon(Icons.payment),
-                  label: const Text("Paiement"),
                   style: ElevatedButton.styleFrom(
                     minimumSize: const Size(200, 50),
                   ),

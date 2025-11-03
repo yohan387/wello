@@ -143,14 +143,10 @@ class _RecipientInputStepState extends State<RecipientInputStep> {
   }
 
   Future<void> _openContactSelector() async {
-    _contactsCubit.clearSelection();
-    for (final contact in _selectedContacts) {
-      _contactsCubit.toggleSelection(contact);
-    }
-
     final selected = await ContactSelectionBottomSheet.show(
       context: context,
       cubit: _contactsCubit,
+      initialSelection: _selectedContacts,
     );
 
     if (selected != null) {
