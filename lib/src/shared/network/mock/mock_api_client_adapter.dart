@@ -1,6 +1,6 @@
 import 'package:welloo_sdk/src/shared/network/api_client.dart';
 import 'package:welloo_sdk/src/shared/network/api_response.dart';
-import 'package:welloo_sdk/src/shared/network/mock_api_client.dart';
+import 'package:welloo_sdk/src/shared/network/mock/mock_api_client.dart';
 
 class MockApiClientAdapter extends ApiClient {
   final MockApiClient _mockClient;
@@ -8,7 +8,7 @@ class MockApiClientAdapter extends ApiClient {
   MockApiClientAdapter({
     required MockApiClient mockClient,
     required super.httpClient,
-  })  : _mockClient = mockClient;
+  }) : _mockClient = mockClient;
 
   @override
   Future<ApiResponse> post({

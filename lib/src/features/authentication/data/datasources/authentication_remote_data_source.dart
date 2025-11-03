@@ -14,7 +14,6 @@ class AuthenticationRemoteDataSource implements IAuthenticationDataSource {
   @override
   Future<Client> getUserInfo(String accessToken) async {
     try {
-
       final url = '$_baseUrl/api/user/me';
       final response = await _apiClient.get(
         url: url,

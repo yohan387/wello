@@ -35,16 +35,6 @@ class ApiClient {
        _tokenService = tokenService;
 
   /// Effectue une requête POST avec gestion automatique des erreurs
-  ///
-  /// [url] : URL complète de l'endpoint
-  /// [headers] : Headers HTTP (Content-Type ajouté automatiquement si absent)
-  /// [body] : Corps de la requête (sera encodé en JSON)
-  /// [timeout] : Timeout personnalisé (utilise defaultTimeout si null)
-  /// [context] : Contexte pour les messages d'erreur (ex: "deposit", "transfer")
-  /// [authenticated] : Si true et tokenService fourni, ajoute automatiquement le Bearer token
-  ///
-  /// Returns [ApiResponse] en cas de succès (2xx)
-  /// Throws [ServerException] en cas d'erreur
   Future<ApiResponse> post({
     required String url,
     required Map<String, String> headers,
@@ -53,27 +43,16 @@ class ApiClient {
     String? context,
     bool authenticated = false,
   }) async {
-    if (authenticated && _tokenService != null) {
-      return _executeWithRetry(
-        (token) => _executeRequest(
-          method: 'POST',
-          url: url,
-          headers: {...headers, 'Authorization': 'Bearer $token'},
-          body: body,
-          timeout: timeout,
-          context: context,
-        ),
-        context ?? 'POST',
-      );
-    }
-
-    return _executeRequest(
-      method: 'POST',
-      url: url,
-      headers: headers,
-      body: body,
-      timeout: timeout,
-      context: context,
+    return _executeWithRetry(
+      (token) => _executeRequest(
+        method: 'POST',
+        url: url,
+        headers: {...headers, 'Authorization': 'Bearer $token'},
+        body: body,
+        timeout: timeout,
+        context: context,
+      ),
+      context ?? 'POST',
     );
   }
 
@@ -85,25 +64,15 @@ class ApiClient {
     String? context,
     bool authenticated = false,
   }) async {
-    if (authenticated && _tokenService != null) {
-      return _executeWithRetry(
-        (token) => _executeRequest(
-          method: 'GET',
-          url: url,
-          headers: {...headers, 'Authorization': 'Bearer $token'},
-          timeout: timeout,
-          context: context,
-        ),
-        context ?? 'GET',
-      );
-    }
-
-    return _executeRequest(
-      method: 'GET',
-      url: url,
-      headers: headers,
-      timeout: timeout,
-      context: context,
+    return _executeWithRetry(
+      (token) => _executeRequest(
+        method: 'GET',
+        url: url,
+        headers: {...headers, 'Authorization': 'Bearer $token'},
+        timeout: timeout,
+        context: context,
+      ),
+      context ?? 'GET',
     );
   }
 
@@ -116,27 +85,16 @@ class ApiClient {
     String? context,
     bool authenticated = false,
   }) async {
-    if (authenticated && _tokenService != null) {
-      return _executeWithRetry(
-        (token) => _executeRequest(
-          method: 'PUT',
-          url: url,
-          headers: {...headers, 'Authorization': 'Bearer $token'},
-          body: body,
-          timeout: timeout,
-          context: context,
-        ),
-        context ?? 'PUT',
-      );
-    }
-
-    return _executeRequest(
-      method: 'PUT',
-      url: url,
-      headers: headers,
-      body: body,
-      timeout: timeout,
-      context: context,
+    return _executeWithRetry(
+      (token) => _executeRequest(
+        method: 'PUT',
+        url: url,
+        headers: {...headers, 'Authorization': 'Bearer $token'},
+        body: body,
+        timeout: timeout,
+        context: context,
+      ),
+      context ?? 'PUT',
     );
   }
 
@@ -148,25 +106,15 @@ class ApiClient {
     String? context,
     bool authenticated = false,
   }) async {
-    if (authenticated && _tokenService != null) {
-      return _executeWithRetry(
-        (token) => _executeRequest(
-          method: 'DELETE',
-          url: url,
-          headers: {...headers, 'Authorization': 'Bearer $token'},
-          timeout: timeout,
-          context: context,
-        ),
-        context ?? 'DELETE',
-      );
-    }
-
-    return _executeRequest(
-      method: 'DELETE',
-      url: url,
-      headers: headers,
-      timeout: timeout,
-      context: context,
+    return _executeWithRetry(
+      (token) => _executeRequest(
+        method: 'DELETE',
+        url: url,
+        headers: {...headers, 'Authorization': 'Bearer $token'},
+        timeout: timeout,
+        context: context,
+      ),
+      context ?? 'DELETE',
     );
   }
 
@@ -185,6 +133,9 @@ class ApiClient {
           e.message.toLowerCase().contains('403') ||
           e.message.toLowerCase().contains('non autorisé') ||
           e.message.toLowerCase().contains('unauthorized') ||
+          e.message.toLowerCase().contains(
+            'Authentification requise pour accéder à l\'API',
+          ) ||
           e.message.toLowerCase().contains('accès non autorisé');
 
       if (isAuthError) {

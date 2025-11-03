@@ -11,8 +11,8 @@ import 'package:welloo_sdk/src/shared/di/wallet_injection.dart';
 import 'package:welloo_sdk/src/shared/config/sdk_config.dart';
 import 'package:welloo_sdk/src/shared/data/i_auth_token_service.dart';
 import 'package:welloo_sdk/src/shared/network/api_client.dart';
-import 'package:welloo_sdk/src/shared/network/mock_api_client.dart';
-import 'package:welloo_sdk/src/shared/network/mock_api_client_adapter.dart';
+import 'package:welloo_sdk/src/shared/network/mock/mock_api_client.dart';
+import 'package:welloo_sdk/src/shared/network/mock/mock_api_client_adapter.dart';
 import 'package:welloo_sdk/src/shared/network/network_info.dart';
 
 /// Global service locator instance

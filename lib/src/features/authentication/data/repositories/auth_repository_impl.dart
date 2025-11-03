@@ -36,8 +36,8 @@ class AuthRepositoryImpl with BaseRepositoryMixin implements AuthRepository {
   }) {
     return executeWithConnectionCheck(() async {
       try {
-        final client = await _remoteDataSource.getUserInfo(accessToken);
         await _tokenService.saveTokens(accessToken, refreshToken);
+        final client = await _remoteDataSource.getUserInfo(accessToken);
         await _clientStorage.saveClient(client);
         return client;
       } catch (e) {
