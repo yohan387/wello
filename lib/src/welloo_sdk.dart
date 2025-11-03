@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:welloo_sdk/src/features/authentication/domain/repositories/auth_repository.dart';
 import 'package:welloo_sdk/src/shared/di/dependencies.dart';
 import 'package:welloo_sdk/src/shared/entities/result.dart';
-import 'package:welloo_sdk/src/features/transactions/domain/entities/transaction_request.dart';
 import 'package:welloo_sdk/src/features/transactions/domain/entities/transaction_result.dart';
-import 'package:welloo_sdk/src/features/transactions/domain/entities/transaction_type.dart';
-import 'package:welloo_sdk/src/features/transactions/views/transaction_flow.dart';
+import 'package:welloo_sdk/src/features/transactions/views/flows/deposit_flow.dart';
+import 'package:welloo_sdk/src/features/transactions/views/flows/transfer_flow.dart';
+import 'package:welloo_sdk/src/features/transactions/views/flows/payment_flow.dart';
 
 import 'package:welloo_sdk/src/shared/entities/client.dart';
 import 'package:welloo_sdk/src/shared/entities/wallet.dart';
@@ -109,16 +109,9 @@ class WellooSdk {
 
         final result = await Navigator.of(context).push<TransactionResult>(
           MaterialPageRoute(
-            builder: (_) => TransactionFlow(
-              transactionType: TransactionType.deposit,
+            builder: (_) => DepositFlow(
               providerRepo: _providerRepo,
-              senderWallet: wallet,
-              buildRequest: (data) => DepositRequest(
-                providerCode: data.providerCode,
-                amount: data.amount,
-                senderPhoneNumber: data.phoneNumber,
-                receiverPhoneNumber: wallet.telephone,
-              ),
+              wallet: wallet,
             ),
           ),
         );
@@ -142,17 +135,10 @@ class WellooSdk {
 
         final result = await Navigator.of(context).push<TransactionResult>(
           MaterialPageRoute(
-            builder: (_) => TransactionFlow(
-              transactionType: TransactionType.transfer,
+            builder: (_) => TransferFlow(
               providerRepo: _providerRepo,
+              wallet: wallet,
               senderPhoneNumber: wallet.telephone,
-              senderWallet: wallet,
-              buildRequest: (data) => TransferRequest(
-                providerCode: data.providerCode,
-                amount: data.amount,
-                senderPhoneNumber: wallet.telephone,
-                recipientPhoneNumber: data.phoneNumber,
-              ),
             ),
           ),
         );
@@ -177,16 +163,10 @@ class WellooSdk {
 
         final result = await Navigator.of(context).push<TransactionResult>(
           MaterialPageRoute(
-            builder: (_) => TransactionFlow(
-              transactionType: TransactionType.payment,
+            builder: (_) => PaymentFlow(
               providerRepo: _providerRepo,
-              senderWallet: wallet,
-              buildRequest: (data) => PaymentRequest(
-                providerCode: data.providerCode,
-                amount: data.amount,
-                payerPhoneNumber: data.phoneNumber,
-                merchantId: merchantId,
-              ),
+              wallet: wallet,
+              merchantId: merchantId,
             ),
           ),
         );

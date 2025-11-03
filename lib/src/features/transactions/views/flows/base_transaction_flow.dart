@@ -1,10 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:get_it/get_it.dart';
 import 'package:welloo_sdk/src/features/transactions/presentation/cubit/providers/providers_cubit.dart';
 import 'package:welloo_sdk/src/features/transactions/presentation/cubit/transaction_flow/transaction_flow_cubit.dart';
 import 'package:welloo_sdk/src/features/transactions/presentation/cubit/transaction_processing/transaction_processing_cubit.dart';
-import 'package:welloo_sdk/src/features/transactions/presentation/cubit/deposit/deposit_cubit.dart';
 import 'package:welloo_sdk/src/features/transactions/presentation/cubit/multi_transfer_cubit.dart';
 import 'package:welloo_sdk/src/features/transactions/domain/entities/transaction_request.dart';
 import 'package:welloo_sdk/src/features/transactions/domain/entities/transaction_result.dart';
@@ -13,41 +11,42 @@ import 'package:welloo_sdk/src/features/transactions/domain/entities/transfer_re
 import 'package:welloo_sdk/src/features/transactions/domain/entities/multi_transfer_result.dart';
 import 'package:welloo_sdk/src/shared/repo/provider_repo.dart';
 import 'package:welloo_sdk/src/shared/constants/constants.dart';
+import 'package:welloo_sdk/src/shared/constants/transaction_limits.dart';
 import 'package:welloo_sdk/src/shared/entities/wallet.dart';
 import 'package:welloo_sdk/src/shared/extensions/formatting_extensions.dart';
-import 'package:welloo_sdk/src/shared/constants/transaction_limits.dart';
-import 'package:welloo_sdk/src/features/transactions/views/steps/deposit/deposit_amount_input_step.dart';
-import 'package:welloo_sdk/src/features/transactions/views/steps/common/phone_input_step.dart';
-import 'package:welloo_sdk/src/features/transactions/views/steps/common/processing_step.dart';
-import 'package:welloo_sdk/src/features/transactions/views/steps/common/provider_selector_step.dart';
-import 'package:welloo_sdk/src/features/transactions/views/steps/transfer/recipient_input_step.dart';
-import 'package:welloo_sdk/src/features/transactions/views/steps/transfer/transfer_amount_input_step.dart';
-import 'package:welloo_sdk/src/features/transactions/views/steps/transfer/multi_transfer_processing_step.dart';
 import 'package:welloo_sdk/src/shared/entities/transaction_flow_data.dart';
-import 'package:welloo_sdk/src/shared/widgets/currency_text.dart';
 
-/// Generic transaction flow that works for all transaction types
-class TransactionFlow extends StatefulWidget {
-  final TransactionType transactionType;
-  final TransactionRequest Function(TransactionFlowData) buildRequest;
+/// Base class for all transaction flows with common logic
+abstract class BaseTransactionFlow extends StatefulWidget {
   final ProviderRepository providerRepo;
-  final String? senderPhoneNumber;
-  final Wallet? senderWallet;
+  final Wallet? wallet;
 
-  const TransactionFlow({
+  const BaseTransactionFlow({
     super.key,
-    required this.transactionType,
-    required this.buildRequest,
     required this.providerRepo,
-    this.senderPhoneNumber,
-    this.senderWallet,
+    this.wallet,
   });
 
+  /// The type of transaction (deposit, transfer, payment)
+  TransactionType get transactionType;
+
+  /// The title to display in the app bar
+  String get title;
+
+  /// Build the steps for this transaction flow
+  List<Step> buildTransactionSteps(BuildContext context, BaseTransactionFlowState state);
+
+  /// Create the processing cubit for this transaction type
+  TransactionProcessingCubit createProcessingCubit();
+
+  /// Build the transaction request from flow data
+  TransactionRequest buildRequest(TransactionFlowData data);
+
   @override
-  State<TransactionFlow> createState() => _TransactionFlowState();
+  State<BaseTransactionFlow> createState() => BaseTransactionFlowState();
 }
 
-class _TransactionFlowState extends State<TransactionFlow> {
+class BaseTransactionFlowState extends State<BaseTransactionFlow> {
   late ProvidersCubit _providersCubit;
   late TransactionFlowCubit _flowCubit;
   late TransactionProcessingCubit _processingCubit;
@@ -59,8 +58,6 @@ class _TransactionFlowState extends State<TransactionFlow> {
   void initState() {
     super.initState();
 
-    final sl = GetIt.instance;
-
     _providersCubit = ProvidersCubit(
       providerRepo: widget.providerRepo,
       transactionType: widget.transactionType,
@@ -68,16 +65,10 @@ class _TransactionFlowState extends State<TransactionFlow> {
 
     _flowCubit = TransactionFlowCubit(
       transactionType: widget.transactionType,
-      senderWallet: widget.senderWallet,
+      senderWallet: widget.wallet,
     );
 
-    if (widget.transactionType == TransactionType.deposit) {
-      _processingCubit = sl<DepositCubit>();
-    } else {
-      _processingCubit = TransactionProcessingCubit(
-        providerRepo: widget.providerRepo,
-      );
-    }
+    _processingCubit = widget.createProcessingCubit();
 
     _providersCubit.loadProviders();
   }
@@ -91,9 +82,15 @@ class _TransactionFlowState extends State<TransactionFlow> {
     super.dispose();
   }
 
-  bool get _isMultiTransfer =>
+  bool get isMultiTransfer =>
       widget.transactionType == TransactionType.transfer &&
       _flowCubit.selectedContacts.length > 1;
+
+  ProvidersCubit get providersCubit => _providersCubit;
+  TransactionFlowCubit get flowCubit => _flowCubit;
+  TransactionProcessingCubit get processingCubit => _processingCubit;
+  MultiTransferCubit? get multiTransferCubit => _multiTransferCubit;
+  int get currentStep => _currentStep;
 
   @override
   Widget build(BuildContext context) {
@@ -101,7 +98,7 @@ class _TransactionFlowState extends State<TransactionFlow> {
       canPop: false,
       onPopInvokedWithResult: (didPop, result) {
         if (didPop) return;
-        _handleBackNavigation(context);
+        handleBackNavigation(context);
       },
       child: Scaffold(
         backgroundColor: AppColors.white,
@@ -110,31 +107,30 @@ class _TransactionFlowState extends State<TransactionFlow> {
           foregroundColor: AppColors.white,
           centerTitle: true,
           title: Text(
-            widget.transactionType.label,
+            widget.title,
             style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold),
           ),
           elevation: 0,
           leading: IconButton(
             icon: const Icon(Icons.arrow_back),
-            onPressed: () => _handleBackNavigation(context),
+            onPressed: () => handleBackNavigation(context),
           ),
         ),
         body: BlocBuilder<TransactionFlowCubit, TransactionFlowState>(
           bloc: _flowCubit,
           builder: (context, state) {
-
             return Stepper(
               connectorColor: WidgetStatePropertyAll(AppColors.second),
               type: StepperType.vertical,
               currentStep: _currentStep,
-              onStepContinue: _onStepContinue,
-              onStepCancel: _onStepCancel,
+              onStepContinue: onStepContinue,
+              onStepCancel: onStepCancel,
               controlsBuilder: (context, details) {
                 if (_currentStep == 0 || _currentStep >= 3) {
                   return const SizedBox.shrink();
                 }
 
-                final canContinue = _canContinueStep();
+                final canContinue = canContinueStep();
 
                 return Padding(
                   padding: const EdgeInsets.only(top: 16.0),
@@ -163,112 +159,7 @@ class _TransactionFlowState extends State<TransactionFlow> {
                   ),
                 );
               },
-              steps: [
-                Step(
-                  title: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      const Text(
-                        'Opérateur',
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      if (_flowCubit.selectedProvider != null &&
-                          _currentStep >= 1)
-                        Row(
-                          spacing: 4,
-                          children: [
-                            Image.network(
-                              _flowCubit.selectedProvider!.logoUrl,
-                              height: 24,
-                              width: 24,
-                            ),
-
-                            Text(
-                              _flowCubit.selectedProvider!.displayName,
-                              style: TextStyle(
-                                fontSize: 14,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                          ],
-                        ),
-                    ],
-                  ),
-
-                  content: ProviderSelectorStep(
-                    providersCubit: _providersCubit,
-                    flowCubit: _flowCubit,
-                    onProviderSelected: () {
-                      setState(() {
-                        _currentStep = 1;
-                      });
-                    },
-                  ),
-                  isActive: _currentStep >= 0,
-                  state: _getStepState(0),
-                ),
-                Step(
-                  title: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(
-                        _getPhoneStepTitle(),
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      if (_flowCubit.phoneNumber != null && _currentStep >= 2)
-                        Text(
-                          _getPhoneStepSubtitle(),
-                          style: TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                    ],
-                  ),
-
-                  content: _buildPhoneInputStep(),
-                  isActive: _currentStep >= 1,
-                  state: _getStepState(1),
-                ),
-                Step(
-                  title: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(
-                        'Montant',
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      if (_shouldShowAmountSubtitle() && _currentStep >= 2)
-                        FormattedAmountText(
-                          fontSize: 16,
-                          formattedAmount: _getAmountStepSubtitle() ?? "",
-                        ),
-                    ],
-                  ),
-
-                  content: _buildAmountInputStep(),
-                  isActive: _currentStep >= 2,
-                  state: _getStepState(2),
-                ),
-                Step(
-                  title: const Text(
-                    'Traitement',
-                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-                  ),
-                  content: _buildProcessingStep(),
-                  isActive: _currentStep >= 3,
-                  state: _getStepState(3),
-                ),
-              ],
+              steps: widget.buildTransactionSteps(context, this),
             );
           },
         ),
@@ -276,7 +167,7 @@ class _TransactionFlowState extends State<TransactionFlow> {
     );
   }
 
-  StepState _getStepState(int step) {
+  StepState getStepState(int step) {
     if (_currentStep > step) {
       return StepState.complete;
     } else if (_currentStep == step) {
@@ -286,135 +177,8 @@ class _TransactionFlowState extends State<TransactionFlow> {
     }
   }
 
-  String _getPhoneStepTitle() {
-    switch (widget.transactionType) {
-      case TransactionType.deposit:
-        return 'Numéro de dépôt';
-      case TransactionType.payment:
-        return 'Phone Number';
-      case TransactionType.transfer:
-        return 'Bénéficiaire(s)';
-    }
-  }
-
-  String _getPhoneStepSubtitle() {
-    if (widget.transactionType == TransactionType.transfer &&
-        _flowCubit.additionalData != null &&
-        _flowCubit.additionalData!.isNotEmpty) {
-      final phoneNumbers = _flowCubit.additionalData!.split(',');
-      if (phoneNumbers.length > 1) {
-        return '${phoneNumbers.length}';
-      }
-    }
-    return _flowCubit.phoneNumber!.formatPhoneNumber();
-  }
-
-  Widget _buildPhoneInputStep() {
-    if (widget.transactionType == TransactionType.transfer) {
-      return RecipientInputStep(
-        cubit: _flowCubit,
-        label: _getPhoneLabel(),
-        hint: _getPhoneHint(),
-      );
-    }
-
-    return PhoneInputStep(
-      cubit: _flowCubit,
-      label: _getPhoneLabel(),
-      hint: _getPhoneHint(),
-    );
-  }
-
-  Widget _buildAmountInputStep() {
-    if (widget.transactionType == TransactionType.transfer) {
-      return TransferAmountInputStep(cubit: _flowCubit);
-    }
-
-    return DepositAmountInputStep(cubit: _flowCubit);
-  }
-
-  Widget _buildProcessingStep() {
-    if (_isMultiTransfer && _multiTransferCubit != null) {
-      return MultiTransferProcessingStep(
-        cubit: _multiTransferCubit!,
-        onRetryFailed: _handleRetryFailedTransfers,
-        onComplete: _handleComplete,
-        onCancel: _handleCancel,
-      );
-    }
-    return ProcessingStep(
-      cubit: _processingCubit,
-      onRetry: _handleRetrySingleTransaction,
-      onComplete: _handleComplete,
-      onCancel: _handleCancel,
-    );
-  }
-
-  bool _shouldShowAmountSubtitle() {
-    if (_flowCubit.selectedContacts.length > 1) {
-      return _flowCubit.selectedContacts.any((contact) {
-        final amount = _flowCubit.getContactAmount(contact.phoneNumber);
-        return amount != null && amount > 0;
-      });
-    }
-    return _flowCubit.amount != null;
-  }
-
-  String? _getAmountStepSubtitle() {
-    if (_flowCubit.selectedContacts.length > 1) {
-      int totalAmount = 0;
-      int contactsWithAmount = 0;
-
-      for (final contact in _flowCubit.selectedContacts) {
-        final amount = _flowCubit.getContactAmount(contact.phoneNumber);
-        if (amount != null && amount > 0) {
-          totalAmount += amount;
-          contactsWithAmount++;
-        }
-      }
-
-      if (contactsWithAmount == 0) {
-        return null;
-      }
-
-      final formattedAmount = totalAmount.formatAmount();
-      final totalContacts = _flowCubit.selectedContacts.length;
-
-      if (contactsWithAmount == totalContacts) {
-        return '$formattedAmount au total';
-      } else {
-        return '$formattedAmount ($contactsWithAmount/$totalContacts contacts)';
-      }
-    } else if (_flowCubit.amount != null) {
-      return _flowCubit.amount!.formatAmount();
-    }
-    return null;
-  }
-
-  String _getPhoneLabel() {
-    switch (widget.transactionType) {
-      case TransactionType.deposit:
-        return 'Numéro de dépôt';
-      case TransactionType.payment:
-        return 'Votre numéro de téléphone';
-      case TransactionType.transfer:
-        return 'Numéro du bénéficiaire';
-    }
-  }
-
-  String _getPhoneHint() {
-    switch (widget.transactionType) {
-      case TransactionType.deposit:
-        return 'Entrez le numéro de téléphone de l\'expéditeur';
-      case TransactionType.payment:
-        return 'Entez le numéro de téléphone';
-      case TransactionType.transfer:
-        return 'Entrez le numéro ou sélectionnez parmi vos contacts';
-    }
-  }
-
-  Future<void> _onStepContinue() async {
-    if (!_validateCurrentStep()) {
+  Future<void> onStepContinue() async {
+    if (!validateCurrentStep()) {
       return;
     }
 
@@ -428,12 +192,12 @@ class _TransactionFlowState extends State<TransactionFlow> {
       });
 
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        _processTransaction();
+        processTransaction();
       });
     }
   }
 
-  void _onStepCancel() {
+  void onStepCancel() {
     if (_currentStep >= 3) {
       return;
     }
@@ -445,7 +209,7 @@ class _TransactionFlowState extends State<TransactionFlow> {
     }
   }
 
-  void _handleBackNavigation(BuildContext context) {
+  void handleBackNavigation(BuildContext context) {
     if (_currentStep >= 3) {
       return;
     }
@@ -460,7 +224,7 @@ class _TransactionFlowState extends State<TransactionFlow> {
     });
   }
 
-  bool _canContinueStep() {
+  bool canContinueStep() {
     switch (_currentStep) {
       case 0:
         return _flowCubit.selectedProvider != null;
@@ -494,7 +258,7 @@ class _TransactionFlowState extends State<TransactionFlow> {
         return true;
 
       case 2:
-        if (_isMultiTransfer) {
+        if (isMultiTransfer) {
           if (!_flowCubit.allContactsHaveAmounts()) {
             return false;
           }
@@ -514,7 +278,7 @@ class _TransactionFlowState extends State<TransactionFlow> {
     }
   }
 
-  bool _validateCurrentStep() {
+  bool validateCurrentStep() {
     switch (_currentStep) {
       case 0:
         if (_flowCubit.selectedProvider == null) {
@@ -579,7 +343,7 @@ class _TransactionFlowState extends State<TransactionFlow> {
         return true;
 
       case 2:
-        if (_isMultiTransfer) {
+        if (isMultiTransfer) {
           if (!_flowCubit.allContactsHaveAmounts()) {
             ScaffoldMessenger.of(context).showSnackBar(
               const SnackBar(
@@ -635,15 +399,15 @@ class _TransactionFlowState extends State<TransactionFlow> {
     }
   }
 
-  Future<void> _processTransaction() async {
-    if (_isMultiTransfer) {
-      await _processMultiTransfer();
+  Future<void> processTransaction() async {
+    if (isMultiTransfer) {
+      await processMultiTransfer();
     } else {
-      await _processSingleTransfer();
+      await processSingleTransfer();
     }
   }
 
-  Future<void> _processSingleTransfer() async {
+  Future<void> processSingleTransfer() async {
     try {
       final flowData = TransactionFlowData(
         providerCode: _flowCubit.selectedProvider!.code,
@@ -668,7 +432,7 @@ class _TransactionFlowState extends State<TransactionFlow> {
     }
   }
 
-  Future<void> _processMultiTransfer() async {
+  Future<void> processMultiTransfer() async {
     try {
       final recipients = _flowCubit.selectedContacts.map((contact) {
         final amount = _flowCubit.getContactAmount(contact.phoneNumber) ?? 0;
@@ -695,7 +459,7 @@ class _TransactionFlowState extends State<TransactionFlow> {
       _multiTransferCubit = MultiTransferCubit(
         recipients: recipients,
         providerService: providerService,
-        senderPhoneNumber: widget.senderPhoneNumber ?? '',
+        senderPhoneNumber: widget.wallet?.telephone ?? '',
         providerCode: _flowCubit.selectedProvider!.code,
       );
 
@@ -716,7 +480,7 @@ class _TransactionFlowState extends State<TransactionFlow> {
     }
   }
 
-  void _handleComplete() {
+  void handleComplete() {
     if (!mounted) return;
 
     if (_processingCubit.state is ProcessingSuccess) {
@@ -732,12 +496,12 @@ class _TransactionFlowState extends State<TransactionFlow> {
     }
   }
 
-  void _handleCancel() {
+  void handleCancel() {
     if (!mounted) return;
     Navigator.of(context).pop(TransactionResult.canceled());
   }
 
-  Future<void> _handleRetrySingleTransaction() async {
+  Future<void> handleRetrySingleTransaction() async {
     if (_lastRequest == null) return;
 
     TransactionRequest newRequest;
@@ -757,7 +521,7 @@ class _TransactionFlowState extends State<TransactionFlow> {
     await _processingCubit.process(newRequest);
   }
 
-  Future<void> _handleRetryFailedTransfers() async {
+  Future<void> handleRetryFailedTransfers() async {
     if (_multiTransferCubit == null) return;
 
     final allRecipients = _multiTransferCubit!.recipients;
@@ -785,7 +549,7 @@ class _TransactionFlowState extends State<TransactionFlow> {
     _multiTransferCubit = MultiTransferCubit(
       recipients: updatedRecipients,
       providerService: providerService,
-      senderPhoneNumber: widget.senderPhoneNumber ?? '',
+      senderPhoneNumber: widget.wallet?.telephone ?? '',
       providerCode: _flowCubit.selectedProvider!.code,
     );
 
@@ -794,5 +558,52 @@ class _TransactionFlowState extends State<TransactionFlow> {
     await Future.delayed(const Duration(milliseconds: 100));
 
     await _multiTransferCubit!.processAllTransfers();
+  }
+
+  void moveToStep(int step) {
+    setState(() {
+      _currentStep = step;
+    });
+  }
+
+  bool shouldShowAmountSubtitle() {
+    if (_flowCubit.selectedContacts.length > 1) {
+      return _flowCubit.selectedContacts.any((contact) {
+        final amount = _flowCubit.getContactAmount(contact.phoneNumber);
+        return amount != null && amount > 0;
+      });
+    }
+    return _flowCubit.amount != null;
+  }
+
+  String? getAmountStepSubtitle() {
+    if (_flowCubit.selectedContacts.length > 1) {
+      int totalAmount = 0;
+      int contactsWithAmount = 0;
+
+      for (final contact in _flowCubit.selectedContacts) {
+        final amount = _flowCubit.getContactAmount(contact.phoneNumber);
+        if (amount != null && amount > 0) {
+          totalAmount += amount;
+          contactsWithAmount++;
+        }
+      }
+
+      if (contactsWithAmount == 0) {
+        return null;
+      }
+
+      final formattedAmount = totalAmount.formatAmount();
+      final totalContacts = _flowCubit.selectedContacts.length;
+
+      if (contactsWithAmount == totalContacts) {
+        return '$formattedAmount au total';
+      } else {
+        return '$formattedAmount ($contactsWithAmount/$totalContacts contacts)';
+      }
+    } else if (_flowCubit.amount != null) {
+      return _flowCubit.amount!.formatAmount();
+    }
+    return null;
   }
 }
