@@ -31,9 +31,9 @@ class _DemoWelloState extends State<DemoWello> {
   final _sdk = WellooSdk();
 
   final _accessToken =
-      "eyJhbGciOiJSUzI1NiIsInR5cCIgOiAiSldUIiwia2lkIiA6ICJ3V1BYTi1wZXc0a2l1T0Y2SDBQaHBuUF96UUFrU3dMZVB3c1pfU0tfbWhnIn0.eyJleHAiOjE3NjIwOTk2ODcsImlhdCI6MTc2MjA5Nzg4NywianRpIjoib25ydHJvOmNiZjZmMTNkLTAyZjgtNDAyNS04ZTZjLTJmYTU3MGM3OGJiYiIsImlzcyI6Imh0dHBzOi8vYXV0aC1kZXYuZmluYXBheS5uZXQvcmVhbG1zL2ZpbmFwYXkiLCJhdWQiOiJhY2NvdW50Iiwic3ViIjoiMTZjYjYzMGMtMmNjNi00MWMwLThkZDMtNDkwYTBkMWQ4MTY1IiwidHlwIjoiQmVhcmVyIiwiYXpwIjoiZmluYXBheS1hcGkiLCJzaWQiOiIyNmVlN2ZhMi05NmFhLTQ5ODAtOWEwYy1iMjY1M2U4NGY1ZWUiLCJhY3IiOiIxIiwiYWxsb3dlZC1vcmlnaW5zIjpbIi8qIl0sInJlYWxtX2FjY2VzcyI6eyJyb2xlcyI6WyJkZWZhdWx0LXJvbGVzLWZpbmFwYXkiLCJvZmZsaW5lX2FjY2VzcyIsImRlbGV0ZV9zZXJ2aWNlIiwidW1hX2F1dGhvcml6YXRpb24iXX0sInJlc291cmNlX2FjY2VzcyI6eyJhY2NvdW50Ijp7InJvbGVzIjpbIm1hbmFnZS1hY2NvdW50IiwibWFuYWdlLWFjY291bnQtbGlua3MiLCJ2aWV3LXByb2ZpbGUiXX19LCJzY29wZSI6Im9wZW5pZCBwcm9maWxlIGVtYWlsIiwicGluX2NoYW5nZSI6ZmFsc2UsImVtYWlsX3ZlcmlmaWVkIjpmYWxzZSwiaWRfbWFyY2hhbmQiOiI2ODM2ZjUxZjE3ODBkZWExYmFiYTRjMzgiLCJncm91cHMiOlsiY2xpZW50Il0sInByZWZlcnJlZF91c2VybmFtZSI6IjA1NjQyNTY4NjQifQ.HGa9yMv19MnqF6CXXjWrOan79nO8FvJJXqb4mtTd1h-kxTkdABrwbNabaNfH9Y4RyD2RuxC4FwxH6aKQ8i599OCrn5P3a37nAAKPDJeRaO4RpfzdEwLtGtPEAyCabCELHKyFbdlhOv-Rm0sSppcVzrAVu6F2WKBLGQMKfCr0QTrANLnSBoRBbtPjdIDp3ZhrUsxjmchSP0fYvMA0rLgur6DvWTqBZ1icwbLhC5J8qj73wz5MrBKq7CeUy8Cg6gX4VKWZwdsaL_ZUGTSZP1qPKxBVdUmBoSv-Kf8cbgdCa8qTfBl5SGRq8B0ZcjQWCZrSuGP8snDvPNiMnG1OR_yTbA";
+      "eyJhbGciOiJSUzI1NiIsInR5cCIgOiAiSldUIiwia2lkIiA6ICJ3V1BYTi1wZXc0a2l1T0Y2SDBQaHBuUF96UUFrU3dMZVB3c1pfU0tfbWhnIn0.eyJleHAiOjE3NjIxNzM0MjgsImlhdCI6MTc2MjE3MTYyOCwianRpIjoib25ydHJvOjQwMWRkMzdmLWMwMjYtNGRiMS04MmNiLTdkODVjNGQ2NjA3ZSIsImlzcyI6Imh0dHBzOi8vYXV0aC1kZXYuZmluYXBheS5uZXQvcmVhbG1zL2ZpbmFwYXkiLCJhdWQiOiJhY2NvdW50Iiwic3ViIjoiMTZjYjYzMGMtMmNjNi00MWMwLThkZDMtNDkwYTBkMWQ4MTY1IiwidHlwIjoiQmVhcmVyIiwiYXpwIjoiZmluYXBheS1hcGkiLCJzaWQiOiIwNDJiOTczOC0xYTZmLTRjYmYtYjE0Yi0wMzg1NWIxMWYxNDYiLCJhY3IiOiIxIiwiYWxsb3dlZC1vcmlnaW5zIjpbIi8qIl0sInJlYWxtX2FjY2VzcyI6eyJyb2xlcyI6WyJkZWZhdWx0LXJvbGVzLWZpbmFwYXkiLCJvZmZsaW5lX2FjY2VzcyIsImRlbGV0ZV9zZXJ2aWNlIiwidW1hX2F1dGhvcml6YXRpb24iXX0sInJlc291cmNlX2FjY2VzcyI6eyJhY2NvdW50Ijp7InJvbGVzIjpbIm1hbmFnZS1hY2NvdW50IiwibWFuYWdlLWFjY291bnQtbGlua3MiLCJ2aWV3LXByb2ZpbGUiXX19LCJzY29wZSI6Im9wZW5pZCBwcm9maWxlIGVtYWlsIiwicGluX2NoYW5nZSI6ZmFsc2UsImVtYWlsX3ZlcmlmaWVkIjpmYWxzZSwiaWRfbWFyY2hhbmQiOiI2ODM2ZjUxZjE3ODBkZWExYmFiYTRjMzgiLCJncm91cHMiOlsiY2xpZW50Il0sInByZWZlcnJlZF91c2VybmFtZSI6IjA1NjQyNTY4NjQifQ.OlHR4F5k0ZMg3uQhTmUVlrx9n_G_DF_Fsjd3FANhDWVNBeF9qw_P1iouKbiEIVHoHlyoEPQx_zVljaS0eR1ec4P5LLTAKpHClUCDS8aaDyOYXzoTX_jh1_rRZgdtXFeHcUsZ6K6C-GlmTI4YLcgicL2i8Us9bzBdKg6sdam-7Cr3RXIGKLHL40vEcwfyzA8TNqVdpEDembF-CfgTAPhwolpCBKMIG_9Vsu8iisqwfZj1vAqUVqFjLnyb3j1Hu2bRDFdO4bSD0aj-gxPJSfGYtYUDNHEkyReCkp03DqPdOEbL14Ghn-r8edYlmfGcLQp3qsAJxiTWMe1VvuUFUTRS1A";
   final _refreshToken =
-      "eyJhbGciOiJIUzUxMiIsInR5cCIgOiAiSldUIiwia2lkIiA6ICI1NzEwYzYwOC1jMmNiLTRhZDctYjU2Yi1kYmQ2NDMyZmJmOTMifQ.eyJleHAiOjE3OTM2MzM4ODcsImlhdCI6MTc2MjA5Nzg4NywianRpIjoiYjA0MjZiOGUtMmM0NC00OTA4LTgwMzEtZmI1OGFkYTFjYmI2IiwiaXNzIjoiaHR0cHM6Ly9hdXRoLWRldi5maW5hcGF5Lm5ldC9yZWFsbXMvZmluYXBheSIsImF1ZCI6Imh0dHBzOi8vYXV0aC1kZXYuZmluYXBheS5uZXQvcmVhbG1zL2ZpbmFwYXkiLCJzdWIiOiIxNmNiNjMwYy0yY2M2LTQxYzAtOGRkMy00OTBhMGQxZDgxNjUiLCJ0eXAiOiJSZWZyZXNoIiwiYXpwIjoiZmluYXBheS1hcGkiLCJzaWQiOiIyNmVlN2ZhMi05NmFhLTQ5ODAtOWEwYy1iMjY1M2U4NGY1ZWUiLCJzY29wZSI6Im9wZW5pZCB3ZWItb3JpZ2lucyBwcm9maWxlIGFjciBlbWFpbCByb2xlcyBiYXNpYyJ9.6P_EU-lfVj9NCpYXUxPipDrs3j4qE3j1Q85hEGrhqAfzmyCILVCPYDaUj7ws_sJLaWhD7xX_OLcc00QqAOQLOw";
+      "eyJhbGciOiJIUzUxMiIsInR5cCIgOiAiSldUIiwia2lkIiA6ICI1NzEwYzYwOC1jMmNiLTRhZDctYjU2Yi1kYmQ2NDMyZmJmOTMifQ.eyJleHAiOjE3OTM3MDc2MjgsImlhdCI6MTc2MjE3MTYyOCwianRpIjoiZjVjMzIwYjMtMWQ2Yy00ZjVmLWJlZjItMTM2N2NjNWZhZGE5IiwiaXNzIjoiaHR0cHM6Ly9hdXRoLWRldi5maW5hcGF5Lm5ldC9yZWFsbXMvZmluYXBheSIsImF1ZCI6Imh0dHBzOi8vYXV0aC1kZXYuZmluYXBheS5uZXQvcmVhbG1zL2ZpbmFwYXkiLCJzdWIiOiIxNmNiNjMwYy0yY2M2LTQxYzAtOGRkMy00OTBhMGQxZDgxNjUiLCJ0eXAiOiJSZWZyZXNoIiwiYXpwIjoiZmluYXBheS1hcGkiLCJzaWQiOiIwNDJiOTczOC0xYTZmLTRjYmYtYjE0Yi0wMzg1NWIxMWYxNDYiLCJzY29wZSI6Im9wZW5pZCB3ZWItb3JpZ2lucyBwcm9maWxlIGFjciBlbWFpbCByb2xlcyBiYXNpYyJ9.67RiozhMN2p5eC1jEeG7f57IUdd0Z2oitXDQ6UJf-ZdugTQdYhwyF2GGFlp2tc4iGnE5CMsg6kw5D_xKX0GILQ";
   bool _isRegistered = false;
   Wallet? _wallet;
   String? _pendingTransactionId;
@@ -108,9 +108,9 @@ class _DemoWelloState extends State<DemoWello> {
           ),
         );
       } else {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Deposit: ${result.status}')),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('Deposit: ${result.status}')));
       }
     } catch (e) {
       if (!mounted) return;
@@ -142,17 +142,16 @@ class _DemoWelloState extends State<DemoWello> {
         });
       }
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Statut: ${result.status.name}')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Statut: ${result.status.name}')));
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Error: $e')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Error: $e')));
     }
   }
-
 
   Future<void> _handlePayment() async {
     if (!_isRegistered) {
@@ -211,8 +210,7 @@ class _DemoWelloState extends State<DemoWello> {
       ScaffoldMessenger.of(
         context,
       ).showSnackBar(const SnackBar(content: Text('Logged out')));
-    } catch (e) {
-    }
+    } catch (e) {}
   }
 
   @override

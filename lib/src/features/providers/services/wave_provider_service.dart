@@ -54,8 +54,10 @@ class WaveProviderService extends BaseProviderService {
 
   @override
   Future<TransactionResult> processTransfer(TransferRequest request) async {
+    final idempotencyKey = generateSimpleIdempotencyKey();
     final response = await _apiClient.post(
       url: '$_baseUrl/withdrawal',
+      additionalHeaders: {'Idempotency-Key': idempotencyKey},
       body: {
         "operator": "wave-ci",
         "restrict_payer_mobile": "+225${request.recipientPhoneNumber}",
