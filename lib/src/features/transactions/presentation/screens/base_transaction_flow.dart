@@ -54,6 +54,7 @@ class BaseTransactionFlowState extends State<BaseTransactionFlow> {
   late TransactionFlowCubit _flowCubit;
   late TransactionProcessingCubit _processingCubit;
   MultiTransferCubit? _multiTransferCubit;
+  MultiTransferResult? _multiTransferResult;
   int _currentStep = 0;
   TransactionRequest? _lastRequest;
 
@@ -466,7 +467,7 @@ class BaseTransactionFlowState extends State<BaseTransactionFlow> {
 
       await Future.delayed(const Duration(milliseconds: 100));
 
-      await _multiTransferCubit!.processAllTransfers();
+      _multiTransferResult = await _multiTransferCubit!.processAllTransfers();
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -485,11 +486,22 @@ class BaseTransactionFlowState extends State<BaseTransactionFlow> {
     if (_processingCubit.state is ProcessingSuccess) {
       final successState = _processingCubit.state as ProcessingSuccess;
       Navigator.of(context).pop(successState.result);
+    } else if (_multiTransferResult != null) {
+      // Utilise le résultat stocké qui contient le vrai statut
+      Navigator.of(context).pop(_multiTransferResult);
     } else if (_multiTransferCubit != null) {
+      // Fallback si le résultat n'est pas stocké (ne devrait pas arriver)
       final result = _multiTransferCubit!.recipients;
+      final hasAnyFailure = result.any((r) => r.status == TransferStatus.failed);
+      final hasAllSucceeded = result.every((r) => r.status == TransferStatus.success);
+
+      final status = hasAllSucceeded
+          ? TransactionStatus.succeeded
+          : (hasAnyFailure ? TransactionStatus.failed : TransactionStatus.succeeded);
+
       final multiResult = MultiTransferResult(
         recipients: result,
-        status: TransactionStatus.succeeded,
+        status: status,
       );
       Navigator.of(context).pop(multiResult);
     }
@@ -556,7 +568,7 @@ class BaseTransactionFlowState extends State<BaseTransactionFlow> {
 
     await Future.delayed(const Duration(milliseconds: 100));
 
-    await _multiTransferCubit!.processAllTransfers();
+    _multiTransferResult = await _multiTransferCubit!.processAllTransfers();
   }
 
   void moveToStep(int step) {

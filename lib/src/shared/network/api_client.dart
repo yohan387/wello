@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:developer';
 import 'dart:io';
 
 import 'package:http/http.dart' as http;
@@ -199,43 +200,37 @@ class ApiClient {
       if (enableLogging) {}
 
       return _handleResponse(response, context: context);
-    } on ServerException {
-      rethrow;
-    } on TimeoutException {
-      if (enableLogging) {}
-      throw ServerException(
-        message: 'Délai d\'attente dépassé',
-        error: 'La requête ${context ?? method} a expiré',
-        context: 'Problème de timeout dans ApiClient',
-      );
-    } on SocketException {
-      if (enableLogging) {}
-      throw NoConnectionException();
-    } on http.ClientException catch (e) {
-      if (enableLogging) {}
-      if (e.message.contains('Failed host lookup') ||
-          e.message.contains('No address associated')) {
+    } catch (e) {
+      if (enableLogging) {
+        log(e.toString());
+      }
+      if (e is ServerException) {
+        rethrow;
+      } else if (e is TimeoutException) {
+        if (enableLogging) {}
+        throw ServerException(
+          message: 'Délai d\'attente dépassé',
+          error: 'La requête ${context ?? method} a expiré',
+          context: 'Problème de timeout dans ApiClient',
+        );
+      } else if (e is SocketException) {
+        if (enableLogging) {}
         throw NoConnectionException();
       }
-      throw ServerException(
-        message: 'Erreur de connexion',
-        error: 'Impossible de se connecter au serveur: ${e.message}',
-        context: 'Problème de connexion dans ApiClient',
-      );
-    } on FormatException catch (e) {
-      if (enableLogging) {}
-      throw ServerException(
-        message: 'Réponse invalide du serveur',
-        error: 'Impossible de décoder la réponse JSON: ${e.message}',
-        context: 'Problème de format dans ApiClient',
-      );
-    } catch (e) {
-      if (enableLogging) {}
-      throw ServerException(
-        message: 'Erreur inattendue',
-        error: e.toString(),
-        context: 'Problème inattendu dans ApiClient',
-      );
+      if (e is FormatException) {
+        if (enableLogging) {}
+        throw ServerException(
+          message: 'Réponse invalide du serveur',
+          error: 'Impossible de décoder la réponse JSON: ${e.message}',
+          context: 'Problème de format dans ApiClient',
+        );
+      } else {
+        throw ServerException(
+          message: 'Erreur inattendue',
+          error: e.toString(),
+          context: 'Problème inattendu dans ApiClient',
+        );
+      }
     }
   }
 
@@ -279,6 +274,10 @@ class ApiClient {
           context: 'Problème de format dans ApiClient',
         );
       }
+    }
+
+    if (enableLogging) {
+      log('Erreur HTTP ${response.statusCode}: ${response.body}');
     }
 
     throw HttpErrorMapper.mapHttpError(response, context: context);

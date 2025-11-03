@@ -104,13 +104,17 @@ class HttpErrorMapper {
         if (response.statusCode >= 500) {
           return ServerException(
             message: '${contextPrefix}Erreur serveur',
-            error: errorMessage ?? 'Le serveur rencontre des problèmes (${response.statusCode})',
+            error:
+                errorMessage ??
+                'Le serveur rencontre des problèmes (${response.statusCode})',
             context: context ?? 'HttpErrorMapper.mapHttpError',
           );
         } else if (response.statusCode >= 400) {
           return ServerException(
             message: '${contextPrefix}Erreur client',
-            error: errorMessage ?? 'Erreur lors de la requête (${response.statusCode})',
+            error:
+                errorMessage ??
+                'Erreur lors de la requête (${response.statusCode})',
             context: context ?? 'HttpErrorMapper.mapHttpError',
           );
         } else {
@@ -137,7 +141,8 @@ class HttpErrorMapper {
             jsonResponse['error'] as String? ??
             jsonResponse['description'] as String? ??
             jsonResponse['error_description'] as String? ??
-            jsonResponse['detail'] as String?;
+            jsonResponse['detail'] as String? ??
+            jsonResponse['detail']['detail'] as String?;
       }
 
       return null;

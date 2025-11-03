@@ -30,21 +30,17 @@ class DepositCubit extends TransactionProcessingCubit {
   Future<TransactionResult> _processWaveDeposit(DepositRequest request) async {
     emit(Processing());
 
-    try {
-      final result = await _processWaveDepositUseCase.execute(request);
+    final result = await _processWaveDepositUseCase.execute(request);
 
-      return result.fold(
-        (failure) {
-          emit(ProcessingError(failure.userMessage));
-          throw Exception(failure.userMessage);
-        },
-        (transactionResult) {
-          emit(ProcessingSuccess(transactionResult));
-          return transactionResult;
-        },
-      );
-    } catch (e) {
-      rethrow;
-    }
+    return result.fold(
+      (failure) {
+        emit(ProcessingError(failure.userMessage));
+        throw Exception(failure.userMessage);
+      },
+      (transactionResult) {
+        emit(ProcessingSuccess(transactionResult));
+        return transactionResult;
+      },
+    );
   }
 }

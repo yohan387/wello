@@ -16,22 +16,20 @@ class WaveProviderService extends BaseProviderService {
 
   final ApiClient _apiClient;
 
-  WaveProviderService({
-    required ApiClient apiClient,
-    super.idempotencyService,
-  }) : _apiClient = apiClient,
-       super(
-         ProviderMetadata(
-           code: ProvidersCode.wave,
-           displayName: 'Wave',
-           logoUrl: '',
-           capabilities: {TransactionType.deposit, TransactionType.transfer},
-           fees: 0.0,
-           commission: 0.0,
-           usePercentageForCommission: true,
-           isAvailable: false,
-         ),
-       );
+  WaveProviderService({required ApiClient apiClient, super.idempotencyService})
+    : _apiClient = apiClient,
+      super(
+        ProviderMetadata(
+          code: ProvidersCode.wave,
+          displayName: 'Wave',
+          logoUrl: '',
+          capabilities: {TransactionType.deposit, TransactionType.transfer},
+          fees: 0.0,
+          commission: 0.0,
+          usePercentageForCommission: true,
+          isAvailable: false,
+        ),
+      );
 
   @override
   Future<DepositResult> processDeposit(DepositRequest request) async {
@@ -68,7 +66,7 @@ class WaveProviderService extends BaseProviderService {
       context: 'Wave transfer',
       authenticated: true,
     );
-
+    print("object");
     return _parseTransferResponse(response);
   }
 

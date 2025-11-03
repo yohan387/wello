@@ -68,15 +68,22 @@ class MultiTransferCubit extends Cubit<MultiTransferState> {
 
       final result = await _providerService.process(request);
 
+      // TODO: Logging temporaire pour debug
+      print('🔍 DEBUG MultiTransfer - Recipient: ${recipient.displayName}');
+      print('🔍 DEBUG MultiTransfer - Status reçu: ${result.status}');
+      print('🔍 DEBUG MultiTransfer - TransactionId: ${result.transactionId}');
+      print('🔍 DEBUG MultiTransfer - ErrorMessage: ${result.errorMessage}');
+
       if (result.status == TransactionStatus.succeeded) {
         _updateRecipientSuccess(recipient, result.transactionId);
       } else {
         _updateRecipientFailure(
           recipient,
-          result.errorMessage ?? 'Transfer échoué',
+          result.errorMessage ?? 'Transfer échoué - Status: ${result.status}',
         );
       }
     } catch (e) {
+      print('🔍 DEBUG MultiTransfer - Exception: $e');
       _updateRecipientFailure(recipient, e.toString());
     }
   }
@@ -137,12 +144,24 @@ class MultiTransferCubit extends Cubit<MultiTransferState> {
     final hasAllFailed = _recipients.every(
       (r) => r.status == TransferStatus.failed,
     );
+    final hasAnyFailure = _recipients.any(
+      (r) => r.status == TransferStatus.failed,
+    );
 
     TransactionStatus overallStatus;
+    String? errorMessage;
+
     if (hasAllSucceeded) {
       overallStatus = TransactionStatus.succeeded;
     } else if (hasAllFailed) {
       overallStatus = TransactionStatus.failed;
+      errorMessage = 'Tous les transferts ont échoué';
+    } else if (hasAnyFailure) {
+      // Cas partiel : certains ont réussi, d'autres ont échoué
+      overallStatus = TransactionStatus.failed;
+      final failedCount = _recipients.where((r) => r.status == TransferStatus.failed).length;
+      final successCount = _recipients.where((r) => r.status == TransferStatus.success).length;
+      errorMessage = '$failedCount transfert(s) échoué(s) sur ${_recipients.length} ($successCount réussi(s))';
     } else {
       overallStatus = TransactionStatus.succeeded;
     }
@@ -150,7 +169,7 @@ class MultiTransferCubit extends Cubit<MultiTransferState> {
     return MultiTransferResult(
       recipients: List.from(_recipients),
       status: overallStatus,
-      errorMessage: hasAllFailed ? 'All transfers failed' : null,
+      errorMessage: errorMessage,
     );
   }
 }
