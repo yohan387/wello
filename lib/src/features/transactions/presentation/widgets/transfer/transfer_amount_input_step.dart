@@ -4,6 +4,9 @@ import 'package:welloo_sdk/src/features/transactions/presentation/cubit/transact
 import 'package:welloo_sdk/src/shared/constants/constants.dart';
 import 'package:welloo_sdk/src/features/contacts/domain/entities/contact.dart';
 import 'package:welloo_sdk/src/shared/widgets/amount_input.dart';
+import 'package:welloo_sdk/src/shared/widgets/balance_display_row.dart';
+import 'package:welloo_sdk/src/features/wallet/domain/usecases/get_wallet_balance_usecase.dart';
+import 'package:welloo_sdk/src/shared/di/dependencies.dart';
 
 /// Amount input step for transfers (supports multiple recipients with individual amounts)
 class TransferAmountInputStep extends StatefulWidget {
@@ -18,6 +21,8 @@ class TransferAmountInputStep extends StatefulWidget {
 
 class _TransferAmountInputStepState extends State<TransferAmountInputStep> {
   bool _sameAmountForAll = true;
+  bool _isLoadingBalance = true;
+  String? _balanceError;
 
   final List<FocusNode> _focusNodes = [];
 
@@ -25,6 +30,39 @@ class _TransferAmountInputStepState extends State<TransferAmountInputStep> {
   void initState() {
     super.initState();
     _initializeFocusNodes();
+    _refreshBalance();
+  }
+
+  Future<void> _refreshBalance() async {
+    setState(() {
+      _isLoadingBalance = true;
+      _balanceError = null;
+    });
+
+    try {
+      final getWalletBalanceUseCase = sl<GetWalletBalanceUseCase>();
+      final result = await getWalletBalanceUseCase(forceRefresh: true);
+
+      result.fold(
+        (failure) {
+          setState(() {
+            _balanceError = failure.userMessage;
+            _isLoadingBalance = false;
+          });
+        },
+        (wallet) {
+          widget.cubit.updateWallet(wallet);
+          setState(() {
+            _isLoadingBalance = false;
+          });
+        },
+      );
+    } catch (e) {
+      setState(() {
+        _balanceError = 'Erreur lors de la récupération du solde';
+        _isLoadingBalance = false;
+      });
+    }
   }
 
   @override
@@ -84,6 +122,67 @@ class _TransferAmountInputStepState extends State<TransferAmountInputStep> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
+              // Widget d'affichage du solde
+              if (_isLoadingBalance)
+                Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: AppColors.second,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: const Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      SizedBox(
+                        width: 16,
+                        height: 16,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: AppColors.white,
+                        ),
+                      ),
+                      SizedBox(width: 12),
+                      Text(
+                        'Chargement du solde...',
+                        style: TextStyle(
+                          color: AppColors.white,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ],
+                  ),
+                )
+              else if (_balanceError != null)
+                Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: Colors.red.shade700,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Row(
+                    children: [
+                      const Icon(Icons.error, color: AppColors.white, size: 20),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          _balanceError!,
+                          style: const TextStyle(
+                            color: AppColors.white,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                )
+              else if (widget.cubit.senderWallet != null)
+                BalanceDisplayRow(
+                  label: 'Solde disponible',
+                  value:
+                      '${widget.cubit.senderWallet!.solde.toStringAsFixed(0)} F CFA',
+                ),
+              const SizedBox(height: 16),
+
               if (!hasMultipleContacts) ...[
                 AmountInput(
                   label: 'Montant',

@@ -54,7 +54,7 @@ class TransactionFlowState extends Equatable {
 
 class TransactionFlowCubit extends Cubit<TransactionFlowState> {
   final TransactionType _transactionType;
-  final Wallet? _senderWallet;
+  Wallet? _senderWallet;
 
   TransactionFlowCubit({
     required TransactionType transactionType,
@@ -70,6 +70,11 @@ class TransactionFlowCubit extends Cubit<TransactionFlowState> {
   String? get additionalData => state.additionalData;
   List<Contact> get selectedContacts => state.selectedContacts;
   Map<String, int> get contactAmounts => state.contactAmounts;
+  Wallet? get senderWallet => _senderWallet;
+
+  void updateWallet(Wallet wallet) {
+    _senderWallet = wallet;
+  }
 
   void selectProvider(ProviderMetadata provider) {
     emit(state.copyWith(selectedProvider: provider));
@@ -181,7 +186,7 @@ class TransactionFlowCubit extends Cubit<TransactionFlowState> {
       return true;
     }
 
-    final balance = _senderWallet.solde;
+    final balance = _senderWallet!.solde;
 
     return amount <= balance;
   }
@@ -203,7 +208,7 @@ class TransactionFlowCubit extends Cubit<TransactionFlowState> {
       }
     }
 
-    final balance = _senderWallet.solde;
+    final balance = _senderWallet!.solde;
 
     print(
       '💰 DEBUG validateMultiTransferBalance: totalAmount=$totalAmount, balance=$balance, contactAmounts=${state.contactAmounts}',
@@ -215,7 +220,7 @@ class TransactionFlowCubit extends Cubit<TransactionFlowState> {
   String getInsufficientBalanceMessage() {
     if (_senderWallet == null) return 'Solde inconnu';
 
-    return 'Solde insuffisant. Solde disponible: ${_senderWallet.solde.toStringAsFixed(0)} F CFA';
+    return 'Solde insuffisant. Solde disponible: ${_senderWallet!.solde.toStringAsFixed(0)} F CFA';
   }
 
   void reset() {
