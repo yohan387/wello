@@ -5,7 +5,7 @@ import 'package:welloo_sdk/src/features/transactions/domain/entities/transaction
 import 'package:welloo_sdk/src/features/providers/services/_provider_service_interface.dart';
 import 'package:welloo_sdk/src/shared/constants/constants.dart';
 import 'package:welloo_sdk/src/shared/errors/app_exceptions.dart';
-import 'package:welloo_sdk/src/shared/network/authenticated_api_client.dart';
+import 'package:welloo_sdk/src/shared/network/api_client.dart';
 import 'package:welloo_sdk/src/shared/network/api_response.dart';
 
 /// Wello provider service implementation
@@ -14,10 +14,10 @@ class WelloProviderService extends BaseProviderService {
   static const String _baseUrl =
       'https://api-transaction-dev.finapay.net/api/service-transaction/v2';
 
-  final AuthenticatedApiClient _apiClient;
+  final ApiClient _apiClient;
 
   WelloProviderService({
-    required AuthenticatedApiClient apiClient,
+    required ApiClient apiClient,
     super.idempotencyService,
   })  : _apiClient = apiClient,
         super(
@@ -38,6 +38,7 @@ class WelloProviderService extends BaseProviderService {
 
     final response = await _apiClient.post(
       url: '$_baseUrl/transfert',
+      headers: {},
       body: {
         "montant_a_debiter": request.amount,
         "operator": "finapay-ci",
@@ -45,6 +46,7 @@ class WelloProviderService extends BaseProviderService {
         "wallet_source": request.senderPhoneNumber,
       },
       context: 'Wello transfer',
+      authenticated: true,
     );
 
     return _parseTransferResponse(response);

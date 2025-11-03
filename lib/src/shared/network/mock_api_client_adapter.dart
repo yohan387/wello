@@ -17,6 +17,7 @@ class MockApiClientAdapter extends ApiClient {
     required Map<String, dynamic> body,
     Duration? timeout,
     String? context,
+    bool authenticated = false,
   }) async {
     return _mockClient.post(
       url: url,
@@ -33,6 +34,7 @@ class MockApiClientAdapter extends ApiClient {
     required Map<String, String> headers,
     Duration? timeout,
     String? context,
+    bool authenticated = false,
   }) async {
     return _mockClient.get(
       url: url,
@@ -49,6 +51,7 @@ class MockApiClientAdapter extends ApiClient {
     required Map<String, dynamic> body,
     Duration? timeout,
     String? context,
+    bool authenticated = false,
   }) async {
     return _mockClient.put(
       url: url,
@@ -65,6 +68,7 @@ class MockApiClientAdapter extends ApiClient {
     required Map<String, String> headers,
     Duration? timeout,
     String? context,
+    bool authenticated = false,
   }) async {
     return _mockClient.delete(
       url: url,

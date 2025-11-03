@@ -8,7 +8,7 @@ import 'package:welloo_sdk/src/features/wallet/data/repositories/wallet_reposito
 import 'package:welloo_sdk/src/features/wallet/domain/usecases/get_wallet_balance_usecase.dart';
 import 'package:welloo_sdk/src/features/wallet/domain/usecases/refresh_wallet_usecase.dart';
 import 'package:welloo_sdk/src/shared/data/i_client_local_storage_service.dart';
-import 'package:welloo_sdk/src/shared/network/authenticated_api_client.dart';
+import 'package:welloo_sdk/src/shared/network/api_client.dart';
 import 'package:welloo_sdk/src/shared/config/sdk_config.dart';
 
 class WalletInjection {
@@ -32,7 +32,7 @@ class WalletInjection {
     sl.registerSingleton<IWalletDataSource>(
       SdkConfig.mockMode
           ? MockWalletRemoteDataSource()
-          : WalletRemoteDataSource(apiClient: sl<AuthenticatedApiClient>()),
+          : WalletRemoteDataSource(apiClient: sl<ApiClient>()),
     );
   }
 }

@@ -1,14 +1,14 @@
 import 'package:welloo_sdk/src/shared/entities/wallet.dart';
-import 'package:welloo_sdk/src/shared/network/authenticated_api_client.dart';
+import 'package:welloo_sdk/src/shared/network/api_client.dart';
 import 'package:welloo_sdk/src/shared/errors/app_exceptions.dart';
 import 'package:welloo_sdk/src/features/wallet/data/datasources/i_wallet_data_source.dart';
 
 class WalletRemoteDataSource implements IWalletDataSource {
   static const String _baseUrl = 'https://api-main-dev.finapay.net';
 
-  final AuthenticatedApiClient _apiClient;
+  final ApiClient _apiClient;
 
-  WalletRemoteDataSource({required AuthenticatedApiClient apiClient})
+  WalletRemoteDataSource({required ApiClient apiClient})
     : _apiClient = apiClient;
 
   @override
@@ -18,7 +18,9 @@ class WalletRemoteDataSource implements IWalletDataSource {
 
       final response = await _apiClient.get(
         url: url,
+        headers: {},
         context: 'getWalletBalance',
+        authenticated: true,
       );
 
       final double balance =

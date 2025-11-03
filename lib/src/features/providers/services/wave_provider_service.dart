@@ -6,7 +6,7 @@ import 'package:welloo_sdk/src/features/transactions/domain/entities/transaction
 import 'package:welloo_sdk/src/features/providers/services/_provider_service_interface.dart';
 import 'package:welloo_sdk/src/shared/constants/constants.dart';
 import 'package:welloo_sdk/src/shared/errors/app_exceptions.dart';
-import 'package:welloo_sdk/src/shared/network/authenticated_api_client.dart';
+import 'package:welloo_sdk/src/shared/network/api_client.dart';
 import 'package:welloo_sdk/src/shared/network/api_response.dart';
 
 /// Wave provider service implementation
@@ -14,10 +14,10 @@ class WaveProviderService extends BaseProviderService {
   static const String _baseUrl =
       'https://api-transaction-dev.finapay.net/api/service-transaction/v2';
 
-  final AuthenticatedApiClient _apiClient;
+  final ApiClient _apiClient;
 
   WaveProviderService({
-    required AuthenticatedApiClient apiClient,
+    required ApiClient apiClient,
     super.idempotencyService,
   }) : _apiClient = apiClient,
        super(
@@ -39,7 +39,7 @@ class WaveProviderService extends BaseProviderService {
 
     final response = await _apiClient.post(
       url: '$_baseUrl/deposit',
-      additionalHeaders: {'Idempotency-Key': idempotencyKey},
+      headers: {'Idempotency-Key': idempotencyKey},
       body: {
         'wallet': request.senderPhoneNumber,
         'operator': 'wave-ci',
@@ -47,6 +47,7 @@ class WaveProviderService extends BaseProviderService {
         'montant_a_debiter_operateur': request.amount,
       },
       context: 'Wave deposit',
+      authenticated: true,
     );
 
     return _parseDepositResponse(response);
@@ -57,7 +58,7 @@ class WaveProviderService extends BaseProviderService {
     final idempotencyKey = generateSimpleIdempotencyKey();
     final response = await _apiClient.post(
       url: '$_baseUrl/withdrawal',
-      additionalHeaders: {'Idempotency-Key': idempotencyKey},
+      headers: {'Idempotency-Key': idempotencyKey},
       body: {
         "operator": "wave-ci",
         "restrict_payer_mobile": "+225${request.recipientPhoneNumber}",
@@ -65,6 +66,7 @@ class WaveProviderService extends BaseProviderService {
         "wallet": request.senderPhoneNumber,
       },
       context: 'Wave transfer',
+      authenticated: true,
     );
 
     return _parseTransferResponse(response);
@@ -117,7 +119,9 @@ class WaveProviderService extends BaseProviderService {
   Future<TransactionResult> checkDepositStatus(String transactionId) async {
     final response = await _apiClient.get(
       url: '$_baseUrl/transaction/detail/$transactionId',
+      headers: {},
       context: 'Wave check deposit status',
+      authenticated: true,
     );
 
     final statusStr = response.get<String>('status');

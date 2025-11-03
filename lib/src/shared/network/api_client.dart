@@ -6,8 +6,9 @@ import 'package:http/http.dart' as http;
 import 'package:welloo_sdk/src/shared/errors/app_exceptions.dart';
 import 'package:welloo_sdk/src/shared/network/api_response.dart';
 import 'package:welloo_sdk/src/shared/network/http_error_mapper.dart';
+import 'package:welloo_sdk/src/shared/data/i_auth_token_service.dart';
 
-/// Client HTTP centralisé avec gestion automatique des erreurs
+/// Client HTTP centralisé avec gestion automatique des erreurs et authentification
 ///
 /// Ce client enveloppe tous les appels API et gère automatiquement :
 /// - Les timeouts
@@ -15,6 +16,7 @@ import 'package:welloo_sdk/src/shared/network/http_error_mapper.dart';
 /// - Le parsing JSON
 /// - Les exceptions réseau
 /// - Le logging
+/// - L'authentification automatique avec refresh token (si tokenService fourni)
 ///
 /// Note: La vérification de connexion Internet est gérée au niveau
 /// des repositories via BaseRepositoryMixin pour plus de flexibilité.
@@ -22,12 +24,15 @@ class ApiClient {
   final http.Client _httpClient;
   final Duration defaultTimeout;
   final bool enableLogging;
+  final IAuthTokenService? _tokenService;
 
   ApiClient({
     required http.Client httpClient,
     this.defaultTimeout = const Duration(minutes: 2),
     this.enableLogging = true,
-  }) : _httpClient = httpClient;
+    IAuthTokenService? tokenService,
+  }) : _httpClient = httpClient,
+       _tokenService = tokenService;
 
   /// Effectue une requête POST avec gestion automatique des erreurs
   ///
@@ -36,6 +41,7 @@ class ApiClient {
   /// [body] : Corps de la requête (sera encodé en JSON)
   /// [timeout] : Timeout personnalisé (utilise defaultTimeout si null)
   /// [context] : Contexte pour les messages d'erreur (ex: "deposit", "transfer")
+  /// [authenticated] : Si true et tokenService fourni, ajoute automatiquement le Bearer token
   ///
   /// Returns [ApiResponse] en cas de succès (2xx)
   /// Throws [ServerException] en cas d'erreur
@@ -45,7 +51,22 @@ class ApiClient {
     required Map<String, dynamic> body,
     Duration? timeout,
     String? context,
+    bool authenticated = false,
   }) async {
+    if (authenticated && _tokenService != null) {
+      return _executeWithRetry(
+        (token) => _executeRequest(
+          method: 'POST',
+          url: url,
+          headers: {...headers, 'Authorization': 'Bearer $token'},
+          body: body,
+          timeout: timeout,
+          context: context,
+        ),
+        context ?? 'POST',
+      );
+    }
+
     return _executeRequest(
       method: 'POST',
       url: url,
@@ -62,7 +83,21 @@ class ApiClient {
     required Map<String, String> headers,
     Duration? timeout,
     String? context,
+    bool authenticated = false,
   }) async {
+    if (authenticated && _tokenService != null) {
+      return _executeWithRetry(
+        (token) => _executeRequest(
+          method: 'GET',
+          url: url,
+          headers: {...headers, 'Authorization': 'Bearer $token'},
+          timeout: timeout,
+          context: context,
+        ),
+        context ?? 'GET',
+      );
+    }
+
     return _executeRequest(
       method: 'GET',
       url: url,
@@ -79,7 +114,22 @@ class ApiClient {
     required Map<String, dynamic> body,
     Duration? timeout,
     String? context,
+    bool authenticated = false,
   }) async {
+    if (authenticated && _tokenService != null) {
+      return _executeWithRetry(
+        (token) => _executeRequest(
+          method: 'PUT',
+          url: url,
+          headers: {...headers, 'Authorization': 'Bearer $token'},
+          body: body,
+          timeout: timeout,
+          context: context,
+        ),
+        context ?? 'PUT',
+      );
+    }
+
     return _executeRequest(
       method: 'PUT',
       url: url,
@@ -96,7 +146,21 @@ class ApiClient {
     required Map<String, String> headers,
     Duration? timeout,
     String? context,
+    bool authenticated = false,
   }) async {
+    if (authenticated && _tokenService != null) {
+      return _executeWithRetry(
+        (token) => _executeRequest(
+          method: 'DELETE',
+          url: url,
+          headers: {...headers, 'Authorization': 'Bearer $token'},
+          timeout: timeout,
+          context: context,
+        ),
+        context ?? 'DELETE',
+      );
+    }
+
     return _executeRequest(
       method: 'DELETE',
       url: url,
@@ -104,6 +168,41 @@ class ApiClient {
       timeout: timeout,
       context: context,
     );
+  }
+
+  /// Exécute une requête avec gestion automatique du refresh token
+  Future<ApiResponse> _executeWithRetry(
+    Future<ApiResponse> Function(String token) request,
+    String context,
+  ) async {
+    final token = await _tokenService!.getAccessToken();
+
+    try {
+      return await request(token);
+    } on ServerException catch (e) {
+      final isAuthError =
+          e.message.toLowerCase().contains('401') ||
+          e.message.toLowerCase().contains('403') ||
+          e.message.toLowerCase().contains('non autorisé') ||
+          e.message.toLowerCase().contains('unauthorized') ||
+          e.message.toLowerCase().contains('accès non autorisé');
+
+      if (isAuthError) {
+        final refreshed = await _tokenService.refreshTokens();
+
+        if (refreshed) {
+          final newToken = await _tokenService.getAccessToken();
+          return await request(newToken);
+        } else {
+          throw const AuthenticationException(
+            message: 'Session expirée. Veuillez vous reconnecter',
+            context: 'ApiClient.tokenRefreshFailed',
+          );
+        }
+      }
+
+      rethrow;
+    }
   }
 
   /// Exécute la requête HTTP avec gestion centralisée des erreurs
@@ -124,8 +223,7 @@ class ApiClient {
     }
 
     if (enableLogging) {
-      if (body != null) {
-      }
+      if (body != null) {}
     }
 
     try {
@@ -147,27 +245,23 @@ class ApiClient {
             },
           );
 
-      if (enableLogging) {
-      }
+      if (enableLogging) {}
 
       return _handleResponse(response, context: context);
     } on ServerException {
       rethrow;
-    } on TimeoutException catch (e) {
-      if (enableLogging) {
-      }
+    } on TimeoutException {
+      if (enableLogging) {}
       throw ServerException(
         message: 'Délai d\'attente dépassé',
         error: 'La requête ${context ?? method} a expiré',
         context: 'Problème de timeout dans ApiClient',
       );
-    } on SocketException catch (e) {
-      if (enableLogging) {
-      }
+    } on SocketException {
+      if (enableLogging) {}
       throw NoConnectionException();
     } on http.ClientException catch (e) {
-      if (enableLogging) {
-      }
+      if (enableLogging) {}
       if (e.message.contains('Failed host lookup') ||
           e.message.contains('No address associated')) {
         throw NoConnectionException();
@@ -178,16 +272,14 @@ class ApiClient {
         context: 'Problème de connexion dans ApiClient',
       );
     } on FormatException catch (e) {
-      if (enableLogging) {
-      }
+      if (enableLogging) {}
       throw ServerException(
         message: 'Réponse invalide du serveur',
         error: 'Impossible de décoder la réponse JSON: ${e.message}',
         context: 'Problème de format dans ApiClient',
       );
     } catch (e) {
-      if (enableLogging) {
-      }
+      if (enableLogging) {}
       throw ServerException(
         message: 'Erreur inattendue',
         error: e.toString(),

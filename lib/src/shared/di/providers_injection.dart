@@ -7,7 +7,7 @@ import 'package:welloo_sdk/src/features/providers/datasources/mock_providers_rem
 import 'package:welloo_sdk/src/features/providers/services/wave_provider_service.dart';
 import 'package:welloo_sdk/src/features/providers/services/wello_provider_service.dart';
 import 'package:welloo_sdk/src/shared/repo/provider_repo.dart';
-import 'package:welloo_sdk/src/shared/network/authenticated_api_client.dart';
+import 'package:welloo_sdk/src/shared/network/api_client.dart';
 import 'package:welloo_sdk/src/shared/config/sdk_config.dart';
 
 class ProvidersInjection {
@@ -20,13 +20,13 @@ class ProvidersInjection {
 
     sl.registerLazySingleton<WaveProviderService>(
       () => WaveProviderService(
-        apiClient: sl<AuthenticatedApiClient>(),
+        apiClient: sl<ApiClient>(),
       ),
     );
 
     sl.registerLazySingleton<WelloProviderService>(
       () => WelloProviderService(
-        apiClient: sl<AuthenticatedApiClient>(),
+        apiClient: sl<ApiClient>(),
       ),
     );
 

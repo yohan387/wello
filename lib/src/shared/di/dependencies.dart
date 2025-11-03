@@ -11,7 +11,6 @@ import 'package:welloo_sdk/src/shared/di/wallet_injection.dart';
 import 'package:welloo_sdk/src/shared/config/sdk_config.dart';
 import 'package:welloo_sdk/src/shared/data/i_auth_token_service.dart';
 import 'package:welloo_sdk/src/shared/network/api_client.dart';
-import 'package:welloo_sdk/src/shared/network/authenticated_api_client.dart';
 import 'package:welloo_sdk/src/shared/network/mock_api_client.dart';
 import 'package:welloo_sdk/src/shared/network/mock_api_client_adapter.dart';
 import 'package:welloo_sdk/src/shared/network/network_info.dart';
@@ -68,16 +67,12 @@ class Dependencies {
       );
     } else {
       sl.registerLazySingleton<ApiClient>(
-        () => ApiClient(httpClient: sl<http.Client>()),
+        () => ApiClient(
+          httpClient: sl<http.Client>(),
+          tokenService: sl<IAuthTokenService>(),
+        ),
       );
     }
-
-    sl.registerLazySingleton<AuthenticatedApiClient>(
-      () => AuthenticatedApiClient(
-        apiClient: sl<ApiClient>(),
-        tokenService: sl<IAuthTokenService>(),
-      ),
-    );
   }
 
   /// Initialize all feature-specific dependencies
