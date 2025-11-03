@@ -54,12 +54,22 @@ class _TransferAmountInputStepState extends State<TransferAmountInputStep> {
     }
   }
 
+  String? _getBalanceErrorMessage() {
+    // Vérifier le solde seulement pour les transferts
+    if (!widget.cubit.validateMultiTransferBalance() &&
+        widget.cubit.allContactsHaveAmounts()) {
+      return widget.cubit.getInsufficientBalanceMessage();
+    }
+    return null;
+  }
+
   @override
   Widget build(BuildContext context) {
     return BlocBuilder<TransactionFlowCubit, TransactionFlowState>(
       bloc: widget.cubit,
       builder: (context, state) {
         final hasMultipleContacts = state.selectedContacts.length > 1;
+        final balanceError = _getBalanceErrorMessage();
 
         if (!_sameAmountForAll) {
           _ensureFocusNodesCount();
@@ -72,127 +82,197 @@ class _TransferAmountInputStepState extends State<TransferAmountInputStep> {
             borderRadius: BorderRadius.circular(20),
           ),
           child: Column(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          if (!hasMultipleContacts) ...[
-            AmountInput(
-              label: 'Montant',
-              helperText: 'Saisissez le montant à envoyer en FCFA',
-              initialAmount: widget.cubit.amount,
-              onChanged: (amountInCents) =>
-                  widget.cubit.setAmount(amountInCents),
-            ),
-          ],
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              if (!hasMultipleContacts) ...[
+                AmountInput(
+                  label: 'Montant',
+                  helperText: 'Saisissez le montant à envoyer en FCFA',
+                  initialAmount: widget.cubit.amount,
+                  onChanged: (amount) => widget.cubit.setAmount(amount),
+                ),
+                if (balanceError != null) ...[
+                  const SizedBox(height: 12),
+                  buildWaringMessage(balanceError),
+                ],
+              ],
 
-          if (hasMultipleContacts) ...[
-            Container(
-              padding: const EdgeInsets.all(4),
-              decoration: BoxDecoration(
-                color: AppColors.lightBlue.withOpacity(0.3),
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: AppColors.second.withOpacity(0.2)),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
+              if (hasMultipleContacts) ...[
+                Container(
+                  padding: const EdgeInsets.all(4),
+                  decoration: BoxDecoration(
+                    color: AppColors.lightBlue.withOpacity(0.3),
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(
+                      color: AppColors.second.withOpacity(0.2),
+                    ),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Expanded(
-                        child: _buildModeOption(
-                          title: 'Même\nmontant',
-                          subtitle: 'Pour tous',
+                      Row(
+                        children: [
+                          Expanded(
+                            child: _buildModeOption(
+                              title: 'Même\nmontant',
+                              subtitle: 'Pour tous',
 
-                          isSelected: _sameAmountForAll,
-                          onTap: () {
-                            setState(() {
-                              _sameAmountForAll = true;
-                            });
-                          },
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: _buildModeOption(
-                          title: 'Montants\nindividuels',
-                          subtitle: 'Par bénéficiaire',
+                              isSelected: _sameAmountForAll,
+                              onTap: () {
+                                setState(() {
+                                  _sameAmountForAll = true;
+                                });
+                              },
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: _buildModeOption(
+                              title: 'Montants\nindividuels',
+                              subtitle: 'Par bénéficiaire',
 
-                          isSelected: !_sameAmountForAll,
-                          onTap: () {
-                            setState(() {
-                              _sameAmountForAll = false;
-                            });
-                          },
-                        ),
+                              isSelected: !_sameAmountForAll,
+                              onTap: () {
+                                setState(() {
+                                  _sameAmountForAll = false;
+                                });
+                              },
+                            ),
+                          ),
+                        ],
                       ),
                     ],
                   ),
+                ),
+
+                if (_sameAmountForAll) ...[
+                  if (balanceError != null) ...[
+                    const SizedBox(height: 20),
+                    buildWaringMessage(balanceError),
+                  ],
+                  if (balanceError == null) ...[
+                    const SizedBox(height: 20),
+                    Text(
+                      'Montant à envoyer à chaque bénéficiaire',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.grey[800],
+                      ),
+                    ),
+                  ],
+                  const SizedBox(height: 12),
+                  AmountInput(
+                    label: 'Montant',
+                    initialAmount: widget.cubit.amount,
+                    onChanged: (amount) {
+                      for (final contact in widget.cubit.selectedContacts) {
+                        widget.cubit.setContactAmount(
+                          contact.phoneNumber,
+                          amount,
+                        );
+                      }
+                      setState(() {}); // Refresh to update summary
+                    },
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    'Ce montant sera envoyé à chacun des ${widget.cubit.selectedContacts.length} bénéficiaires',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(fontSize: 12, color: Colors.grey[600]),
+                  ),
+                  const SizedBox(height: 16),
+                  _buildContactsListPreview(),
                 ],
-              ),
-            ),
-            const SizedBox(height: 20),
 
-            if (_sameAmountForAll) ...[
-              Text(
-                'Montant à envoyer à chaque bénéficiaire',
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.grey[800],
-                ),
-              ),
-              const SizedBox(height: 12),
-              AmountInput(
-                label: 'Montant',
-                initialAmount: widget.cubit.amount,
-                onChanged: (amountInCents) {
-                  for (final contact in widget.cubit.selectedContacts) {
-                    widget.cubit.setContactAmount(
-                      contact.phoneNumber,
-                      amountInCents,
-                    );
-                  }
-                  setState(() {}); // Refresh to update summary
-                },
-              ),
-              const SizedBox(height: 8),
-              Text(
-                'Ce montant sera envoyé à chacun des ${widget.cubit.selectedContacts.length} bénéficiaires',
-                textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 12, color: Colors.grey[600]),
-              ),
-              const SizedBox(height: 16),
-              _buildContactsListPreview(),
+                if (!_sameAmountForAll) ...[
+                  Text(
+                    'Saisissez le montant pour chaque bénéficiaire',
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.grey[800],
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  ListView.builder(
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    itemCount: widget.cubit.selectedContacts.length,
+                    itemBuilder: (context, index) {
+                      final contact = widget.cubit.selectedContacts[index];
+                      return _buildContactAmountCard(contact, index);
+                    },
+                  ),
+                  if (balanceError != null) ...[
+                    const SizedBox(height: 12),
+                    Container(
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: Colors.orange.shade50,
+                        borderRadius: BorderRadius.circular(8),
+                        border: Border.all(color: Colors.orange.shade300),
+                      ),
+                      child: Row(
+                        children: [
+                          Icon(
+                            Icons.warning_amber_rounded,
+                            color: Colors.orange.shade700,
+                            size: 20,
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              balanceError,
+                              style: TextStyle(
+                                color: Colors.orange.shade900,
+                                fontSize: 13,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ],
+              ],
             ],
-
-            if (!_sameAmountForAll) ...[
-              Text(
-                'Saisissez le montant pour chaque bénéficiaire',
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.grey[800],
-                ),
-              ),
-              const SizedBox(height: 16),
-              ListView.builder(
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                itemCount: widget.cubit.selectedContacts.length,
-                itemBuilder: (context, index) {
-                  final contact = widget.cubit.selectedContacts[index];
-                  return _buildContactAmountCard(
-                    contact,
-                    index,
-                  );
-                },
-              ),
-            ],
-          ],
-        ],
-      ),
+          ),
         );
       },
+    );
+  }
+
+  Container buildWaringMessage(String balanceError) {
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: Colors.orange.shade50,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: Colors.orange.shade300),
+      ),
+      child: Row(
+        children: [
+          Icon(
+            Icons.warning_amber_rounded,
+            color: Colors.orange.shade700,
+            size: 20,
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              balanceError,
+              style: TextStyle(
+                color: Colors.orange.shade900,
+                fontSize: 13,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 
@@ -303,8 +383,7 @@ class _TransferAmountInputStepState extends State<TransferAmountInputStep> {
   }
 
   Widget _buildContactAmountCard(Contact contact, int index) {
-    final isLastContact =
-        index == widget.cubit.selectedContacts.length - 1;
+    final isLastContact = index == widget.cubit.selectedContacts.length - 1;
     final focusNode = index < _focusNodes.length ? _focusNodes[index] : null;
 
     return Padding(
@@ -365,10 +444,10 @@ class _TransferAmountInputStepState extends State<TransferAmountInputStep> {
                           initialAmount: widget.cubit.getContactAmount(
                             contact.phoneNumber,
                           ),
-                          onChanged: (amountInCents) {
+                          onChanged: (amount) {
                             widget.cubit.setContactAmount(
                               contact.phoneNumber,
-                              amountInCents,
+                              amount,
                             );
                             setState(() {}); // Refresh to update summary
                           },

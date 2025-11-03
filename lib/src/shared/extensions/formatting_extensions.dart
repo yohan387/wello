@@ -1,18 +1,16 @@
 /// Extensions for formatting amounts and phone numbers
 library;
 
-/// Extension for formatting amounts (in cents) to FCFA with spaces
+/// Extension for formatting amounts in FCFA with spaces
 extension AmountFormatting on int {
-  /// Formats amount in cents to FCFA with spaces (e.g., 100000 cents -> "1 000")
+  /// Formats amount in FCFA with spaces (e.g., 1000 -> "1 000")
   ///
   /// Examples:
-  /// - 100000 cents (1000 FCFA) -> "1 000"
-  /// - 10000000 cents (100000 FCFA) -> "100 000"
-  /// - 100000000 cents (1000000 FCFA) -> "1 000 000"
+  /// - 1000 FCFA -> "1 000"
+  /// - 100000 FCFA -> "100 000"
+  /// - 1000000 FCFA -> "1 000 000"
   String formatAmount() {
-    final amountInFcfa = this ~/ 100;
-
-    final amountStr = amountInFcfa.toString();
+    final amountStr = toString();
     final buffer = StringBuffer();
 
     for (int i = 0; i < amountStr.length; i++) {
@@ -25,23 +23,13 @@ extension AmountFormatting on int {
     return buffer.toString();
   }
 
-  /// Formats amount in cents to FCFA with spaces, including decimal part if needed
+  /// Formats amount in FCFA with spaces (no decimals for int)
   ///
   /// Examples:
-  /// - 150050 cents (1500.50 FCFA) -> "1 500.50"
-  /// - 100000 cents (1000 FCFA) -> "1 000"
+  /// - 1500 FCFA -> "1 500"
+  /// - 1000 FCFA -> "1 000"
   String formatAmountWithDecimals() {
-    final amountInFcfa = this / 100;
-    final isWholeNumber = amountInFcfa == amountInFcfa.truncateToDouble();
-
-    if (isWholeNumber) {
-      return formatAmount();
-    }
-
-    final wholePart = amountInFcfa.truncate();
-    final decimalPart = ((amountInFcfa - wholePart) * 100).round();
-
-    return '${(wholePart * 100).formatAmount()}.${decimalPart.toString().padLeft(2, '0')}';
+    return formatAmount();
   }
 }
 
@@ -90,13 +78,13 @@ extension DoubleAmountFormatting on double {
 
     if (isWholeNumber) {
       final wholePart = truncate();
-      return (wholePart * 100).formatAmount();
+      return wholePart.formatAmount();
     }
 
     final wholePart = truncate();
     final decimalPart = ((this - wholePart) * 100).round();
 
-    final formattedWhole = (wholePart * 100).formatAmount();
+    final formattedWhole = wholePart.formatAmount();
     return '$formattedWhole.${decimalPart.toString().padLeft(2, '0')}';
   }
 }

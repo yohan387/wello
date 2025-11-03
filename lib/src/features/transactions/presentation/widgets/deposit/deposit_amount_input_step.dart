@@ -25,7 +25,7 @@ class DepositAmountInputStep extends StatelessWidget {
             label: 'Montant',
             helperText: 'Saisissez le montant en FCFA',
             initialAmount: state.amount,
-            onChanged: (amountInCents) => cubit.setAmount(amountInCents),
+            onChanged: (amount) => cubit.setAmount(amount),
           ),
         );
       },

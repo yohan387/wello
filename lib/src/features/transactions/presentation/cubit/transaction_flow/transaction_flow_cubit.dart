@@ -1,11 +1,12 @@
 import 'package:bloc/bloc.dart';
+import 'package:equatable/equatable.dart';
 import 'package:welloo_sdk/src/features/providers/models/provider_metadata.dart';
 import 'package:welloo_sdk/src/features/contacts/domain/entities/contact.dart';
 import 'package:welloo_sdk/src/features/transactions/domain/entities/transaction_type.dart';
 import 'package:welloo_sdk/src/shared/entities/wallet.dart';
 import 'package:welloo_sdk/src/shared/constants/transaction_limits.dart';
 
-class TransactionFlowState {
+class TransactionFlowState extends Equatable {
   final ProviderMetadata? selectedProvider;
   final String? phoneNumber;
   final int? amount;
@@ -39,6 +40,16 @@ class TransactionFlowState {
       contactAmounts: contactAmounts ?? this.contactAmounts,
     );
   }
+
+  @override
+  List<Object?> get props => [
+    selectedProvider,
+    phoneNumber,
+    amount,
+    additionalData,
+    selectedContacts,
+    contactAmounts,
+  ];
 }
 
 class TransactionFlowCubit extends Cubit<TransactionFlowState> {
@@ -48,9 +59,9 @@ class TransactionFlowCubit extends Cubit<TransactionFlowState> {
   TransactionFlowCubit({
     required TransactionType transactionType,
     Wallet? senderWallet,
-  })  : _transactionType = transactionType,
-        _senderWallet = senderWallet,
-        super(const TransactionFlowState());
+  }) : _transactionType = transactionType,
+       _senderWallet = senderWallet,
+       super(const TransactionFlowState());
 
   TransactionType get transactionType => _transactionType;
   ProviderMetadata? get selectedProvider => state.selectedProvider;
@@ -120,13 +131,14 @@ class TransactionFlowCubit extends Cubit<TransactionFlowState> {
       newAdditionalData = phoneNumbers.join(',');
     }
 
-    emit(state.copyWith(
-      selectedContacts: updatedContacts,
-      contactAmounts: updatedAmounts,
-      phoneNumber: newPhoneNumber,
-      additionalData: newAdditionalData,
-    ));
-
+    emit(
+      state.copyWith(
+        selectedContacts: updatedContacts,
+        contactAmounts: updatedAmounts,
+        phoneNumber: newPhoneNumber,
+        additionalData: newAdditionalData,
+      ),
+    );
   }
 
   bool allContactsHaveAmounts() {
@@ -156,11 +168,11 @@ class TransactionFlowCubit extends Cubit<TransactionFlowState> {
     return true;
   }
 
-  bool validateAmountLimit(int amountInFcfa) {
-    return amountInFcfa <= MAX_TRANSACTION_AMOUNT_FCFA;
+  bool validateAmountLimit(int amount) {
+    return amount <= MAX_TRANSACTION_AMOUNT_FCFA;
   }
 
-  bool validateBalance(int amountInFcfa) {
+  bool validateBalance(int amount) {
     if (_transactionType != TransactionType.transfer) {
       return true;
     }
@@ -171,7 +183,7 @@ class TransactionFlowCubit extends Cubit<TransactionFlowState> {
 
     final balance = _senderWallet.solde;
 
-    return amountInFcfa <= balance;
+    return amount <= balance;
   }
 
   bool validateMultiTransferBalance() {
@@ -183,17 +195,21 @@ class TransactionFlowCubit extends Cubit<TransactionFlowState> {
       return true;
     }
 
-    int totalAmountInFcfa = 0;
+    int totalAmount = 0;
     for (final contact in state.selectedContacts) {
       final contactAmount = state.contactAmounts[contact.phoneNumber];
       if (contactAmount != null && contactAmount > 0) {
-        totalAmountInFcfa += contactAmount;
+        totalAmount += contactAmount;
       }
     }
 
     final balance = _senderWallet.solde;
 
-    return totalAmountInFcfa <= balance;
+    print(
+      '💰 DEBUG validateMultiTransferBalance: totalAmount=$totalAmount, balance=$balance, contactAmounts=${state.contactAmounts}',
+    );
+
+    return totalAmount <= balance;
   }
 
   String getInsufficientBalanceMessage() {

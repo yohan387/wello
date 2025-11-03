@@ -123,6 +123,9 @@ class BaseTransactionFlowState extends State<BaseTransactionFlow> {
         body: BlocBuilder<TransactionFlowCubit, TransactionFlowState>(
           bloc: _flowCubit,
           builder: (context, state) {
+            print(
+              '🔄 BlocBuilder reconstruit - amount=${state.amount}, phoneNumber=${state.phoneNumber}, selectedContacts=${state.selectedContacts.length}',
+            );
             return Stepper(
               connectorColor: WidgetStatePropertyAll(AppColors.second),
               type: StepperType.vertical,
@@ -134,7 +137,10 @@ class BaseTransactionFlowState extends State<BaseTransactionFlow> {
                   return const SizedBox.shrink();
                 }
 
-                final canContinue = canContinueStep();
+                final canContinue = canContinueStepWithState(state);
+                print(
+                  '🔘 controlsBuilder appelé - step=$_currentStep, canContinue=$canContinue',
+                );
 
                 return Padding(
                   padding: const EdgeInsets.only(top: 16.0),
@@ -229,39 +235,47 @@ class BaseTransactionFlowState extends State<BaseTransactionFlow> {
   }
 
   bool canContinueStep() {
+    return canContinueStepWithState(_flowCubit.state);
+  }
+
+  bool canContinueStepWithState(TransactionFlowState state) {
     switch (_currentStep) {
       case 0:
-        return _flowCubit.selectedProvider != null;
+        return state.selectedProvider != null;
 
       case 1:
-        if (_flowCubit.phoneNumber == null || _flowCubit.phoneNumber!.isEmpty) {
+        if (state.phoneNumber == null || state.phoneNumber!.isEmpty) {
           return false;
         }
 
-        final cleanPhone = _flowCubit.phoneNumber!.replaceAll(
-          RegExp(r'[^\d]'),
-          '',
-        );
+        final cleanPhone = state.phoneNumber!.replaceAll(RegExp(r'[^\d]'), '');
         if (cleanPhone.length != PHONE_NUMBER_LENGTH) {
           return false;
         }
 
-        if (_flowCubit.selectedProvider != null &&
-            _flowCubit.selectedProvider!.phoneNumberPrefixes.isNotEmpty) {
-          if (!_flowCubit.selectedProvider!.isValidPhoneNumber(cleanPhone)) {
+        if (state.selectedProvider != null &&
+            state.selectedProvider!.phoneNumberPrefixes.isNotEmpty) {
+          if (!state.selectedProvider!.isValidPhoneNumber(cleanPhone)) {
             return false;
           }
         }
 
         if (widget.transactionType == TransactionType.transfer &&
-            _flowCubit.selectedContacts.isEmpty) {
+            state.selectedContacts.isEmpty) {
           return false;
         }
 
         return true;
 
       case 2:
+        final isMultiTransfer =
+            widget.transactionType == TransactionType.transfer &&
+            state.selectedContacts.length > 1;
+
         if (isMultiTransfer) {
+          print(
+            '🔍 DEBUG Multi-transfer validation: allContactsHaveAmounts=${_flowCubit.allContactsHaveAmounts()}, validateBalance=${_flowCubit.validateMultiTransferBalance()}',
+          );
           if (!_flowCubit.allContactsHaveAmounts()) {
             return false;
           }
@@ -269,12 +283,18 @@ class BaseTransactionFlowState extends State<BaseTransactionFlow> {
           return _flowCubit.validateMultiTransferBalance();
         }
 
-        if (_flowCubit.amount == null || _flowCubit.amount! <= 0) {
+        print(
+          '🔍 DEBUG Single transfer validation: amount=${state.amount}, amount>0=${state.amount != null && state.amount! > 0}',
+        );
+        if (state.amount == null || state.amount! <= 0) {
           return false;
         }
 
-        return _flowCubit.validateAmountLimit(_flowCubit.amount!) &&
-            _flowCubit.validateBalance(_flowCubit.amount!);
+        print(
+          '🔍 DEBUG Single transfer validation: amount=${state.amount}, validateLimit=${_flowCubit.validateAmountLimit(state.amount!)}, validateBalance=${_flowCubit.validateBalance(state.amount!)}',
+        );
+        return _flowCubit.validateAmountLimit(state.amount!) &&
+            _flowCubit.validateBalance(state.amount!);
 
       default:
         return true;
@@ -498,12 +518,18 @@ class BaseTransactionFlowState extends State<BaseTransactionFlow> {
     } else if (_multiTransferCubit != null) {
       // Fallback si le résultat n'est pas stocké (ne devrait pas arriver)
       final result = _multiTransferCubit!.recipients;
-      final hasAnyFailure = result.any((r) => r.status == TransferStatus.failed);
-      final hasAllSucceeded = result.every((r) => r.status == TransferStatus.success);
+      final hasAnyFailure = result.any(
+        (r) => r.status == TransferStatus.failed,
+      );
+      final hasAllSucceeded = result.every(
+        (r) => r.status == TransferStatus.success,
+      );
 
       final status = hasAllSucceeded
           ? TransactionStatus.succeeded
-          : (hasAnyFailure ? TransactionStatus.failed : TransactionStatus.succeeded);
+          : (hasAnyFailure
+                ? TransactionStatus.failed
+                : TransactionStatus.succeeded);
 
       final multiResult = MultiTransferResult(
         recipients: result,
