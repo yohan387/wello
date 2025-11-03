@@ -6,6 +6,8 @@ import 'package:welloo_sdk/src/features/transactions/domain/entities/transaction
 import 'package:welloo_sdk/src/features/transactions/views/flows/deposit_flow.dart';
 import 'package:welloo_sdk/src/features/transactions/views/flows/transfer_flow.dart';
 import 'package:welloo_sdk/src/features/transactions/views/flows/payment_flow.dart';
+import 'package:welloo_sdk/src/features/transactions/views/pages/transaction_status_check_page.dart';
+import 'package:welloo_sdk/src/features/providers/services/wave_provider_service.dart';
 
 import 'package:welloo_sdk/src/shared/entities/client.dart';
 import 'package:welloo_sdk/src/shared/entities/wallet.dart';
@@ -174,5 +176,25 @@ class WellooSdk {
         return result ?? TransactionResult.canceled();
       },
     );
+  }
+
+  Future<TransactionResult> checkTransactionStatus({
+    required BuildContext context,
+    required String transactionId,
+  }) async {
+    if (!context.mounted) {
+      return TransactionResult.failed("Context not mounted");
+    }
+
+    final result = await Navigator.of(context).push<TransactionResult>(
+      MaterialPageRoute(
+        builder: (_) => TransactionStatusCheckPage(
+          transactionId: transactionId,
+          waveService: sl<WaveProviderService>(),
+        ),
+      ),
+    );
+
+    return result ?? TransactionResult.canceled();
   }
 }

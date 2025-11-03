@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:welloo_sdk/src/features/transactions/presentation/cubit/transaction_processing/transaction_processing_cubit.dart';
+import 'package:welloo_sdk/src/features/transactions/domain/entities/transaction_result.dart';
 import 'package:welloo_sdk/src/shared/constants/constants.dart';
 
 class ProcessingStep extends StatelessWidget {
@@ -35,6 +36,50 @@ class ProcessingStep extends StatelessWidget {
 
         if (state is ProcessingSuccess) {
           final result = state.result;
+
+          if (result.status == TransactionStatus.inProgress) {
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                const Icon(Icons.hourglass_empty, color: Colors.orange, size: 64),
+                const SizedBox(height: 16),
+                const Text(
+                  textAlign: TextAlign.center,
+                  'Transaction en cours',
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  'Transaction ID: ${result.transactionId}',
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(fontSize: 12, color: Colors.grey),
+                ),
+                const SizedBox(height: 16),
+                const Text(
+                  'Finalisez le paiement dans l\'application Wave',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(fontSize: 14),
+                ),
+                const SizedBox(height: 8),
+                const Text(
+                  'Une fois terminé, revenez à cette application pour vérifier le statut',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(fontSize: 12, color: Colors.grey),
+                ),
+                const SizedBox(height: 24),
+                ElevatedButton(
+                  onPressed: () => onComplete?.call(),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.mainVariant2,
+                    foregroundColor: Colors.white,
+                    minimumSize: const Size(200, 50),
+                  ),
+                  child: const Text('Terminer'),
+                ),
+              ],
+            );
+          }
+
           return Column(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [

@@ -49,15 +49,13 @@ class ProcessWaveDepositUseCase {
         );
       }
 
-      await Future.delayed(const Duration(seconds: 2));
-
-      final finalResult = await _waveService.checkDepositStatusWithPolling(
-        initialResult.transactionId,
-        maxRetries: 30,
-        retryDelay: const Duration(seconds: 2),
+      return Right(
+        TransactionResult(
+          status: TransactionStatus.inProgress,
+          transactionId: initialResult.transactionId,
+          timestamp: DateTime.now(),
+        ),
       );
-
-      return Right(finalResult);
     } on ServerException catch (e) {
       return Left(ServerFailure(e.message));
     } on AuthenticationException catch (e) {

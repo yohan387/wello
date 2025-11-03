@@ -36,6 +36,7 @@ class _DemoWelloState extends State<DemoWello> {
       "eyJhbGciOiJIUzUxMiIsInR5cCIgOiAiSldUIiwia2lkIiA6ICI1NzEwYzYwOC1jMmNiLTRhZDctYjU2Yi1kYmQ2NDMyZmJmOTMifQ.eyJleHAiOjE3OTM2MzM4ODcsImlhdCI6MTc2MjA5Nzg4NywianRpIjoiYjA0MjZiOGUtMmM0NC00OTA4LTgwMzEtZmI1OGFkYTFjYmI2IiwiaXNzIjoiaHR0cHM6Ly9hdXRoLWRldi5maW5hcGF5Lm5ldC9yZWFsbXMvZmluYXBheSIsImF1ZCI6Imh0dHBzOi8vYXV0aC1kZXYuZmluYXBheS5uZXQvcmVhbG1zL2ZpbmFwYXkiLCJzdWIiOiIxNmNiNjMwYy0yY2M2LTQxYzAtOGRkMy00OTBhMGQxZDgxNjUiLCJ0eXAiOiJSZWZyZXNoIiwiYXpwIjoiZmluYXBheS1hcGkiLCJzaWQiOiIyNmVlN2ZhMi05NmFhLTQ5ODAtOWEwYy1iMjY1M2U4NGY1ZWUiLCJzY29wZSI6Im9wZW5pZCB3ZWItb3JpZ2lucyBwcm9maWxlIGFjciBlbWFpbCByb2xlcyBiYXNpYyJ9.6P_EU-lfVj9NCpYXUxPipDrs3j4qE3j1Q85hEGrhqAfzmyCILVCPYDaUj7ws_sJLaWhD7xX_OLcc00QqAOQLOw";
   bool _isRegistered = false;
   Wallet? _wallet;
+  String? _pendingTransactionId;
 
   @override
   void initState() {
@@ -93,14 +94,62 @@ class _DemoWelloState extends State<DemoWello> {
       final result = await _sdk.initDeposit(context: context);
 
       if (!mounted) return;
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text('Deposit: ${result.status}')));
+
+      if (result.status.name == 'inProgress') {
+        setState(() {
+          _pendingTransactionId = result.transactionId;
+        });
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              'Transaction en cours (ID: ${result.transactionId}). Finalisez dans Wave puis vérifiez le statut.',
+            ),
+            duration: const Duration(seconds: 5),
+          ),
+        );
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Deposit: ${result.status}')),
+        );
+      }
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(
         context,
       ).showSnackBar(SnackBar(content: Text('Error: $e')));
+    }
+  }
+
+  Future<void> _handleCheckStatus() async {
+    if (_pendingTransactionId == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Aucune transaction en cours')),
+      );
+      return;
+    }
+
+    try {
+      final result = await _sdk.checkTransactionStatus(
+        context: context,
+        transactionId: _pendingTransactionId!,
+      );
+
+      if (!mounted) return;
+
+      if (result.status.name == 'succeeded') {
+        setState(() {
+          _pendingTransactionId = null;
+        });
+      }
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Statut: ${result.status.name}')),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Error: $e')),
+      );
     }
   }
 
@@ -207,6 +256,24 @@ class _DemoWelloState extends State<DemoWello> {
                   ),
                 ),
                 const SizedBox(height: 12),
+                if (_pendingTransactionId != null) ...[
+                  ElevatedButton.icon(
+                    onPressed: _handleCheckStatus,
+                    icon: const Icon(Icons.search),
+                    label: const Text("Vérifier statut"),
+                    style: ElevatedButton.styleFrom(
+                      minimumSize: const Size(200, 50),
+                      backgroundColor: Colors.orange,
+                      foregroundColor: Colors.white,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    'TX ID: $_pendingTransactionId',
+                    style: const TextStyle(fontSize: 10, color: Colors.grey),
+                  ),
+                  const SizedBox(height: 12),
+                ],
                 ElevatedButton.icon(
                   onPressed: _handleTransfer,
                   icon: const Icon(Icons.send),
