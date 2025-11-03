@@ -6,7 +6,7 @@ import 'package:welloo_sdk/src/shared/entities/client.dart';
 import 'package:welloo_sdk/src/shared/entities/wallet.dart';
 import 'package:welloo_sdk/src/shared/errors/app_failures.dart';
 import 'package:welloo_sdk/src/shared/network/network_info.dart';
-import 'package:welloo_sdk/src/shared/repository/base_repository_mixin.dart';
+import 'package:welloo_sdk/src/shared/repo/base_repository_mixin.dart';
 import 'package:welloo_sdk/src/features/authentication/domain/repositories/auth_repository.dart';
 
 /// Implémentation du repository Authentication
@@ -25,9 +25,9 @@ class AuthRepositoryImpl with BaseRepositoryMixin implements AuthRepository {
     required IAuthenticationDataSource remoteDataSource,
     required IAuthTokenService tokenService,
     required this.networkInfo,
-  })  : _clientStorage = clientStorage,
-        _remoteDataSource = remoteDataSource,
-        _tokenService = tokenService;
+  }) : _clientStorage = clientStorage,
+       _remoteDataSource = remoteDataSource,
+       _tokenService = tokenService;
 
   @override
   ResultFuture<Client> registerClient({
@@ -35,7 +35,6 @@ class AuthRepositoryImpl with BaseRepositoryMixin implements AuthRepository {
     required String refreshToken,
   }) {
     return executeWithConnectionCheck(() async {
-
       try {
         final client = await _remoteDataSource.getUserInfo(accessToken);
         await _tokenService.saveTokens(accessToken, refreshToken);
@@ -90,7 +89,6 @@ class AuthRepositoryImpl with BaseRepositoryMixin implements AuthRepository {
     try {
       await _tokenService.clearTokens();
       await _clientStorage.clear();
-    } catch (e) {
-    }
+    } catch (e) {}
   }
 }

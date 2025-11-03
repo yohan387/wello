@@ -4,11 +4,13 @@ import 'package:welloo_sdk/src/features/contacts/data/models/contact_model.dart'
 import 'package:welloo_sdk/src/features/contacts/domain/repo/contact_repository.dart';
 import 'package:welloo_sdk/src/features/contacts/domain/entities/contact.dart';
 import 'package:welloo_sdk/src/shared/network/network_info.dart';
-import 'package:welloo_sdk/src/shared/repository/base_repository_mixin.dart';
+import 'package:welloo_sdk/src/shared/repo/base_repository_mixin.dart';
 import 'package:welloo_sdk/src/shared/typedefs/result_types.dart';
 
 /// Implementation of ContactRepository
-class ContactRepositoryImpl with BaseRepositoryMixin implements ContactRepository {
+class ContactRepositoryImpl
+    with BaseRepositoryMixin
+    implements ContactRepository {
   final ContactLocalDataSource _localDataSource;
   final ContactRemoteDataSource _remoteDataSource;
 
@@ -81,24 +83,21 @@ class ContactRepositoryImpl with BaseRepositoryMixin implements ContactRepositor
     return executeWithFailureHandling(() async {
       final cachedContacts = await getCachedContacts();
 
-      return cachedContacts.fold(
-        (failure) => <Contact>[],
-        (contacts) {
-          if (query.isEmpty) {
-            return contacts;
-          }
+      return cachedContacts.fold((failure) => <Contact>[], (contacts) {
+        if (query.isEmpty) {
+          return contacts;
+        }
 
-          final lowerQuery = query.toLowerCase();
+        final lowerQuery = query.toLowerCase();
 
-          return contacts.where((contact) {
-            final displayName = contact.displayName.toLowerCase();
-            final phoneNumber = contact.phoneNumber.toLowerCase();
+        return contacts.where((contact) {
+          final displayName = contact.displayName.toLowerCase();
+          final phoneNumber = contact.phoneNumber.toLowerCase();
 
-            return displayName.contains(lowerQuery) ||
-                phoneNumber.contains(lowerQuery);
-          }).toList();
-        },
-      );
+          return displayName.contains(lowerQuery) ||
+              phoneNumber.contains(lowerQuery);
+        }).toList();
+      });
     });
   }
 }

@@ -3,11 +3,11 @@ import 'package:get_it/get_it.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:welloo_sdk/src/features/authentication/data/auth_token_service.dart';
-import 'package:welloo_sdk/src/features/authentication/di/authentication_injection.dart';
-import 'package:welloo_sdk/src/features/contacts/di/contacts_injection.dart';
-import 'package:welloo_sdk/src/features/providers/di/providers_injection.dart';
-import 'package:welloo_sdk/src/features/transactions/di/transactions_injection.dart';
-import 'package:welloo_sdk/src/features/wallet/di/wallet_injection.dart';
+import 'package:welloo_sdk/src/shared/di/authentication_injection.dart';
+import 'package:welloo_sdk/src/shared/di/contacts_injection.dart';
+import 'package:welloo_sdk/src/shared/di/providers_injection.dart';
+import 'package:welloo_sdk/src/shared/di/transactions_injection.dart';
+import 'package:welloo_sdk/src/shared/di/wallet_injection.dart';
 import 'package:welloo_sdk/src/shared/config/sdk_config.dart';
 import 'package:welloo_sdk/src/shared/data/i_auth_token_service.dart';
 import 'package:welloo_sdk/src/shared/network/api_client.dart';
@@ -46,9 +46,7 @@ class Dependencies {
       ..registerSingleton<http.Client>(httpClient)
       ..registerSingleton<SharedPreferences>(prefs);
 
-    sl.registerLazySingleton<INetworkInfo>(
-      () => NetworkInfo(Connectivity()),
-    );
+    sl.registerLazySingleton<INetworkInfo>(() => NetworkInfo(Connectivity()));
 
     sl.registerLazySingleton<IAuthTokenService>(
       () => AuthTokenService(
