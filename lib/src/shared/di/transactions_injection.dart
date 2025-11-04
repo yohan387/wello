@@ -38,6 +38,7 @@ class TransactionsInjection {
       () => DepositCubit(
         processTransactionUseCase: sl<ProcessTransactionUseCase>(),
         processWaveDepositUseCase: sl<ProcessWaveDepositUseCase>(),
+        checkWaveDepositStatusUseCase: sl<CheckWaveDepositStatusUseCase>(),
       ),
     );
 
