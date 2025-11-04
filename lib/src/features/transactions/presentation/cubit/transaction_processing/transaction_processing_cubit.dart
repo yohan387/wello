@@ -19,9 +19,8 @@ class TransactionProcessingCubit extends Cubit<TransactionProcessingState> {
     final provider = _providerRepo.findProviderFor(request);
 
     if (provider == null) {
-      throw Exception(
-        'No provider found to handle ${request.runtimeType} for ${request.providerCode}',
-      );
+      emit(const ProcessingError('Service momentanément indisponible'));
+      return;
     }
 
     final result = await provider.process(request);

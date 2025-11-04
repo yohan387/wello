@@ -35,7 +35,7 @@ class ContactsCubit extends Cubit<ContactsState> {
 
     permissionResult.fold(
       (failure) {
-        emit(ContactsError('Failed to check permission: ${failure.userMessage}'));
+        emit(const ContactsError('Impossible d\'accéder aux contacts'));
       },
       (hasPermission) async {
         if (!hasPermission) {
@@ -56,7 +56,7 @@ class ContactsCubit extends Cubit<ContactsState> {
 
     requestResult.fold(
       (failure) {
-        emit(ContactsError('Failed to request permission: ${failure.userMessage}'));
+        emit(const ContactsError('Impossible d\'accéder aux contacts'));
       },
       (granted) async {
         if (granted) {
@@ -81,7 +81,7 @@ class ContactsCubit extends Cubit<ContactsState> {
 
     contactsResult.fold(
       (failure) {
-        emit(ContactsError('Failed to load contacts: ${failure.userMessage}'));
+        emit(const ContactsError('Impossible de charger les contacts'));
       },
       (contacts) {
         _allContacts = contacts;

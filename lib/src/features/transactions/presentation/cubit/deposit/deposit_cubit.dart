@@ -14,9 +14,8 @@ class DepositCubit extends TransactionProcessingCubit {
   @override
   Future<void> process(TransactionRequest request) async {
     if (request is! DepositRequest) {
-      throw ArgumentError(
-        'DepositCubit can only process DepositRequest, got ${request.runtimeType}',
-      );
+      emit(const ProcessingError('Type de transaction non supporté'));
+      return;
     }
 
     if (request.providerCode == ProvidersCode.wave) {
@@ -35,7 +34,6 @@ class DepositCubit extends TransactionProcessingCubit {
     result.fold(
       (failure) {
         emit(ProcessingError(failure.userMessage));
-        throw Exception(failure.userMessage);
       },
       (transactionResult) {
         emit(ProcessingSuccess(transactionResult));

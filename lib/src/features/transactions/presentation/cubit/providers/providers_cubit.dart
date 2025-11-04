@@ -31,12 +31,12 @@ class ProvidersCubit extends Cubit<ProvidersState> {
       final providers = _providerRepo.getProvidersFor(_transactionType);
 
       if (providers.isEmpty) {
-        emit(ProvidersError('No providers available for ${_transactionType.label}'));
+        emit(const ProvidersError('Aucun moyen de paiement disponible'));
       } else {
         emit(ProvidersLoaded(providers));
       }
     } catch (e) {
-      emit(ProvidersError('Failed to load providers: ${e.toString()}'));
+      emit(const ProvidersError('Impossible de charger les moyens de paiement'));
     }
   }
 
@@ -50,12 +50,12 @@ class ProvidersCubit extends Cubit<ProvidersState> {
       final providers = _providerRepo.getProvidersFor(_transactionType);
 
       if (providers.isEmpty) {
-        emit(ProvidersError('No providers available for ${_transactionType.label}'));
+        emit(const ProvidersError('Aucun moyen de paiement disponible'));
       } else {
         emit(ProvidersLoaded(providers));
       }
     } catch (e) {
-      emit(ProvidersError('Failed to refresh providers: ${e.toString()}'));
+      emit(const ProvidersError('Impossible de charger les moyens de paiement'));
     }
   }
 }

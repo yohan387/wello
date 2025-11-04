@@ -12,30 +12,34 @@ part 'multi_transfer_state.dart';
 ///
 /// Traite plusieurs transferts en parallèle et suit l'état de chacun
 class MultiTransferCubit extends Cubit<MultiTransferState> {
-  final List<TransferRecipient> _recipients;
   final IProviderService _providerService;
-  final String _senderPhoneNumber;
-  final String _providerCode;
 
-  List<TransferRecipient> get recipients => _recipients;
+  List<TransferRecipient> get recipients => state.recipients;
+  String get senderPhoneNumber => state.senderPhoneNumber;
+  String get providerCode => state.providerCode;
 
   MultiTransferCubit({
     required List<TransferRecipient> recipients,
     required IProviderService providerService,
     required String senderPhoneNumber,
     required String providerCode,
-  })  : _recipients = recipients,
-        _providerService = providerService,
-        _senderPhoneNumber = senderPhoneNumber,
-        _providerCode = providerCode,
-        super(MultiTransferInitial());
+  })  : _providerService = providerService,
+        super(MultiTransferInitial(
+          recipients: recipients,
+          senderPhoneNumber: senderPhoneNumber,
+          providerCode: providerCode,
+        ));
 
   /// Traite tous les transferts en parallèle
   Future<void> processAllTransfers() async {
 
-    emit(MultiTransferProcessing(List.from(_recipients)));
+    emit(MultiTransferProcessing(
+      recipients: List.from(state.recipients),
+      senderPhoneNumber: state.senderPhoneNumber,
+      providerCode: state.providerCode,
+    ));
 
-    final recipientsSnapshot = List<TransferRecipient>.from(_recipients);
+    final recipientsSnapshot = List<TransferRecipient>.from(state.recipients);
 
     await Future.wait(
       recipientsSnapshot.map((recipient) => _processSingleTransfer(recipient)),
@@ -43,13 +47,22 @@ class MultiTransferCubit extends Cubit<MultiTransferState> {
     );
 
     final result = _buildResult();
-    emit(MultiTransferCompleted(result));
+    emit(MultiTransferCompleted(
+      recipients: state.recipients,
+      senderPhoneNumber: state.senderPhoneNumber,
+      providerCode: state.providerCode,
+      result: result,
+    ));
   }
 
   /// Traite un transfert individuel
   Future<void> _processSingleTransfer(TransferRecipient recipient) async {
     if (recipient.status == TransferStatus.success) {
-      emit(MultiTransferProcessing(List.from(_recipients)));
+      emit(MultiTransferProcessing(
+        recipients: List.from(state.recipients),
+        senderPhoneNumber: state.senderPhoneNumber,
+        providerCode: state.providerCode,
+      ));
       return;
     }
 
@@ -57,9 +70,9 @@ class MultiTransferCubit extends Cubit<MultiTransferState> {
 
     try {
       final request = TransferRequest(
-        providerCode: _providerCode,
+        providerCode: state.providerCode,
         amount: recipient.amount,
-        senderPhoneNumber: _senderPhoneNumber,
+        senderPhoneNumber: state.senderPhoneNumber,
         recipientPhoneNumber: recipient.phoneNumber,
         idempotencyKey:
             'retry-${DateTime.now().millisecondsSinceEpoch}-${recipient.phoneNumber}',
@@ -92,12 +105,17 @@ class MultiTransferCubit extends Cubit<MultiTransferState> {
     TransferRecipient recipient,
     TransferStatus status,
   ) {
-    final index = _recipients.indexWhere(
+    final updatedRecipients = List<TransferRecipient>.from(state.recipients);
+    final index = updatedRecipients.indexWhere(
       (r) => r.phoneNumber == recipient.phoneNumber,
     );
     if (index != -1) {
-      _recipients[index] = recipient.copyWith(status: status);
-      emit(MultiTransferProcessing(List.from(_recipients)));
+      updatedRecipients[index] = recipient.copyWith(status: status);
+      emit(MultiTransferProcessing(
+        recipients: updatedRecipients,
+        senderPhoneNumber: state.senderPhoneNumber,
+        providerCode: state.providerCode,
+      ));
     }
   }
 
@@ -106,15 +124,20 @@ class MultiTransferCubit extends Cubit<MultiTransferState> {
     TransferRecipient recipient,
     String transactionId,
   ) {
-    final index = _recipients.indexWhere(
+    final updatedRecipients = List<TransferRecipient>.from(state.recipients);
+    final index = updatedRecipients.indexWhere(
       (r) => r.phoneNumber == recipient.phoneNumber,
     );
     if (index != -1) {
-      _recipients[index] = recipient.copyWith(
+      updatedRecipients[index] = recipient.copyWith(
         status: TransferStatus.success,
         transactionId: transactionId,
       );
-      emit(MultiTransferProcessing(List.from(_recipients)));
+      emit(MultiTransferProcessing(
+        recipients: updatedRecipients,
+        senderPhoneNumber: state.senderPhoneNumber,
+        providerCode: state.providerCode,
+      ));
     }
   }
 
@@ -123,27 +146,33 @@ class MultiTransferCubit extends Cubit<MultiTransferState> {
     TransferRecipient recipient,
     String errorMessage,
   ) {
-    final index = _recipients.indexWhere(
+    final updatedRecipients = List<TransferRecipient>.from(state.recipients);
+    final index = updatedRecipients.indexWhere(
       (r) => r.phoneNumber == recipient.phoneNumber,
     );
     if (index != -1) {
-      _recipients[index] = recipient.copyWith(
+      updatedRecipients[index] = recipient.copyWith(
         status: TransferStatus.failed,
         errorMessage: errorMessage,
       );
-      emit(MultiTransferProcessing(List.from(_recipients)));
+      emit(MultiTransferProcessing(
+        recipients: updatedRecipients,
+        senderPhoneNumber: state.senderPhoneNumber,
+        providerCode: state.providerCode,
+      ));
     }
   }
 
   /// Construit le résultat final
   MultiTransferResult _buildResult() {
-    final hasAllSucceeded = _recipients.every(
+    final recipients = state.recipients;
+    final hasAllSucceeded = recipients.every(
       (r) => r.status == TransferStatus.success,
     );
-    final hasAllFailed = _recipients.every(
+    final hasAllFailed = recipients.every(
       (r) => r.status == TransferStatus.failed,
     );
-    final hasAnyFailure = _recipients.any(
+    final hasAnyFailure = recipients.any(
       (r) => r.status == TransferStatus.failed,
     );
 
@@ -158,15 +187,15 @@ class MultiTransferCubit extends Cubit<MultiTransferState> {
     } else if (hasAnyFailure) {
       // Cas partiel : certains ont réussi, d'autres ont échoué
       overallStatus = TransactionStatus.failed;
-      final failedCount = _recipients.where((r) => r.status == TransferStatus.failed).length;
-      final successCount = _recipients.where((r) => r.status == TransferStatus.success).length;
-      errorMessage = '$failedCount transfert(s) échoué(s) sur ${_recipients.length} ($successCount réussi(s))';
+      final failedCount = recipients.where((r) => r.status == TransferStatus.failed).length;
+      final successCount = recipients.where((r) => r.status == TransferStatus.success).length;
+      errorMessage = '$failedCount transfert(s) échoué(s) sur ${recipients.length} ($successCount réussi(s))';
     } else {
       overallStatus = TransactionStatus.succeeded;
     }
 
     return MultiTransferResult(
-      recipients: List.from(_recipients),
+      recipients: List.from(recipients),
       status: overallStatus,
       errorMessage: errorMessage,
     );
