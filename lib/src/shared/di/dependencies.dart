@@ -1,0 +1,96 @@
+import 'package:connectivity_plus/connectivity_plus.dart';
+import 'package:get_it/get_it.dart';
+import 'package:http/http.dart' as http;
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:welloo_sdk/src/features/authentication/data/auth_token_service.dart';
+import 'package:welloo_sdk/src/shared/di/authentication_injection.dart';
+import 'package:welloo_sdk/src/shared/di/contacts_injection.dart';
+import 'package:welloo_sdk/src/shared/di/providers_injection.dart';
+import 'package:welloo_sdk/src/shared/di/transactions_injection.dart';
+import 'package:welloo_sdk/src/shared/di/wallet_injection.dart';
+import 'package:welloo_sdk/src/shared/config/sdk_config.dart';
+import 'package:welloo_sdk/src/shared/data/i_auth_token_service.dart';
+import 'package:welloo_sdk/src/shared/network/api_client.dart';
+import 'package:welloo_sdk/src/shared/network/mock/mock_api_client.dart';
+import 'package:welloo_sdk/src/shared/network/mock/mock_api_client_adapter.dart';
+import 'package:welloo_sdk/src/shared/network/network_info.dart';
+
+/// Global service locator instance
+final sl = GetIt.instance;
+
+/// Main Dependency Injection container
+/// Coordinates feature-specific dependency injection modules
+class Dependencies {
+  /// Initialize all application dependencies
+  ///
+  /// This method:
+  /// 1. Registers core infrastructure dependencies (HTTP client, storage, connectivity)
+  /// 2. Delegates feature-specific dependencies to their respective injection modules
+  ///
+  /// [mockMode] If true, all API calls and data sources are mocked
+  static Future<void> init({bool mockMode = false}) async {
+    SdkConfig.mockMode = mockMode;
+
+    await _initCore();
+
+    _initFeatures();
+  }
+
+  /// Initialize core infrastructure dependencies
+  static Future<void> _initCore() async {
+    final prefs = await SharedPreferences.getInstance();
+    final httpClient = http.Client();
+
+    sl
+      ..registerSingleton<http.Client>(httpClient)
+      ..registerSingleton<SharedPreferences>(prefs);
+
+    sl.registerLazySingleton<INetworkInfo>(() => NetworkInfo(Connectivity()));
+
+    sl.registerLazySingleton<IAuthTokenService>(
+      () => AuthTokenService(
+        prefs: sl<SharedPreferences>(),
+        httpClient: sl<http.Client>(),
+      ),
+    );
+
+    if (SdkConfig.mockMode) {
+      sl.registerLazySingleton<ApiClient>(
+        () => MockApiClientAdapter(
+          mockClient: MockApiClient(
+            failureRate: 0.2,
+            minDelaySeconds: 1,
+            maxDelaySeconds: 3,
+          ),
+          httpClient: sl<http.Client>(),
+        ),
+      );
+    } else {
+      sl.registerLazySingleton<ApiClient>(
+        () => ApiClient(
+          httpClient: sl<http.Client>(),
+          tokenService: sl<IAuthTokenService>(),
+        ),
+      );
+    }
+  }
+
+  /// Initialize all feature-specific dependencies
+  static void _initFeatures() {
+    AuthenticationInjection.init(sl);
+    WalletInjection.init(sl);
+    ContactsInjection.init(sl);
+    ProvidersInjection.init(sl);
+    TransactionsInjection.init(sl);
+  }
+
+  /// Dispose resources and reset service locator
+  static Future<void> dispose() async {
+    final httpClient = sl<http.Client>();
+    httpClient.close();
+
+    await sl.reset();
+
+    SdkConfig.reset();
+  }
+}
