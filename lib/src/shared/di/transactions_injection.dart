@@ -1,5 +1,6 @@
 import 'package:get_it/get_it.dart';
 import 'package:welloo_sdk/src/features/transactions/domain/usecases/process_wave_deposit_usecase.dart';
+import 'package:welloo_sdk/src/features/transactions/domain/usecases/check_wave_deposit_status_usecase.dart';
 import 'package:welloo_sdk/src/features/transactions/domain/usecases/process_transaction_usecase.dart';
 import 'package:welloo_sdk/src/features/transactions/presentation/cubit/providers/providers_cubit.dart';
 import 'package:welloo_sdk/src/features/transactions/presentation/cubit/transaction_flow/transaction_flow_cubit.dart';
@@ -9,7 +10,7 @@ import 'package:welloo_sdk/src/features/providers/services/wave_provider_service
 import 'package:welloo_sdk/src/shared/repo/provider_repo.dart';
 import 'package:welloo_sdk/src/features/transactions/domain/entities/transaction_type.dart';
 import 'package:welloo_sdk/src/shared/entities/wallet.dart';
-import 'package:welloo_sdk/src/shared/network/network_info.dart';
+import 'package:welloo_sdk/src/shared/config/polling_config.dart';
 
 class TransactionsInjection {
   static void init(GetIt sl) {
@@ -44,13 +45,20 @@ class TransactionsInjection {
     sl.registerLazySingleton<ProcessTransactionUseCase>(
       () => ProcessTransactionUseCase(
         providerRepo: sl<ProviderRepository>(),
-        networkInfo: sl<INetworkInfo>(),
+        pollingConfig: PollingConfig.welloConfig, // Config par défaut pour Wello
       ),
     );
 
     sl.registerLazySingleton<ProcessWaveDepositUseCase>(
       () => ProcessWaveDepositUseCase(
         waveService: sl<WaveProviderService>(),
+      ),
+    );
+
+    sl.registerLazySingleton<CheckWaveDepositStatusUseCase>(
+      () => CheckWaveDepositStatusUseCase(
+        waveService: sl<WaveProviderService>(),
+        pollingConfig: PollingConfig.waveConfig,
       ),
     );
   }

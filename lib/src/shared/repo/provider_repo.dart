@@ -193,6 +193,10 @@ class _ProviderServiceWrapper implements IProviderService {
   Future<bool> cancel(String transactionId) => _service.cancel(transactionId);
 
   @override
+  Future<TransactionResult> checkTransactionStatus(String transactionId) =>
+      _service.checkTransactionStatus(transactionId);
+
+  @override
   Future<TransactionResult> checkDepositStatus(String transactionId) =>
       _service.checkDepositStatus(transactionId);
 }

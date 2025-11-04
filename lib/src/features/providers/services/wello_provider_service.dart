@@ -74,6 +74,34 @@ class WelloProviderService extends BaseProviderService {
     );
   }
 
+  @override
+  Future<TransactionResult> checkTransactionStatus(String transactionId) async {
+    final response = await _apiClient.get(
+      url: '$_baseUrl/transfert/status/$transactionId',
+      headers: {},
+      context: 'Wello check transaction status',
+      authenticated: true,
+    );
+
+    final statusStr = response.get<String>('statut_transaction');
+
+    if (statusStr == null) {
+      throw ServerException(
+        message: 'Impossible de vérifier le statut',
+        error: 'Pas de statut dans la réponse API',
+        context: 'checkTransactionStatus dans WelloProviderService',
+      );
+    }
+
+    final status = _mapStatusToEnum(statusStr);
+
+    return TransactionResult(
+      transactionId: transactionId,
+      status: status,
+      timestamp: DateTime.now(),
+    );
+  }
+
   /// Maps API status string to TransactionStatus enum
   TransactionStatus _mapStatusToEnum(String? statusStr) {
     switch (statusStr?.toLowerCase()) {

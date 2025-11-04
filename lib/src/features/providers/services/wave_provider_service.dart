@@ -113,11 +113,11 @@ class WaveProviderService extends BaseProviderService {
   }
 
   @override
-  Future<TransactionResult> checkDepositStatus(String transactionId) async {
+  Future<TransactionResult> checkTransactionStatus(String transactionId) async {
     final response = await _apiClient.get(
       url: '$_baseUrl/transaction/detail/$transactionId',
       headers: {},
-      context: 'Wave check deposit status',
+      context: 'Wave check transaction status',
       authenticated: true,
     );
 
@@ -128,7 +128,7 @@ class WaveProviderService extends BaseProviderService {
         message: 'Serveur indisponible',
         error:
             'La réponse de l\'API Wave ne contient pas le statut de la transaction',
-        context: 'checkDepositStatus dans WaveProviderService',
+        context: 'checkTransactionStatus dans WaveProviderService',
       );
     }
 
@@ -139,6 +139,12 @@ class WaveProviderService extends BaseProviderService {
       status: status,
       timestamp: DateTime.now(),
     );
+  }
+
+  @override
+  @Deprecated('Use checkTransactionStatus instead')
+  Future<TransactionResult> checkDepositStatus(String transactionId) async {
+    return checkTransactionStatus(transactionId);
   }
 
   Future<TransactionResult> checkDepositStatusWithPolling(

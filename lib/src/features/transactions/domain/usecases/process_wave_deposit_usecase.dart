@@ -7,6 +7,11 @@ import 'package:welloo_sdk/src/shared/errors/app_exceptions.dart';
 import 'package:welloo_sdk/src/shared/errors/app_failures.dart';
 import 'package:welloo_sdk/src/shared/typedefs/result_types.dart';
 
+/// Use case pour initier un dépôt Wave
+///
+/// 1. Initie le dépôt et obtient l'URL de paiement
+/// 2. Lance l'application Wave pour que l'utilisateur paie
+/// 3. Retourne inProgress (le polling se fera avec CheckWaveDepositStatusUseCase)
 class ProcessWaveDepositUseCase {
   final WaveProviderService _waveService;
 

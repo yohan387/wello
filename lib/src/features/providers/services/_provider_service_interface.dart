@@ -18,7 +18,12 @@ abstract interface class IProviderService {
   /// Cancel a transaction by ID
   Future<bool> cancel(String transactionId);
 
+  /// Check the status of a transaction (deposit, transfer, payment)
+  Future<TransactionResult> checkTransactionStatus(String transactionId);
+
   /// Check the status of a deposit transaction
+  /// @deprecated Use checkTransactionStatus instead
+  @Deprecated('Use checkTransactionStatus instead')
   Future<TransactionResult> checkDepositStatus(String transactionId);
 }
 
@@ -74,10 +79,16 @@ abstract class BaseProviderService implements IProviderService {
   }
 
   @override
-  Future<TransactionResult> checkDepositStatus(String transactionId) async {
+  Future<TransactionResult> checkTransactionStatus(String transactionId) async {
     throw UnimplementedError(
-      'Deposit status check not supported by ${metadata.displayName}',
+      'Transaction status check not supported by ${metadata.displayName}',
     );
+  }
+
+  @override
+  @Deprecated('Use checkTransactionStatus instead')
+  Future<TransactionResult> checkDepositStatus(String transactionId) async {
+    return checkTransactionStatus(transactionId);
   }
 
   @override
