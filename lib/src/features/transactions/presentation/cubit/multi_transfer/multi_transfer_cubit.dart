@@ -1,3 +1,5 @@
+import 'dart:developer';
+
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
 import 'package:welloo_sdk/src/features/transactions/domain/entities/transfer_recipient.dart';
@@ -23,21 +25,27 @@ class MultiTransferCubit extends Cubit<MultiTransferState> {
     required IProviderService providerService,
     required String senderPhoneNumber,
     required String providerCode,
-  })  : _providerService = providerService,
-        super(MultiTransferInitial(
-          recipients: recipients,
-          senderPhoneNumber: senderPhoneNumber,
-          providerCode: providerCode,
-        ));
+  }) : _providerService = providerService,
+       super(
+         MultiTransferInitial(
+           recipients: recipients,
+           senderPhoneNumber: senderPhoneNumber,
+           providerCode: providerCode,
+         ),
+       );
 
   /// Traite tous les transferts en parallèle
   Future<void> processAllTransfers() async {
-
-    emit(MultiTransferProcessing(
-      recipients: List.from(state.recipients),
-      senderPhoneNumber: state.senderPhoneNumber,
-      providerCode: state.providerCode,
-    ));
+    log(
+      '🔍 DEBUG MultiTransfer - Début du traitement de ${state.recipients.length} transferts',
+    );
+    emit(
+      MultiTransferProcessing(
+        recipients: List.from(state.recipients),
+        senderPhoneNumber: state.senderPhoneNumber,
+        providerCode: state.providerCode,
+      ),
+    );
 
     final recipientsSnapshot = List<TransferRecipient>.from(state.recipients);
 
@@ -47,22 +55,26 @@ class MultiTransferCubit extends Cubit<MultiTransferState> {
     );
 
     final result = _buildResult();
-    emit(MultiTransferCompleted(
-      recipients: state.recipients,
-      senderPhoneNumber: state.senderPhoneNumber,
-      providerCode: state.providerCode,
-      result: result,
-    ));
+    emit(
+      MultiTransferCompleted(
+        recipients: state.recipients,
+        senderPhoneNumber: state.senderPhoneNumber,
+        providerCode: state.providerCode,
+        result: result,
+      ),
+    );
   }
 
   /// Traite un transfert individuel
   Future<void> _processSingleTransfer(TransferRecipient recipient) async {
     if (recipient.status == TransferStatus.success) {
-      emit(MultiTransferProcessing(
-        recipients: List.from(state.recipients),
-        senderPhoneNumber: state.senderPhoneNumber,
-        providerCode: state.providerCode,
-      ));
+      emit(
+        MultiTransferProcessing(
+          recipients: List.from(state.recipients),
+          senderPhoneNumber: state.senderPhoneNumber,
+          providerCode: state.providerCode,
+        ),
+      );
       return;
     }
 
@@ -111,11 +123,13 @@ class MultiTransferCubit extends Cubit<MultiTransferState> {
     );
     if (index != -1) {
       updatedRecipients[index] = recipient.copyWith(status: status);
-      emit(MultiTransferProcessing(
-        recipients: updatedRecipients,
-        senderPhoneNumber: state.senderPhoneNumber,
-        providerCode: state.providerCode,
-      ));
+      emit(
+        MultiTransferProcessing(
+          recipients: updatedRecipients,
+          senderPhoneNumber: state.senderPhoneNumber,
+          providerCode: state.providerCode,
+        ),
+      );
     }
   }
 
@@ -133,11 +147,13 @@ class MultiTransferCubit extends Cubit<MultiTransferState> {
         status: TransferStatus.success,
         transactionId: transactionId,
       );
-      emit(MultiTransferProcessing(
-        recipients: updatedRecipients,
-        senderPhoneNumber: state.senderPhoneNumber,
-        providerCode: state.providerCode,
-      ));
+      emit(
+        MultiTransferProcessing(
+          recipients: updatedRecipients,
+          senderPhoneNumber: state.senderPhoneNumber,
+          providerCode: state.providerCode,
+        ),
+      );
     }
   }
 
@@ -155,11 +171,13 @@ class MultiTransferCubit extends Cubit<MultiTransferState> {
         status: TransferStatus.failed,
         errorMessage: errorMessage,
       );
-      emit(MultiTransferProcessing(
-        recipients: updatedRecipients,
-        senderPhoneNumber: state.senderPhoneNumber,
-        providerCode: state.providerCode,
-      ));
+      emit(
+        MultiTransferProcessing(
+          recipients: updatedRecipients,
+          senderPhoneNumber: state.senderPhoneNumber,
+          providerCode: state.providerCode,
+        ),
+      );
     }
   }
 
@@ -187,9 +205,14 @@ class MultiTransferCubit extends Cubit<MultiTransferState> {
     } else if (hasAnyFailure) {
       // Cas partiel : certains ont réussi, d'autres ont échoué
       overallStatus = TransactionStatus.failed;
-      final failedCount = recipients.where((r) => r.status == TransferStatus.failed).length;
-      final successCount = recipients.where((r) => r.status == TransferStatus.success).length;
-      errorMessage = '$failedCount transfert(s) échoué(s) sur ${recipients.length} ($successCount réussi(s))';
+      final failedCount = recipients
+          .where((r) => r.status == TransferStatus.failed)
+          .length;
+      final successCount = recipients
+          .where((r) => r.status == TransferStatus.success)
+          .length;
+      errorMessage =
+          '$failedCount transfert(s) échoué(s) sur ${recipients.length} ($successCount réussi(s))';
     } else {
       overallStatus = TransactionStatus.succeeded;
     }

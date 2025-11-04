@@ -25,7 +25,7 @@ class WalletRepositoryImpl
 
   @override
   ResultFuture<Wallet> getBalance() {
-    return executeWithConnectionCheck(() async {
+    return safeExecute(() async {
       final currentWallet = await _clientStorage.getWallet();
       if (currentWallet == null) {
         throw const AuthFailure(
@@ -51,7 +51,7 @@ class WalletRepositoryImpl
 
   @override
   ResultFuture<Wallet> getCurrentWallet() {
-    return executeWithFailureHandling(() async {
+    return safeExecute(() async {
       final wallet = await _clientStorage.getWallet();
       if (wallet == null) {
         throw const AuthFailure();

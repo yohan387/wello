@@ -1,3 +1,5 @@
+import 'dart:developer';
+
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
 import 'package:welloo_sdk/src/shared/repo/provider_repo.dart';
@@ -24,6 +26,7 @@ class TransactionProcessingCubit extends Cubit<TransactionProcessingState> {
     }
 
     final result = await provider.process(request);
+    log('🔍 DEBUG TransactionProcessing - Résultat: $result');
 
     emit(ProcessingSuccess(result));
   }

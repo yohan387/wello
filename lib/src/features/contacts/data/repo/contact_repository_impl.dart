@@ -26,21 +26,21 @@ class ContactRepositoryImpl
 
   @override
   ResultFuture<bool> requestPermission() {
-    return executeWithFailureHandling(() async {
+    return safeExecute(checkConnection: false, () async {
       return await _localDataSource.requestPermission();
     });
   }
 
   @override
   ResultFuture<bool> hasPermission() {
-    return executeWithFailureHandling(() async {
+    return safeExecute(checkConnection: false, () async {
       return await _localDataSource.hasPermission();
     });
   }
 
   @override
   ResultFuture<List<Contact>> getContacts() {
-    return executeWithFailureHandling(() async {
+    return safeExecute(checkConnection: false, () async {
       final contactModels = await _localDataSource.getContactsFromDevice();
       return contactModels.map((model) => model.toEntity()).toList();
     });
@@ -48,7 +48,7 @@ class ContactRepositoryImpl
 
   @override
   ResultFuture<List<Contact>> getCachedContacts() {
-    return executeWithFailureHandling(() async {
+    return safeExecute(checkConnection: false, () async {
       final contactModels = await _localDataSource.getCachedContacts();
       return contactModels.map((model) => model.toEntity()).toList();
     });
@@ -56,7 +56,7 @@ class ContactRepositoryImpl
 
   @override
   ResultFuture<List<Contact>> syncContactsWithBackend(List<Contact> contacts) {
-    return executeWithConnectionCheck(() async {
+    return safeExecute(() async {
       final contactModels = contacts
           .map((contact) => ContactModel.fromEntity(contact))
           .toList();
@@ -69,7 +69,7 @@ class ContactRepositoryImpl
 
   @override
   ResultVoid cacheContacts(List<Contact> contacts) {
-    return executeWithFailureHandling(() async {
+    return safeExecute(checkConnection: false, () async {
       final contactModels = contacts
           .map((contact) => ContactModel.fromEntity(contact))
           .toList();
@@ -80,7 +80,7 @@ class ContactRepositoryImpl
 
   @override
   ResultFuture<List<Contact>> searchContacts(String query) {
-    return executeWithFailureHandling(() async {
+    return safeExecute(checkConnection: false, () async {
       final cachedContacts = await getCachedContacts();
 
       return cachedContacts.fold((failure) => <Contact>[], (contacts) {

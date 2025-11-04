@@ -12,7 +12,8 @@ abstract class AppException implements Exception {
   });
 
   @override
-  String toString() => '$runtimeType: $message (context: $context)';
+  String toString() =>
+      '$runtimeType: $message (context: $context) error: $error';
 }
 
 class ServerException extends AppException {
@@ -42,27 +43,9 @@ class NetworkException extends AppException {
   });
 }
 
-class ApiClientException extends AppException {
-  const ApiClientException({
-    super.message = "Erreur API",
-    super.error,
-    super.stackTrace,
-    required super.context,
-  });
-}
-
 class AuthenticationException extends AppException {
   const AuthenticationException({
     super.message = "Erreur d'authentification",
-    super.error,
-    super.stackTrace,
-    required super.context,
-  });
-}
-
-class ValidationException extends AppException {
-  const ValidationException({
-    super.message = "Erreur de validation",
     super.error,
     super.stackTrace,
     required super.context,

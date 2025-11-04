@@ -42,16 +42,6 @@ class NetworkFailure extends Failure {
   }
 }
 
-class ApiFailure extends Failure {
-  const ApiFailure([
-    super.userMessage = "Erreur de communication. Veuillez réessayer.",
-  ]);
-
-  factory ApiFailure.fromException(ApiClientException exception) {
-    return const ApiFailure();
-  }
-}
-
 class AuthFailure extends Failure {
   const AuthFailure([
     super.userMessage = "Erreur d'authentification. Veuillez vous reconnecter.",
@@ -59,17 +49,6 @@ class AuthFailure extends Failure {
 
   factory AuthFailure.fromException(AuthenticationException exception) {
     return const AuthFailure();
-  }
-}
-
-class ValidationFailure extends Failure {
-  const ValidationFailure([
-    super.userMessage =
-        "Données invalides. Veuillez vérifier vos informations.",
-  ]);
-
-  factory ValidationFailure.fromException(ValidationException exception) {
-    return const ValidationFailure();
   }
 }
 

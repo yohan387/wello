@@ -14,69 +14,44 @@ mixin BaseRepositoryMixin {
   /// Service de vérification de connexion réseau
   INetworkInfo get networkInfo;
 
-  /// Exécute une action avec vérification de connexion et gestion d'erreurs
+  /// Exécute une action avec gestion d'erreurs et vérification optionnelle de connexion
   ///
   /// Cette méthode :
-  /// 1. Vérifie la connexion Internet avant d'exécuter l'action
+  /// 1. Vérifie optionnellement la connexion Internet si [checkConnection] est true
   /// 2. Exécute l'action fournie
   /// 3. Convertit automatiquement les exceptions en Failure appropriés
   /// 4. Retourne Either<Failure, T> pour forcer la gestion explicite des erreurs
   ///
   /// [action] : Action à exécuter qui peut lancer des exceptions
+  /// [checkConnection] : Si true, vérifie la connexion Internet avant l'exécution
   ///
   /// Returns [Right(T)] en cas de succès, [Left(Failure)] en cas d'erreur
-  ResultFuture<T> executeWithConnectionCheck<T>(
-    Future<T> Function() action,
-  ) async {
+  ResultFuture<T> safeExecute<T>(
+    Future<T> Function() action, {
+    bool checkConnection = true,
+  }) async {
     try {
-      final isConnected = await networkInfo.isConnected;
-      if (!isConnected) {
-        return const Left(NetworkFailure());
+      if (checkConnection) {
+        final isConnected = await networkInfo.isConnected;
+        if (!isConnected) {
+          return const Left(NetworkFailure());
+        }
       }
 
       final result = await action();
       return Right(result);
     } on ServerException catch (e) {
-      return const Left(ServerFailure());
+      return Left(ServerFailure(e.message));
     } on NetworkException catch (e) {
-      return const Left(NetworkFailure());
+      return Left(NetworkFailure(e.message));
     } on CacheException catch (e) {
-      return const Left(CacheFailure());
+      return Left(CacheFailure(e.message));
     } on AuthenticationException catch (e) {
-      return const Left(AuthFailure());
-    } on ValidationException catch (e) {
-      return Left(ValidationFailure(e.message));
+      return Left(AuthFailure(e.message));
     } catch (e) {
-      return const Left(UnknownFailure());
-    }
-  }
-
-  /// Exécute une action avec gestion d'erreurs seulement (sans vérification de connexion)
-  ///
-  /// Utile pour les opérations qui n'ont pas besoin de connexion Internet
-  /// (ex: récupération depuis le cache, opérations locales)
-  ///
-  /// [action] : Action à exécuter qui peut lancer des exceptions
-  ///
-  /// Returns [Right(T)] en cas de succès, [Left(Failure)] en cas d'erreur
-  ResultFuture<T> executeWithFailureHandling<T>(
-    Future<T> Function() action,
-  ) async {
-    try {
-      final result = await action();
-      return Right(result);
-    } on ServerException catch (e) {
-      return const Left(ServerFailure());
-    } on NetworkException catch (e) {
-      return const Left(NetworkFailure());
-    } on CacheException catch (e) {
-      return const Left(CacheFailure());
-    } on AuthenticationException catch (e) {
-      return const Left(AuthFailure());
-    } on ValidationException catch (e) {
-      return Left(ValidationFailure(e.message));
-    } catch (e) {
-      return const Left(UnknownFailure());
+      return const Left(
+        UnknownFailure("Une erreur inattendue s'est produite."),
+      );
     }
   }
 }

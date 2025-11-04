@@ -34,7 +34,7 @@ class AuthRepositoryImpl with BaseRepositoryMixin implements AuthRepository {
     required String accessToken,
     required String refreshToken,
   }) {
-    return executeWithConnectionCheck(() async {
+    return safeExecute(() async {
       try {
         await _tokenService.saveTokens(accessToken, refreshToken);
         final client = await _remoteDataSource.getUserInfo(accessToken);
@@ -49,7 +49,7 @@ class AuthRepositoryImpl with BaseRepositoryMixin implements AuthRepository {
 
   @override
   ResultVoid logout() {
-    return executeWithFailureHandling(() async {
+    return safeExecute(checkConnection: false, () async {
       await _tokenService.clearTokens();
       await _clientStorage.clear();
     });
@@ -57,7 +57,7 @@ class AuthRepositoryImpl with BaseRepositoryMixin implements AuthRepository {
 
   @override
   ResultFuture<bool> isUserRegistered() {
-    return executeWithFailureHandling(() async {
+    return safeExecute(checkConnection: false, () async {
       final isRegistered = await _clientStorage.isUserRegistered();
       return isRegistered;
     });
@@ -65,7 +65,7 @@ class AuthRepositoryImpl with BaseRepositoryMixin implements AuthRepository {
 
   @override
   ResultFuture<Client> getCurrentClient() {
-    return executeWithFailureHandling(() async {
+    return safeExecute(checkConnection: false, () async {
       final client = await _clientStorage.getClient();
       if (client == null) {
         throw const AuthFailure();
@@ -76,7 +76,7 @@ class AuthRepositoryImpl with BaseRepositoryMixin implements AuthRepository {
 
   @override
   ResultFuture<Wallet> getCurrentWallet() {
-    return executeWithFailureHandling(() async {
+    return safeExecute(checkConnection: false, () async {
       final wallet = await _clientStorage.getWallet();
       if (wallet == null) {
         throw const AuthFailure();
