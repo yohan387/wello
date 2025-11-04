@@ -6,7 +6,7 @@ import 'package:welloo_sdk/src/features/transactions/domain/entities/transfer_re
 import 'package:welloo_sdk/src/features/transactions/domain/entities/multi_transfer_result.dart';
 import 'package:welloo_sdk/src/features/transactions/domain/entities/transaction_result.dart';
 import 'package:welloo_sdk/src/features/transactions/domain/entities/transaction_request.dart';
-import 'package:welloo_sdk/src/features/providers/services/_provider_service_interface.dart';
+import 'package:welloo_sdk/src/features/transactions/domain/usecases/process_transaction_usecase.dart';
 
 part 'multi_transfer_state.dart';
 
@@ -14,7 +14,7 @@ part 'multi_transfer_state.dart';
 ///
 /// Traite plusieurs transferts en parallèle et suit l'état de chacun
 class MultiTransferCubit extends Cubit<MultiTransferState> {
-  final IProviderService _providerService;
+  final ProcessTransactionUseCase _processTransactionUseCase;
 
   List<TransferRecipient> get recipients => state.recipients;
   String get senderPhoneNumber => state.senderPhoneNumber;
@@ -22,10 +22,10 @@ class MultiTransferCubit extends Cubit<MultiTransferState> {
 
   MultiTransferCubit({
     required List<TransferRecipient> recipients,
-    required IProviderService providerService,
+    required ProcessTransactionUseCase processTransactionUseCase,
     required String senderPhoneNumber,
     required String providerCode,
-  }) : _providerService = providerService,
+  }) : _processTransactionUseCase = processTransactionUseCase,
        super(
          MultiTransferInitial(
            recipients: recipients,
@@ -80,36 +80,39 @@ class MultiTransferCubit extends Cubit<MultiTransferState> {
 
     _updateRecipientStatus(recipient, TransferStatus.processing);
 
-    try {
-      final request = TransferRequest(
-        providerCode: state.providerCode,
-        amount: recipient.amount,
-        senderPhoneNumber: state.senderPhoneNumber,
-        recipientPhoneNumber: recipient.phoneNumber,
-        idempotencyKey:
-            'retry-${DateTime.now().millisecondsSinceEpoch}-${recipient.phoneNumber}',
-      );
+    final request = TransferRequest(
+      providerCode: state.providerCode,
+      amount: recipient.amount,
+      senderPhoneNumber: state.senderPhoneNumber,
+      recipientPhoneNumber: recipient.phoneNumber,
+      idempotencyKey:
+          'retry-${DateTime.now().millisecondsSinceEpoch}-${recipient.phoneNumber}',
+    );
 
-      final result = await _providerService.process(request);
+    final result = await _processTransactionUseCase.execute(request);
 
-      // TODO: Logging temporaire pour debug
-      print('🔍 DEBUG MultiTransfer - Recipient: ${recipient.displayName}');
-      print('🔍 DEBUG MultiTransfer - Status reçu: ${result.status}');
-      print('🔍 DEBUG MultiTransfer - TransactionId: ${result.transactionId}');
-      print('🔍 DEBUG MultiTransfer - ErrorMessage: ${result.errorMessage}');
+    result.fold(
+      (failure) {
+        log('🔍 DEBUG MultiTransfer - Recipient: ${recipient.displayName}');
+        log('🔍 DEBUG MultiTransfer - Erreur: ${failure.userMessage}');
+        _updateRecipientFailure(recipient, failure.userMessage);
+      },
+      (transactionResult) {
+        log('🔍 DEBUG MultiTransfer - Recipient: ${recipient.displayName}');
+        log('🔍 DEBUG MultiTransfer - Status reçu: ${transactionResult.status}');
+        log('🔍 DEBUG MultiTransfer - TransactionId: ${transactionResult.transactionId}');
 
-      if (result.status == TransactionStatus.succeeded) {
-        _updateRecipientSuccess(recipient, result.transactionId);
-      } else {
-        _updateRecipientFailure(
-          recipient,
-          result.errorMessage ?? 'Transfer échoué - Status: ${result.status}',
-        );
-      }
-    } catch (e) {
-      print('🔍 DEBUG MultiTransfer - Exception: $e');
-      _updateRecipientFailure(recipient, e.toString());
-    }
+        if (transactionResult.status == TransactionStatus.succeeded) {
+          _updateRecipientSuccess(recipient, transactionResult.transactionId);
+        } else {
+          _updateRecipientFailure(
+            recipient,
+            transactionResult.errorMessage ??
+                'Transfer échoué - Status: ${transactionResult.status}',
+          );
+        }
+      },
+    );
   }
 
   /// Met à jour le statut d'un destinataire

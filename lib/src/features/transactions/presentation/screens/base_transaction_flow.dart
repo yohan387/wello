@@ -9,12 +9,14 @@ import 'package:welloo_sdk/src/features/transactions/domain/entities/transaction
 import 'package:welloo_sdk/src/features/transactions/domain/entities/transaction_type.dart';
 import 'package:welloo_sdk/src/features/transactions/domain/entities/transfer_recipient.dart';
 import 'package:welloo_sdk/src/features/transactions/domain/entities/multi_transfer_result.dart';
+import 'package:welloo_sdk/src/features/transactions/domain/usecases/process_transaction_usecase.dart';
 import 'package:welloo_sdk/src/shared/repo/provider_repo.dart';
 import 'package:welloo_sdk/src/shared/constants/constants.dart';
 import 'package:welloo_sdk/src/shared/constants/transaction_limits.dart';
 import 'package:welloo_sdk/src/shared/entities/wallet.dart';
 import 'package:welloo_sdk/src/shared/extensions/formatting_extensions.dart';
 import 'package:welloo_sdk/src/shared/entities/transaction_flow_data.dart';
+import 'package:welloo_sdk/src/shared/di/dependencies.dart';
 
 /// Base class for all transaction flows with common logic
 abstract class BaseTransactionFlow extends StatefulWidget {
@@ -463,22 +465,9 @@ class BaseTransactionFlowState extends State<BaseTransactionFlow> {
         );
       }).toList();
 
-      final providerService = widget.providerRepo.findProviderFor(
-        TransferRequest(
-          providerCode: _flowCubit.selectedProvider!.code,
-          amount: 0,
-          senderPhoneNumber: '',
-          recipientPhoneNumber: '',
-        ),
-      );
-
-      if (providerService == null) {
-        throw Exception('No provider service found');
-      }
-
       _multiTransferCubit = MultiTransferCubit(
         recipients: recipients,
-        providerService: providerService,
+        processTransactionUseCase: sl<ProcessTransactionUseCase>(),
         senderPhoneNumber: widget.wallet?.telephone ?? '',
         providerCode: _flowCubit.selectedProvider!.code,
       );
@@ -576,22 +565,9 @@ class BaseTransactionFlowState extends State<BaseTransactionFlow> {
       return r;
     }).toList();
 
-    final providerService = widget.providerRepo.findProviderFor(
-      TransferRequest(
-        providerCode: _flowCubit.selectedProvider!.code,
-        amount: 0,
-        senderPhoneNumber: '',
-        recipientPhoneNumber: '',
-      ),
-    );
-
-    if (providerService == null) {
-      throw Exception('No provider service found');
-    }
-
     _multiTransferCubit = MultiTransferCubit(
       recipients: updatedRecipients,
-      providerService: providerService,
+      processTransactionUseCase: sl<ProcessTransactionUseCase>(),
       senderPhoneNumber: widget.wallet?.telephone ?? '',
       providerCode: _flowCubit.selectedProvider!.code,
     );

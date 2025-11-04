@@ -50,21 +50,21 @@ class HttpErrorMapper {
 
       case 409:
         return ServerException(
-          message: 'Conflit',
+          message: 'Un conflit est survenu lors du traitement',
           error: errorMessage ?? 'Un conflit est survenu lors du traitement',
           context: 'Problème de conflit dans ApiClient',
         );
 
       case 422:
         return ServerException(
-          message: 'Entité non traitable',
+          message: 'Les données fournies sont invalides',
           error: errorMessage ?? 'Les données fournies sont invalides',
           context: 'Problème de validation dans ApiClient',
         );
 
       case 429:
         return ServerException(
-          message: 'Trop de requêtes',
+          message: 'Limite de requêtes atteinte, veuillez réessayer plus tard',
           error:
               errorMessage ??
               'Limite de requêtes atteinte, veuillez réessayer plus tard',

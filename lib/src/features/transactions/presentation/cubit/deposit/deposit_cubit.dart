@@ -7,7 +7,7 @@ class DepositCubit extends TransactionProcessingCubit {
   final ProcessWaveDepositUseCase _processWaveDepositUseCase;
 
   DepositCubit({
-    required super.providerRepo,
+    required super.processTransactionUseCase,
     required ProcessWaveDepositUseCase processWaveDepositUseCase,
   }) : _processWaveDepositUseCase = processWaveDepositUseCase;
 

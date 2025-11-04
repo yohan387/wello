@@ -3,6 +3,7 @@ import 'package:welloo_sdk/src/features/transactions/presentation/screens/base_t
 import 'package:welloo_sdk/src/features/transactions/presentation/cubit/transaction_processing/transaction_processing_cubit.dart';
 import 'package:welloo_sdk/src/features/transactions/domain/entities/transaction_request.dart';
 import 'package:welloo_sdk/src/features/transactions/domain/entities/transaction_type.dart';
+import 'package:welloo_sdk/src/features/transactions/domain/usecases/process_transaction_usecase.dart';
 import 'package:welloo_sdk/src/features/transactions/presentation/widgets/transfer/transfer_amount_input_step.dart';
 import 'package:welloo_sdk/src/features/transactions/presentation/widgets/transfer/recipient_input_step.dart';
 import 'package:welloo_sdk/src/features/transactions/presentation/widgets/common/processing_step.dart';
@@ -11,6 +12,7 @@ import 'package:welloo_sdk/src/features/transactions/presentation/widgets/transf
 import 'package:welloo_sdk/src/shared/entities/transaction_flow_data.dart';
 import 'package:welloo_sdk/src/shared/extensions/formatting_extensions.dart';
 import 'package:welloo_sdk/src/shared/widgets/currency_text.dart';
+import 'package:welloo_sdk/src/shared/di/dependencies.dart';
 
 /// Transfer transaction flow
 class TransferFlow extends BaseTransactionFlow {
@@ -31,7 +33,9 @@ class TransferFlow extends BaseTransactionFlow {
 
   @override
   TransactionProcessingCubit createProcessingCubit() {
-    return TransactionProcessingCubit(providerRepo: providerRepo);
+    return TransactionProcessingCubit(
+      processTransactionUseCase: sl<ProcessTransactionUseCase>(),
+    );
   }
 
   @override

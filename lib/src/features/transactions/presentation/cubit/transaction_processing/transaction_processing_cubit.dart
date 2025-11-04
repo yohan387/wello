@@ -2,33 +2,35 @@ import 'dart:developer';
 
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
-import 'package:welloo_sdk/src/shared/repo/provider_repo.dart';
 import 'package:welloo_sdk/src/features/transactions/domain/entities/transaction_request.dart';
 import 'package:welloo_sdk/src/features/transactions/domain/entities/transaction_result.dart';
+import 'package:welloo_sdk/src/features/transactions/domain/usecases/process_transaction_usecase.dart';
 
 part 'transaction_processing_state.dart';
 
 class TransactionProcessingCubit extends Cubit<TransactionProcessingState> {
-  final ProviderRepository _providerRepo;
+  final ProcessTransactionUseCase _processTransactionUseCase;
 
-  TransactionProcessingCubit({required ProviderRepository providerRepo})
-    : _providerRepo = providerRepo,
-      super(ProcessingInitial());
+  TransactionProcessingCubit({
+    required ProcessTransactionUseCase processTransactionUseCase,
+  }) : _processTransactionUseCase = processTransactionUseCase,
+       super(ProcessingInitial());
 
   Future<void> process(TransactionRequest request) async {
     emit(Processing());
 
-    final provider = _providerRepo.findProviderFor(request);
+    final result = await _processTransactionUseCase.execute(request);
 
-    if (provider == null) {
-      emit(const ProcessingError('Service momentanément indisponible'));
-      return;
-    }
-
-    final result = await provider.process(request);
-    log('🔍 DEBUG TransactionProcessing - Résultat: $result');
-
-    emit(ProcessingSuccess(result));
+    result.fold(
+      (failure) {
+        log('🔍 DEBUG TransactionProcessing - Erreur: ${failure.userMessage}');
+        emit(ProcessingError(failure.userMessage));
+      },
+      (transactionResult) {
+        log('🔍 DEBUG TransactionProcessing - Résultat: $transactionResult');
+        emit(ProcessingSuccess(transactionResult));
+      },
+    );
   }
 
   void reset() {

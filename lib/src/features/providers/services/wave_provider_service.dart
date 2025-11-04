@@ -66,7 +66,6 @@ class WaveProviderService extends BaseProviderService {
       context: 'Wave transfer',
       authenticated: true,
     );
-    print("object");
     return _parseTransferResponse(response);
   }
 
